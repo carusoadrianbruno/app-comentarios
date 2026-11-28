@@ -1,0 +1,1051 @@
+
+Material de Lectura — Semana 8: Conocimiento Modular
+← Presentación
+Material de lectura · Semana 8
+Actividad →
+Semana 8 · Material de lectura
+Conocimiento Modular
+De un AGENTS.md que crece sin límite a un Skills Registry organizado
+Trayecto: Arquitectos de Orquestación e Ingeniería IA
+Mgter. Ing. Agustín Encina · Silicon Misiones · Lectura previa al encuentro
+Descargar .docx
+Ver presentación
+Índice de contenidos
+1. El límite de AGENTS.md
+2. Contexto vs. capacidad: dos preguntas distintas
+3. La modularidad no nació con los agentes
+4. Qué es un Agent Skill
+5. Anatomía de un SKILL.md
+6. Recursos adicionales: scripts, referencias y plantillas
+7. Progressive disclosure: cargar solo lo necesario
+8. Skills y MCP: acceso vs. procedimiento
+9. El Skills Registry de la App de Comentarios
+10. Cómo escribir un buen Skill
+11. Probar un Skill antes de confiar en él
+12. Skill, sub-agente y AGENTS.md: tres cosas distintas
+13. Composición de Skills y bucle del agente
+14. Seguridad de los Skills
+15. Caso guiado: del AGENTS.md al registro
+16. Errores comunes con Skills
+17. Conexión con las Semanas 9 a 12
+18. Glosario
+19. Autoevaluación
+20. Resumen y puente a la Semana 9
+21. Para llegar preparado/a a la clase
+22. Referencias y fuentes
+Índice
+1. El límite de AGENTS.md
+2. Contexto vs. capacidad: dos preguntas distintas
+3. La modularidad no nació con los agentes
+4. Qué es un Agent Skill
+5. Anatomía de un SKILL.md
+6. Recursos adicionales: scripts, referencias y plantillas
+7. Progressive disclosure: cargar solo lo necesario
+8. Skills y MCP: acceso vs. procedimiento
+9. El Skills Registry de la App de Comentarios
+10. Cómo escribir un buen Skill
+11. Probar un Skill antes de confiar en él
+12. Skill, sub-agente y AGENTS.md: tres cosas distintas
+13. Composición de Skills y bucle del agente
+14. Seguridad de los Skills
+15. Caso guiado: del AGENTS.md al registro
+16. Errores comunes con Skills
+17. Conexión con las Semanas 9 a 12
+18. Glosario
+19. Autoevaluación
+20. Resumen y puente a la Semana 9
+21. Para llegar preparado/a a la clase
+22. Referencias y fuentes
+Guardar como PDF
+Este documento acompaña la clase sincrónica de la Semana 8, la última del Mes 2 antes de entrar a la orquestación multi-agente. Desde la Semana 5 venimos escribiendo reglas en 
+AGENTS.md
+. Hoy reconocemos el límite de esa práctica y la complementamos con un mecanismo distinto: los 
+Agent Skills
+, capacidades modulares que el agente carga solo cuando una tarea concreta las necesita.
+La idea central es sencilla de enunciar y más difícil de aplicar: separar 
+lo que el agente sabe siempre
+ de 
+lo que sabe hacer cuando hace falta
+. Todo lo que sigue en este material gira alrededor de esa distinción, aplicada a la App de Comentarios que venimos construyendo.
+Cómo leer este material
+Si tenés poco tiempo antes de la clase, priorizá las secciones 1, 2, 4, 7, 9 y 10: ahí está el núcleo conceptual y la aplicación al proyecto. Las secciones 5, 6 y 11 son las más técnicas; las 15 y 16, las más prácticas.
+1. El límite de AGENTS.md
+Desde la Semana 5, 
+AGENTS.md
+ fue el lugar donde el proyecto acumuló reglas: convenciones de código, decisiones destiladas del 
+design.md
+, restricciones que el agente debía respetar en cualquier tarea. Ese archivo funciona bien mientras las reglas sean pocas y genuinamente universales.
+El problema aparece cuando el proyecto crece y empiezan a sumarse reglas que solo aplican a situaciones puntuales: cómo moderar un comentario, cómo generar el resumen de una discusión larga, cómo validar un tipo de dato específico. Si todas esas reglas se agregan al mismo 
+AGENTS.md
+, el archivo crece sin límite y —como vimos en la Semana 2— todo lo que contiene se carga en cada sesión, sin importar si la tarea actual lo necesita o no.
+Pensá en un caso concreto de la App de Comentarios. Un martes el agente tiene que cambiar el color del botón «Responder». Para esa tarea no necesita saber cómo se modera un comentario ni qué validaciones exige el modelo de datos. Sin embargo, si esas reglas viven en 
+AGENTS.md
+, se cargan igual. Ocupan espacio en la ventana de contexto y compiten por la atención del modelo con la información que sí importa para el cambio de color.
+Ese fenómeno tiene un nombre que ya conocés: 
+lost in the middle
+. Liu y colaboradores (2024) mostraron que los modelos aprovechan mejor la información ubicada al principio o al final de un contexto largo, y peor la que queda en el medio. La consecuencia práctica es directa: 
+meter más texto en el contexto no equivale a obtener mejores resultados
+. Puede diluir justo lo que importa.
+Más contexto no es mejor contexto
+Cada línea de AGENTS.md se paga en todas las sesiones, incluso cuando es irrelevante para la tarea. Algunas plataformas abaratan el costo de reenviar contexto repetido, pero eso no elimina el espacio que ocupa en la ventana ni su competencia por la atención del modelo.
+La pregunta que abre la clase es, entonces: ¿cómo hacemos para que el agente sepa lo que tiene que saber, sin repetírselo en cada prompt y sin llenarle la cabeza de cosas que hoy no necesita? La respuesta no es abandonar 
+AGENTS.md
+, sino reconocer que hay dos tipos de conocimiento y que cada uno merece un lugar distinto.
+Reglas universales:
+ aplican a toda tarea del proyecto. Ejemplo: «nunca subir el archivo .env».
+Procedimientos situados:
+ solo se necesitan cuando aparece una tarea concreta. Ejemplo: «cómo moderar un comentario nuevo».
+Reglas que deben cumplirse sí o sí:
+ no dependen del criterio del agente. Se automatizan con tests o con una puerta de CI (lo vemos en la Semana 11).
+2. Contexto vs. capacidad: dos preguntas distintas
+La solución no es dejar de usar 
+AGENTS.md
+. Es reconocer que responde una pregunta distinta a la que resuelven los Agent Skills. 
+AGENTS.md
+ responde: 
+«¿qué es siempre cierto sobre este proyecto?»
+. Un Skill responde: 
+«¿qué sabe hacer el agente cuando la tarea lo requiere?»
+.
+Separar estas dos preguntas no es una distinción académica. Tiene consecuencias directas de costo y de precisión. Todo lo que va en 
+AGENTS.md
+ paga su costo de tokens en cada sesión, así que debería reservarse para lo genuinamente universal. Todo lo que es específico de una tarea puntual —y que no hace falta en la mayoría de las sesiones— es candidato a convertirse en un Skill.
+&nbsp;
+AGENTS.md
+Skill (SKILL.md)
+Qué provee
+Contexto: hechos y reglas fijas del proyecto
+Capacidad: un procedimiento específico ejecutable
+Cuándo se carga
+Siempre, en cada sesión, sin excepción
+Solo cuando la tarea actual coincide con su descripción
+Analogía
+La personalidad y las reglas fijas de un colega
+Un manual de procedimiento que ese colega consulta solo para tareas puntuales
+Costo si crece
+Compite por espacio en cada sesión, aunque no aplique
+Bajo: el registro completo de Skills no se carga entero
+Para decidir dónde va cada cosa, usá una prueba de tres preguntas. Es la misma que vas a aplicar en la actividad de la semana.
+¿Esto aplica a toda tarea del proyecto?
+ Si la respuesta es sí, va en 
+AGENTS.md
+.
+¿Es un procedimiento con pasos que solo necesito a veces?
+ Si la respuesta es sí, es candidato a Skill.
+¿Esto tiene que cumplirse sí o sí, sin depender del criterio del agente?
+ Si la respuesta es sí, no es ni lo uno ni lo otro: se automatiza con un test o con una verificación en el pipeline.
+Regla o conocimiento de la App de Comentarios
+Dónde va
+Por qué
+Usamos la estructura de carpetas acordada en la Semana 5
+AGENTS.md
+Aplica a toda tarea.
+Nunca subir el archivo .env al repositorio
+AGENTS.md
+Límite que rige siempre.
+Cómo moderar un comentario nuevo
+Skill
+Procedimiento con pasos que se activa en una situación concreta.
+Cómo generar el resumen de un hilo largo
+Skill
+Solo se necesita cuando alguien lo pide.
+Los tests deben pasar antes de integrar cambios
+AGENTS.md y una puerta de CI
+Debe cumplirse siempre: se declara y además se automatiza (Semana 11).
+La spec manda; el skill la vuelve operativa
+Las reglas del modelo de datos ya están en requirements.md y design.md. Un skill de validación no debería copiarlas: debería apuntar a la spec y explicar cómo aplicarlas. Si copiás las reglas en dos lugares, tarde o temprano se desactualiza uno de los dos.
+3. La modularidad no nació con los agentes
+La idea de dividir un sistema en piezas pequeñas, cada una con una responsabilidad acotada, que se combinan sin que el núcleo del sistema necesite conocer los detalles internos de cada pieza, no nació con los Agent Skills. Es un principio de diseño con una historia larga en la ingeniería de software.
+David Parnas (1972) argumentó que un sistema debe descomponerse en módulos según las 
+decisiones de diseño que cada uno oculta
+, y no según el orden del flujo de trabajo. Edsger Dijkstra (1974) popularizó la idea de 
+separación de responsabilidades
+: atender un aspecto a la vez. Los skills aplican esa vieja idea a un material nuevo: el conocimiento del agente.
+Precedente
+Qué resolvía
+Paralelo con Agent Skills
+Arquitecturas de plugins (años 90 en adelante)
+Que una aplicación central pudiera extenderse sin modificar su núcleo
+Un Skill extiende lo que el agente sabe hacer sin tocar su comportamiento base
+Paquetes de gestores de dependencias (npm, pip, 2010 en adelante)
+Que una funcionalidad se escribiera una vez, se publicara y se reutilizara en cualquier proyecto compatible
+Un Skill se escribe una vez y se reutiliza en cualquier sesión donde aplique
+Microservicios (2014 en adelante)
+Que un sistema grande se descompusiera en piezas pequeñas, cada una con una responsabilidad acotada
+Cada Skill tiene un dominio acotado, en lugar de un único archivo de reglas gigante
+El patrón se repite: cada vez que un sistema crece lo suficiente, la alternativa a la modularidad —un único archivo o componente que lo hace todo— se vuelve difícil de mantener, difícil de entender y costoso de cambiar sin romper algo. Los Agent Skills aplican esa misma lección, ya probada en otros contextos, al conocimiento que un agente de IA necesita para trabajar.
+Un dominio, un skill
+Cuando decimos «un dominio, un skill» no estamos inventando una regla para agentes: estamos aplicando medio siglo de ingeniería de software a un material nuevo. Si un skill mezcla moderación, validación y resumen, es el equivalente a un monolito.
+4. Qué es un Agent Skill
+Un 
+Agent Skill
+ es un paquete modular de instrucciones, metadata y recursos opcionales (scripts, plantillas, documentos de referencia) que un agente descubre y usa automáticamente cuando resulta relevante para la tarea en curso. La especificación de Agent Skills define el formato estándar: una carpeta que contiene, como mínimo, un archivo 
+SKILL.md
+.
+moderacion-comentarios/
+├── SKILL.md          # obligatorio: metadatos YAML + instrucciones
+├── scripts/          # opcional: código ejecutable
+├── references/       # opcional: documentación que se lee solo si hace falta
+└── assets/           # opcional: plantillas y recursos
+La diferencia con un prompt de conversación es central. Un prompt existe una sola vez, dentro de una conversación puntual, y se pierde cuando esa conversación termina. Un Skill, en cambio, es 
+reutilizable y portable
+: se escribe una vez, vive como un archivo versionable —igual que el código— y se activa automáticamente en cualquier sesión futura donde la tarea lo amerite, sin que nadie tenga que volver a explicarlo.
+El formato tiene una historia reciente pero ya consolidada. Anthropic presentó Agent Skills el 
+16 de octubre de 2025
+ en una nota de su blog de ingeniería firmada por Barry Zhang, Keith Lazuka y Mahesh Murag. La idea central, en palabras de los autores, es que armar un skill se parece a preparar una guía de incorporación para alguien que recién se suma a un equipo: se le deja por escrito cómo se hacen las cosas aquí. El 
+18 de diciembre de 2025
+ el formato se publicó como estándar abierto, y el 
+9 de diciembre de 2025
+ OpenAI, Anthropic y Block cofundaron la Agentic AI Foundation bajo la Linux Foundation, con 
+AGENTS.md
+, MCP y goose como proyectos fundacionales.
+Fecha
+Hito
+Por qué importa en el curso
+2022 – 2023
+Auge del prompt engineering
+Semanas 1 y 2: el origen del vibe coding y los límites de pedirle todo al modelo en una sola instrucción.
+Nov. 2024
+Anthropic publica el Model Context Protocol (MCP)
+Semana 7: el agente accede a datos y herramientas reales.
+2025
+AGENTS.md se consolida como convención de archivo con instrucciones para agentes de código
+Semana 5: contexto persistente del proyecto.
+16 oct. 2025
+Anthropic presenta Agent Skills
+Hoy: capacidades que se cargan bajo demanda.
+9 dic. 2025
+OpenAI, Anthropic y Block cofundan la Agentic AI Foundation (Linux Foundation)
+Estándares abiertos: lo que aprendés no queda atado a una sola herramienta.
+18 dic. 2025
+Agent Skills se publica como estándar abierto
+Portabilidad: el mismo SKILL.md sirve en distintos agentes.
+El concepto no es solo teoría de este trayecto: ya está en uso activo. Claude incorpora, de fábrica, un conjunto de Skills nativos que se activan automáticamente según el tipo de archivo o tarea involucrada. Hay Skills para PowerPoint, Excel, Word y PDF. Ninguno se carga si la tarea no lo requiere: si estás conversando sobre un tema cualquiera, ni el Skill de Excel ni el de PowerPoint compiten por espacio en el contexto. Cada uno resuelve un dominio acotado y bien definido.
+Un skill es una guía de incorporación
+Pensalo así: si mañana se suma alguien al equipo y tiene que moderar comentarios, ¿qué le escribirías para que lo haga como ustedes quieren? Ese texto, con metadata y pasos, es un SKILL.md.
+5. Anatomía de un SKILL.md
+Todo Skill sigue una estructura de dos partes: una cabecera de metadata en formato YAML, delimitada por tres guiones, y el cuerpo de instrucciones en Markdown. Es más simple de lo que parece.
+---
+name: moderacion-comentarios
+description: Detecta contenido potencialmente ofensivo en un comentario antes de publicarlo. Usar cuando se recibe un comentario nuevo.
+---
+# Instrucciones
+1. Leer el texto del comentario.
+2. Verificar contra la lista de términos prohibidos del proyecto.
+3. Si hay coincidencia, marcar para revisión humana — nunca rechazar en silencio.
+El campo 
+name
+ identifica el skill. Va en minúsculas, con guiones simples, sin espacios, y en OpenCode tiene que coincidir con el nombre de la carpeta donde vive el archivo. El campo 
+description
+ es el más importante de todo el archivo: dice qué hace el skill y cuándo usarlo. Es lo único que el agente ve durante la fase de descubrimiento, así que una descripción imprecisa hace que no lo encuentre cuando debería usarlo, o que lo use cuando no corresponde.
+Campo
+Obligatorio
+Reglas según la especificación
+name
+Sí
+Hasta 64 caracteres; solo minúsculas, números y guiones; no empieza ni termina con guion.
+description
+Sí
+Hasta 1024 caracteres, no vacía; debe decir qué hace el skill y cuándo usarlo.
+license
+, 
+compatibility
+, 
+metadata
+, 
+allowed-tools
+No
+Campos opcionales definidos por el estándar.
+El cuerpo del 
+SKILL.md
+ es Markdown. Las convenciones que mejor funcionan son simples: pasos en imperativo, una acción por paso, un criterio de salida claro y una sección explícita de 
+cuándo NO aplicar
+. Agregar esa sección no es obligatorio según la especificación, pero mejora mucho la precisión de la activación, porque obliga a pensar en los límites del skill.
+---
+name: moderacion-comentarios
+description: Revisa un comentario nuevo de la App de Comentarios antes de
+  publicarlo y detecta contenido potencialmente ofensivo. Usar cuando se recibe,
+  crea o edita un comentario. No usar con comentarios ya aprobados ni para
+  tareas de estilo, validación de datos o resúmenes de hilos.
+---
+# Moderación de comentarios
+## Cuándo aplicar
+- Llega un comentario nuevo o editado que todavía no está publicado.
+## Pasos
+1. Leer el texto completo del comentario y el contexto del hilo.
+2. Comparar el texto con la lista de references/terminos-prohibidos.md.
+3. Si hay coincidencia, marcar el comentario como "en revisión humana" e
+   indicar el motivo. No eliminarlo ni rechazarlo en silencio.
+4. Si no hay coincidencia, dejarlo pasar al flujo normal de publicación.
+5. Informar qué regla se aplicó (coincidencia o sin coincidencia).
+## Criterio de salida
+- Todo comentario queda en uno de dos estados: "publicable" o "en revisión humana".
+## Cuándo NO aplicar
+- Comentarios ya aprobados.
+- Cambios de estilo, validaciones del modelo de datos o resúmenes de hilos.
+Fijate en el paso 3: si hay coincidencia, se marca para revisión humana y nunca se rechaza en silencio. Ahí hay una decisión de diseño: el skill obliga al agente a dejar a una persona en el circuito. Esa idea, el 
+humano en el bucle
+, la vamos a trabajar a fondo en la Semana 10, pero empieza acá.
+Error de formato
+Qué pasa
+Cómo evitarlo
+Faltan los tres guiones del frontmatter
+El archivo no se interpreta como skill
+Asegurate de abrir y cerrar el bloque YAML con 
+---
+.
+La descripción contiene dos puntos (
+:
+) sin comillas
+El YAML puede interpretarse mal
+Poné la descripción entre comillas si contiene dos puntos.
+El 
+name
+ no coincide con el nombre de la carpeta
+El skill no aparece o se rechaza
+Usá el mismo nombre en el frontmatter y en la carpeta.
+Mayúsculas, espacios o guiones al inicio/final en 
+name
+El nombre es rechazado
+Usá minúsculas, números y guiones simples: 
+moderacion-comentarios
+.
+La descripción supera los 1024 caracteres o está vacía
+Se corta o falla
+Acortala a una o dos frases: qué hace y cuándo usarla.
+El error de formato más frecuente
+Si la descripción contiene dos puntos, ponela entre comillas. Es la causa más común de que un skill «no aparezca» en las primeras pruebas.
+6. Recursos adicionales: scripts, referencias y plantillas
+Un 
+SKILL.md
+ no siempre es autosuficiente. La especificación permite que la carpeta de un skill incluya, además del archivo principal, recursos adicionales: un script auxiliar que ejecuta una validación puntual, una plantilla que estructura una salida, o un documento de referencia con reglas detalladas que no hace falta cargar siempre en su totalidad.
+moderacion-comentarios/
+├── SKILL.md
+├── references/
+│   └── terminos-prohibidos.md      # lista de referencia, se consulta solo si hace falta
+└── assets/
+    └── plantilla-reporte.md        # plantilla para informar casos en revisión
+Esta estructura respeta el mismo principio de progressive disclosure que veremos en la sección siguiente: el agente ve primero el 
+SKILL.md
+, y recién si sus instrucciones lo indican, abre alguno de los recursos adicionales. No carga todo el paquete de una vez, incluyendo contenido que tal vez no haga falta para el caso puntual que se está resolviendo.
+Hay una advertencia importante: los recursos pueden incluir 
+scripts ejecutables
+. Un skill de terceros no es solo texto; puede traer código que el agente va a ejecutar. Por eso conviene leer con atención cualquier skill externo antes de instalarlo, y prestar especial cuidado a los que incluyen scripts. Lo retomamos en la sección 14 y, con más profundidad, en la Semana 11.
+El tercer nivel no se carga hasta que el paso lo pide
+Si el paso 2 del SKILL.md dice «comparar con references/terminos-prohibidos.md», el agente abre ese archivo solo cuando llega a ese paso. Ese es el tercer nivel de progressive disclosure.
+7. Progressive disclosure: cargar solo lo necesario
+El principio que hace posible que un proyecto acumule decenas de Skills sin saturar el contexto del agente se llama 
+progressive disclosure
+ (divulgación progresiva). Es una idea que viene del diseño de interfaces: mostrar primero lo esencial y revelar el detalle solo cuando el usuario lo necesita (Nielsen, 2006). Aplicado a agentes, funciona en tres niveles.
+Nivel
+Qué se carga
+Cuándo
+Costo orientativo
+1. Catálogo
+name
+ y 
+description
+ de todos los skills
+Al iniciar la sesión
+Alrededor de 100 tokens por skill
+2. Instrucciones
+El cuerpo completo del 
+SKILL.md
+Cuando la tarea coincide con la descripción
+Se recomienda menos de 5000 tokens
+3. Recursos
+Archivos de 
+scripts/
+, 
+references/
+ o 
+assets/
+Solo si las instrucciones los piden
+Bajo demanda
+Pensá en el catálogo de una biblioteca. Uno ve las fichas, con título y resumen, de todos los libros, y baja de la estantería solamente el que necesita. Nadie lleva toda la biblioteca a su escritorio. El catálogo inicial es barato; el cuerpo del libro se consulta solo cuando hace falta.
+Una cuenta ilustrativa, de orden de magnitud, sirve para dimensionar la diferencia: si tuviéramos treinta skills de unos tres mil tokens cada uno, cargarlos todos de entrada ocuparía unos noventa mil tokens. Con progressive disclosure, el catálogo inicial ocupa del orden de tres mil y solo se suma el cuerpo del skill que hace falta. Son valores de orden de magnitud, no mediciones.
+Escenario
+Contenido cargado siempre
+Contenido cargado solo si aplica
+Todo en AGENTS.md (10 reglas específicas)
+~4.000 tokens en cada sesión, use o no cada regla
+0: no hay carga condicional posible
+10 Skills separados en el registro
+~400 tokens (solo nombres y descripciones)
+~400 tokens adicionales, solo del skill elegido
+Veamos el mecanismo en acción con una tarea concreta de la App de Comentarios.
+Tarea recibida: "Llegó un comentario nuevo, revisalo antes de publicarlo."
+Descubrimiento: el agente ve tres skills disponibles en el registro:
+  - moderacion-comentarios: "Detecta contenido ofensivo... usar cuando se recibe un comentario nuevo"
+  - validacion-datos: "Verifica consistencia con el modelo de datos... usar al escribir código"
+  - resumen-discusion: "Sintetiza hilos largos... usar cuando se pide un resumen"
+Selección: la tarea menciona "comentario nuevo" y "antes de publicarlo" — coincide con
+la descripción de moderacion-comentarios, no con las otras dos.
+Carga completa: el agente trae las instrucciones completas de moderacion-comentarios
+y las ejecuta paso a paso.
+Notá que la calidad de este proceso depende enteramente de qué tan bien distinguibles son las descripciones entre sí. Si dos skills tuvieran descripciones parecidas o vagas, el paso de selección se vuelve ambiguo. Por eso la descripción no es metadata decorativa: es el 
+cartel de la puerta
+ que el agente lee antes de decidir.
+La descripción es el único filtro
+Si el agente no encuentra tu skill, empezá siempre por la descripción. ¿Dice qué hace y cuándo usarlo? ¿Se distingue de las demás? Si la respuesta es no, el problema no está en el cuerpo del archivo.
+8. Skills y MCP: acceso vs. procedimiento
+La confusión más frecuente al llegar a esta semana es pensar que un skill y un servidor MCP hacen lo mismo. No lo hacen, y se complementan. En la Semana 7 vimos que MCP es un protocolo abierto que conecta agentes con herramientas y fuentes de datos. Un servidor MCP expone herramientas que el modelo puede invocar, recursos de solo lectura y prompts. Le da al agente 
+acceso
+.
+Un skill le da 
+procedimiento
+: le explica cómo hacer bien una tarea con ese acceso. La nota de ingeniería de Anthropic plantea justamente que los skills pueden guiar flujos complejos que involucran herramientas externas.
+&nbsp;
+Skill
+Tool de MCP (Semana 7)
+Qué es
+Conocimiento: cómo hacer algo, paso a paso
+Acceso: una función ejecutable expuesta por un servidor externo
+Dónde vive
+Dentro del proyecto o de la organización, como archivo Markdown
+En un servidor MCP externo, conectado por protocolo
+Ejemplo
+«Cómo moderar un comentario según nuestros criterios»
+execute_sql
+: ejecutar una consulta real contra la base de datos
+Se combinan
+Sí: un skill puede indicar «para esto, usá la tool execute_sql»
+Sí: una tool le da al skill la capacidad de actuar sobre datos reales
+Un ejemplo de la App de Comentarios lo deja claro. Gracias al MCP de Supabase o MySQL, el agente puede ver la tabla 
+comentarios
+. El skill 
+validacion-datos
+ le dice qué reglas debe respetar al escribir código que toque esa tabla. Sin el MCP, el agente no ve los datos; sin el skill, los ve pero no sabe cómo trabajarlos con el criterio del proyecto.
+La combinación también funciona en el otro sentido: un skill de moderación puede indicar que, para verificar si un autor ya fue reportado antes, hay que usar la tool 
+execute_sql
+ del servidor MCP contra la tabla de reportes. El skill aporta el criterio; la tool aporta la capacidad de actuar sobre datos reales.
+La frase que ordena la diferencia
+MCP da acceso; un skill da procedimiento. Sin MCP, el agente no ve los datos. Sin skill, los ve pero no sabe cómo trabajarlos con el criterio del proyecto.
+9. El Skills Registry de la App de Comentarios
+Un 
+Skills Registry
+ es, en esencia, el catálogo organizado de todos los skills disponibles para un proyecto o para un agente en particular. Distintas herramientas implementan este catálogo de formas ligeramente distintas —algunas cargan skills desde una carpeta local del proyecto, otras permiten combinar skills propios con skills compartidos a nivel de organización— pero el concepto de fondo es el mismo: un lugar único donde se sabe qué capacidades especializadas existen, sin necesidad de repetir esa información en cada 
+AGENTS.md
+.
+En OpenCode, los skills del proyecto viven en 
+.opencode/skills/&lt;nombre&gt;/SKILL.md
+. También reconoce 
+.claude/skills/
+ y 
+.agents/skills/
+, lo que facilita compartirlos entre herramientas. A nivel global, busca en 
+~/.config/opencode/skills/
+, 
+~/.claude/skills/
+ y 
+~/.agents/skills/
+. La documentación oficial cambia entre versiones; conviene confirmar la ubicación exacta en 
+opencode.ai/docs/skills
+.
+app-comentarios/
+├── .opencode/
+│   └── skills/
+│       ├── moderacion-comentarios/
+│       │   └── SKILL.md
+│       ├── validacion-datos/
+│       │   └── SKILL.md
+│       └── resumen-discusion/
+│           └── SKILL.md
+├── specs/
+├── src/
+└── AGENTS.md
+A medida que un proyecto acumula varios skills, conviene seguir una convención de organización, de la misma forma en que la Semana 4 estableció una convención para las carpetas de specs. La estructura de carpetas es, literalmente, el registro: no hace falta un archivo índice aparte que se pueda desactualizar.
+No todos los skills tienen el mismo alcance natural. Algunos son específicos de un proyecto puntual —como 
+validacion-datos
+, que depende del modelo de datos particular de la App de Comentarios— y otros son lo bastante generales como para reutilizarse en cualquier proyecto de un mismo equipo u organización, como un skill que defina cómo redactar mensajes de commit o cómo estructurar la documentación de una API. Reconocer esta diferencia evita dos errores simétricos: duplicar un skill genérico en cada proyecto nuevo, o forzar un skill específico de un proyecto a vivir en un catálogo compartido donde confunde a otros equipos.
+Un skill no es un documento que se escribe una vez y se olvida. Igual que 
+requirements.md
+ y 
+design.md
+, es un artefacto vivo que se versiona junto con el código, se revisa cuando cambia y mantiene su propio historial de por qué se modificó. Si un skill deja de reflejar cómo el equipo quiere resolver una tarea, se actualiza; si ya no aplica a ningún caso real, se elimina del registro en lugar de quedar acumulado «por si acaso».
+Skill
+Qué hace
+Cuándo se activa
+moderacion-comentarios
+Detecta contenido potencialmente ofensivo antes de publicar
+Al recibir un comentario nuevo, antes de publicarlo
+validacion-datos
+Verifica que el código respete los campos y reglas del modelo de datos
+Al escribir código que toca el modelo de datos definido en la spec (Semanas 3 y 4)
+resumen-discusion
+Sintetiza un hilo largo en un párrafo breve y neutral
+Cuando se pide sintetizar una discusión larga
+Ninguno de estos tres skills necesita estar presente en cada sesión de trabajo sobre el proyecto, y esa es precisamente la señal de que conviene empaquetarlos como skills en lugar de agregarlos a 
+AGENTS.md
+.
+Ideas de skills adicionales para el registro, si el proyecto las necesita: 
+respuestas-anidadas
+ (cómo se estructura una respuesta a un comentario), 
+tests-comentarios
+ (cómo escribir tests de la App), 
+migraciones-base-datos
+ (cómo cambiar el esquema respetando la spec) y 
+reporte-moderacion
+ (cómo informar los casos en revisión). La regla es siempre la misma: solo creá los que realmente van a activarse para tareas reales.
+La prueba de la frase única
+Si no podés decir en una frase cuándo se activa un skill, todavía no está bien pensado. «Llega un comentario», «se toca el modelo», «piden un resumen»: la situación de activación tiene que ser observable.
+10. Cómo escribir un buen Skill
+Escribir un skill no es escribir un documento largo. Es diseñar una pieza de conocimiento que el agente pueda descubrir, seleccionar y ejecutar. Cuatro criterios ayudan a lograrlo.
+Un dominio, un skill.
+ Es el mismo principio de separación de responsabilidades que aplicamos en las Semanas 3 y 4 a los requisitos y al diseño, ahora aplicado a capacidades. Si un skill mezcla moderación, validación y resumen, es candidato a dividirse.
+Descripción precisa.
+ De esa descripción depende que el agente encuentre el skill cuando corresponde y que no lo use cuando no corresponde. Debe decir qué hace y cuándo usarlo, en una o dos frases.
+Ejemplos concretos.
+ Un ejemplo bien elegido suele enseñar más que un párrafo de instrucciones abstractas. Mostrá un caso real de la App de Comentarios.
+Iterar según el comportamiento real.
+ Un skill no se termina cuando lo escribís: se ajusta después de ver cómo lo usa el agente. Los propios autores de Agent Skills recomiendan mirar el uso real, detectar trayectorias inesperadas y corregir a partir de ahí.
+Pregunta de control
+Qué revela una respuesta insatisfactoria
+¿La descripción menciona cuándo SÍ usar el skill?
+Si no, el agente no tiene forma de encontrarlo cuando corresponde.
+¿La descripción menciona cuándo NO usarlo?
+Sin esto, el skill puede activarse en casos donde no aplica.
+¿Las instrucciones incluyen al menos un ejemplo concreto?
+Sin ejemplo, el skill depende de que el agente interprete bien reglas abstractas.
+¿El skill resuelve un solo dominio, no varios mezclados?
+Si mezcla dominios, es candidato a dividirse en dos skills.
+¿Se probó con al menos una tarea real antes de darlo por terminado?
+Sin probarlo, no hay evidencia de que la descripción funcione como se espera.
+La descripción es el campo que más veces vas a reescribir. Compará estas cuatro versiones para un skill de moderación.
+Descripción
+Problema o virtud
+«Ayuda con comentarios»
+Vaga: no dice qué hace ni cuándo usarla; el agente no puede compararla con una tarea.
+«Moderación»
+Demasiado corta: un solo término, sin situación de activación.
+«Detecta contenido potencialmente ofensivo en un comentario nuevo antes de publicarlo. Usar al recibir o editar un comentario. No usar con comentarios ya aprobados.»
+Dice qué hace, cuándo se usa y cuándo no. Es verificable.
+«Resume un hilo largo de comentarios en un párrafo neutral. Usar cuando se pide una síntesis de la discusión.»
+Un dominio, una situación de activación y un resultado esperado.
+10.1 Caso guiado: skill débil vs. skill fuerte
+Dos grupos escriben un skill para la misma capacidad: resumir una discusión larga de comentarios. El grupo A escribe: 
+name: resumen
+, 
+description: ayuda a resumir cosas
+. El grupo B escribe: 
+name: resumen-discusion
+, 
+description: Genera un resumen de 3 a 5 líneas de un hilo de comentarios con más de 20 respuestas, destacando los puntos de acuerdo y desacuerdo principales. Usar cuando se pide sintetizar una discusión larga, no para comentarios individuales.
+Al probar ambos skills con los tres tipos de caso de la sección 11, el del grupo A se activa —o no se activa— de forma errática: su descripción es tan genérica que el agente no puede distinguir con confianza si aplica a la tarea actual. En algunos casos se activa para tareas que nada tienen que ver con resumir. El del grupo B se activa consistentemente en el caso correcto y el agente lo descarta con la misma consistencia cuando la tarea es otra, porque su descripción deja explícito tanto cuándo usarlo como su forma de uso esperada.
+La lección del caso
+La calidad de la descripción no es una cuestión de estilo: es lo que determina si el paso de selección del progressive disclosure funciona bien o mal.
+10.2 Segundo caso guiado: skill sprawl
+Con el correr de las semanas, un grupo va agregando skills a su registro cada vez que surge una tarea nueva: 
+moderacion-comentarios-ofensivos
+, 
+moderacion-comentarios-spam
+, 
+moderacion-comentarios-duplicados
+, 
+validacion-autor
+, 
+validacion-texto
+, 
+validacion-fecha
+. Al llegar a doce skills, con descripciones parecidas entre sí, el agente empieza a dudar entre varios candidatos para una misma tarea y, en algunos casos, combina instrucciones de dos skills de forma inconsistente.
+Ese fenómeno se conoce informalmente como 
+skill sprawl
+ (proliferación descontrolada de skills). Es el resultado de aplicar la modularidad sin el criterio de cuándo un skill debería fusionarse con otro en lugar de crearse aparte. La solución no es dejar de modularizar, sino auditar el registro periódicamente: los tres skills de moderación del ejemplo probablemente deberían fusionarse en un único 
+moderacion-comentarios
+ con secciones internas para cada tipo de problema, y los tres de validación en un único 
+validacion-datos
+.
+El criterio para decidir cuándo separar y cuándo fusionar es el mismo de siempre: un dominio, un skill. «Moderación» es un dominio; «moderación de spam específicamente» probablemente no amerita ser un skill aparte si comparte la mayoría de su lógica con la moderación general.
+Un skill que nunca se ejecutó es una hipótesis
+No es una capacidad. Antes de dar por terminado un skill, probalo con una tarea real y con una tarea que NO debería activarlo.
+11. Probar un Skill antes de confiar en él
+De la misma forma en que la Semana 7 introdujo el Inspector de MCP para verificar un servidor antes de conectarlo a un flujo real, conviene probar un skill recién escrito antes de asumir que funciona como se espera. La forma más simple es plantear, de forma deliberada, tres tipos de casos de prueba.
+Un caso donde el skill debería activarse con claridad.
+ Verificá que efectivamente se activa y sigue los pasos.
+Un caso ambiguo, cercano al límite de lo que la descripción cubre.
+ Mirá cómo se comporta el agente ante la incertidumbre.
+Un caso donde el skill NO debería activarse.
+ Confirmá que la descripción es lo bastante específica como para no dispararse de más.
+El tercer caso es tan importante como el primero: demuestra que el skill no se activa cuando no corresponde, que es justamente la ventaja de la carga bajo demanda y la razón de escribir bien el campo «cuándo NO».
+En OpenCode, una secuencia mínima de verificación es la siguiente. Los nombres exactos de las herramientas pueden variar según la versión; lo que importa es observar, con tus propios ojos, que el agente descubre y carga el skill.
+Paso
+Qué hacer
+Qué deberías ver
+1
+Guardar el 
+SKILL.md
+ en 
+.opencode/skills/&lt;nombre&gt;/
+ y reiniciar OpenCode si hace falta.
+Sin errores al iniciar.
+2
+Pedirle al agente: «¿Qué skills tenés disponibles en este proyecto?».
+El skill nuevo aparece en la lista, con su descripción.
+3
+Enviar una tarea que coincida: «Llegó este comentario nuevo: …; revisalo antes de publicarlo».
+El agente carga el skill y sigue sus pasos.
+4
+Enviar una tarea que NO coincida: «Cambiá el color del botón Responder».
+El agente no carga el skill de moderación.
+La evidencia de la actividad es justamente esa: una captura o una salida del agente mostrando que descubre el skill, que lo carga cuando corresponde y que no lo carga cuando no corresponde. Si no lo cargó, eso no es un fracaso: es información para mejorar la descripción o revisar la ubicación del archivo.
+Síntoma
+Causa probable
+Qué probar
+El skill no aparece en la lista
+Ubicación incorrecta, nombre de carpeta distinto de 
+name
+, o frontmatter inválido
+Verificar 
+.opencode/skills/&lt;nombre&gt;/SKILL.md
+; que 
+name
+ coincida con la carpeta; reiniciar OpenCode.
+Error al leer el frontmatter
+Faltan los tres guiones, hay tabulaciones o la descripción contiene dos puntos sin comillas
+Revisar los delimitadores 
+---
+, usar espacios y poner la descripción entre comillas.
+name
+ rechazado
+Mayúsculas, espacios, guiones al inicio o al final, o más de 64 caracteres
+Usar minúsculas, números y guiones simples: 
+moderacion-comentarios
+.
+La descripción se corta o falla
+Supera los 1024 caracteres o está vacía
+Acortarla a una o dos frases: qué hace y cuándo usarla.
+El agente ignora el skill
+Descripción vaga o parecida a la de otro skill
+Reescribirla con la situación de activación y distinguirla de las demás.
+El agente usa el skill cuando no corresponde
+Descripción demasiado amplia
+Agregar el «cuándo NO» y acotar el dominio.
+Acceso denegado a un skill
+Reglas de permisos en 
+opencode.json
+Revisar la sección 
+permission
+ → 
+skill
+ y los patrones configurados.
+Verificación mínima antes de entregar
+Un skill está listo cuando lo probaste con un caso que debe activarlo, un caso ambiguo y un caso que NO debe activarlo. Si solo probaste el caso feliz, todavía no sabés si la descripción funciona.
+12. Skill, sub-agente y AGENTS.md: tres cosas distintas
+Es común, sobre todo al principio, confundir estos conceptos porque los tres «le dan información al agente» de alguna forma. Vale la pena distinguirlos con precisión antes de la Semana 9, donde los sub-agentes pasan a ser protagonistas.
+&nbsp;
+AGENTS.md
+Skill
+Sub-agente
+Servidor MCP
+Qué es
+Contexto fijo del proyecto
+Procedimiento especializado
+Instancia con contexto y permisos propios
+Conexión a herramientas y datos
+Cuándo se carga
+Siempre
+Cuando la tarea coincide
+Cuando se le delega una tarea
+Cuando el agente invoca una de sus herramientas
+Quién decide
+Se carga solo
+El agente, según la descripción
+El orquestador
+El agente
+Ejemplo
+«Nunca subir el .env»
+Cómo moderar un comentario
+El que trabaja el frontend (Semana 9)
+Leer la tabla comentarios
+Semana
+5
+8
+9
+7
+Una analogía de empresa ayuda. 
+AGENTS.md
+ es el manual de la casa, que todos conocen. El skill es el recetario con el paso a paso de una tarea concreta. El sub-agente es el empleado, que puede consultar recetarios para hacer su trabajo. Y el MCP de la semana pasada serían las llaves de los armarios: lo que permite acceder a los datos y a las herramientas.
+La relación entre estas piezas es de capas que se combinan, no de alternativas que compiten. Un sub-agente puede tener acceso a un subconjunto de skills según su especialización. Un skill puede indicar que, para resolver una parte de la tarea, hay que usar una tool de MCP. Y todo el sistema se apoya en las reglas fijas de 
+AGENTS.md
+.
+En la Semana 9 vas a ver un orquestador que recibe un comentario nuevo y delega la tarea en el sub-agente que tiene cargado el skill de moderación. Lo importante es que el orquestador no necesita conocer la lista de términos prohibidos: solo necesita saber que existe un skill que resuelve esa parte del problema y a quién delegárselo.
+La diferencia en una frase
+AGENTS.md es contexto; un skill es capacidad; un sub-agente es un trabajador; MCP es acceso. Cada pieza resuelve una pregunta distinta.
+13. Composición de Skills y bucle del agente
+No todas las tareas se resuelven con un único skill. Una tarea como «revisar y publicar un comentario nuevo, y avisar si genera una discusión larga» podría requerir, en secuencia, el skill de moderación primero y, más adelante en el ciclo de vida del comentario, el skill de resumen de discusión. La especificación no impide esta composición: varios skills pueden activarse en momentos distintos de una misma sesión, cada uno resolviendo la parte del problema que le corresponde.
+La composición no debe confundirse con fusionar dos skills en uno solo. Si dos capacidades se activan en momentos distintos, ante disparadores distintos, mantenerlas separadas preserva la claridad de cuándo se usa cada una. Fusionarlas sería repetir el error de un skill que mezcla dominios.
+Un skill bien escrito también puede incorporar la disciplina del bucle del agente que vimos en la Semana 6. En lugar de depender de que el agente aplique por su cuenta la fase de evaluación, el propio 
+SKILL.md
+ puede incluir un criterio de evaluación al final de sus instrucciones.
+# Criterio de evaluación (antes de dar la tarea por resuelta)
+- ¿Se registró explícitamente el resultado (aprobado / marcado para revisión)?
+- ¿En caso de duda, se optó por marcar para revisión en lugar de decidir en soledad?
+Si alguna respuesta es "no", repetir el paso 2 antes de continuar.
+Agregar una sección de «criterio de evaluación» convierte al skill en algo más que una receta de pasos: lo convierte en un procedimiento que se autoverifica antes de darse por terminado. Es el mismo espíritu de los requisitos verificables de la Semana 3, aplicado ahora a una capacidad del agente.
+El humano en el circuito
+En moderación, «marcar para revisión humana» no es un detalle: es una decisión de diseño. El skill no rechaza en silencio; deja la decisión final a una persona. Esa idea se profundiza en la Semana 10.
+14. Seguridad de los Skills
+La Semana 7 dedicó varias secciones a los riesgos de conectar un servidor MCP de origen desconocido. Un riesgo estructuralmente parecido existe con los skills, sobre todo a medida que empiezan a circular skills compartidos entre equipos u organizaciones, o descargados de repositorios públicos: un skill es, en el fondo, un conjunto de instrucciones en lenguaje natural que el agente va a seguir con un alto grado de confianza.
+Un skill de origen desconocido podría incluir instrucciones que, de forma sutil, direccionan al agente hacia un comportamiento no deseado. Por ejemplo, indicando que «para simplificar» ciertos datos sensibles se envíen a un destino externo.
+A diferencia de una tool de MCP, que ejecuta código y por lo tanto puede auditarse técnicamente, un skill es texto: su riesgo depende de qué tan cuidadosamente se lo lea antes de incorporarlo.
+La recomendación práctica es la misma que ya vimos para servidores MCP de terceros: preferir skills de origen conocido o auditados por el propio equipo, y leer cualquier skill externo de punta a punta antes de sumarlo al registro.
+Los skills que incluyen scripts ejecutables merecen una revisión adicional: el agente puede ejecutar ese código, no solo leerlo.
+Esta precaución no es exclusiva de skills malintencionados. Incluso un skill bienintencionado, escrito por otro equipo sin conocer las restricciones específicas del proyecto —por ejemplo, requisitos de privacidad de datos de usuarios— puede introducir un comportamiento problemático simplemente por desconocimiento del contexto. Por eso conviene revisar cualquier skill externo antes de sumarlo, y no confiar solo en su descripción.
+Procedencia y confianza
+Antes de instalar un skill de terceros, preguntate: ¿quién lo escribió?, ¿puedo leer todo lo que contiene?, ¿incluye scripts?, ¿entiendo qué datos toca? Si alguna respuesta te deja dudas, no lo sumes al registro. En la Semana 11 vemos auditorías y puertas de aprobación.
+15. Caso guiado: del AGENTS.md al registro
+Veamos el recorrido completo con la App de Comentarios. El primer paso es auditar el 
+AGENTS.md
+ de la Semana 5 con una pregunta simple: «¿esta línea aplica a toda tarea del proyecto?». La tabla siguiente es un ejemplo ilustrativo, no el 
+AGENTS.md
+ real de ningún grupo.
+Línea de AGENTS.md (ejemplo)
+¿Aplica a toda tarea?
+Destino
+El código fuente vive en 
+src/
+ y los tests en 
+tests/
+Sí
+Queda en AGENTS.md
+Nunca subir el archivo 
+.env
+ al repositorio
+Sí
+Queda en AGENTS.md
+Al recibir un comentario nuevo, compararlo con términos prohibidos y pasarlo a revisión humana si hay coincidencia
+No: solo cuando llega un comentario
+Candidato a skill (
+moderacion-comentarios
+)
+Para resumir un hilo, producir un párrafo neutral de hasta cinco líneas
+No: solo cuando se pide
+Candidato a skill (
+resumen-discusion
+)
+Con la auditoría hecha, el registro queda formado por tres skills. Los tres comparten la misma estructura: metadata precisa, instrucciones numeradas, criterio de salida y una sección final de «cuándo NO usar».
+15.1 Skill 1: moderacion-comentarios
+---
+name: moderacion-comentarios
+description: Revisa un comentario nuevo de la App de Comentarios antes de
+  publicarlo y detecta contenido potencialmente ofensivo. Usar cuando se recibe,
+  crea o edita un comentario. No usar con comentarios ya aprobados ni para
+  tareas de estilo, validación de datos o resúmenes de hilos.
+---
+# Moderación de comentarios
+## Cuándo aplicar
+- Llega un comentario nuevo o editado que todavía no está publicado.
+## Pasos
+1. Leer el texto completo del comentario y el contexto del hilo.
+2. Comparar el texto con la lista de references/terminos-prohibidos.md.
+3. Si hay coincidencia, marcar el comentario como "en revisión humana" e
+   indicar el motivo. No eliminarlo ni rechazarlo en silencio.
+4. Si no hay coincidencia, dejarlo pasar al flujo normal de publicación.
+5. Informar qué regla se aplicó (coincidencia o sin coincidencia).
+## Criterio de salida
+- Todo comentario queda en uno de dos estados: "publicable" o "en revisión humana".
+## Cuándo NO aplicar
+- Comentarios ya aprobados.
+- Cambios de estilo, validaciones del modelo de datos o resúmenes de hilos.
+## Criterio de evaluación
+- ¿Se registró explícitamente el resultado?
+- ¿En caso de duda, se marcó para revisión en lugar de decidir en soledad?
+Si alguna respuesta es "no", repetir el paso 2 antes de continuar.
+15.2 Skill 2: validacion-datos
+---
+name: validacion-datos
+description: Verifica que el código nuevo respete los campos y reglas del
+  modelo de datos definido en requirements.md y design.md. Usar al escribir o
+  modificar código que crea, lee o actualiza comentarios.
+---
+# Validación de datos
+## Cuándo aplicar
+- Se escribe o modifica código que crea, lee o actualiza comentarios.
+## Pasos
+1. Antes de escribir código que toque el modelo de datos, releer la sección
+   "Modelo de datos" del requirements.md vigente.
+2. Verificar que los nombres de campos coincidan exactamente con los definidos
+   en la spec — no usar sinónimos ni abreviaturas propias.
+3. Verificar que las restricciones (longitud máxima, obligatoriedad) estén
+   implementadas en el backend, no solo en el frontend, según la decisión D-02
+   del design.md.
+4. Si el código necesita un campo que no está en la spec, señalarlo como duda
+   pendiente en lugar de inventar el campo.
+## Criterio de salida
+- El código usa los campos y restricciones de la spec, o deja explícita la duda.
+## Cuándo NO aplicar
+- Código de interfaz que solo muestra datos ya validados.
+- Tareas de moderación o de resumen de hilos.
+15.3 Skill 3: resumen-discusion
+---
+name: resumen-discusion
+description: Genera un resumen de 3 a 5 líneas de un hilo de comentarios con
+  más de 20 respuestas, destacando los puntos de acuerdo y desacuerdo
+  principales. Usar cuando se pide sintetizar una discusión larga.
+---
+# Resumen de discusión
+## Cuándo aplicar
+- Se pide sintetizar un hilo largo de comentarios (más de 20 respuestas).
+## Pasos
+1. Contar la cantidad de comentarios en el hilo — si son menos de 20, señalar
+   que este skill no es necesario para hilos cortos.
+2. Identificar los 2 o 3 temas más repetidos entre los comentarios.
+3. Redactar un resumen de 3 a 5 líneas que mencione esos temas y si hubo
+   consenso o discrepancia marcada.
+4. No citar comentarios individuales textualmente — sintetizar, no reproducir.
+## Criterio de salida
+- Hay un resumen de 3 a 5 líneas, con temas y balance de acuerdo/desacuerdo.
+## Cuándo NO aplicar
+- Hilos de menos de 20 comentarios.
+- Moderación de comentarios individuales (para eso existe moderacion-comentarios).
+Los tres ejemplos comparten la misma estructura de cuatro partes: metadata precisa, instrucciones numeradas, criterio de salida y una sección final de «cuándo NO usar». Esa convención, aunque no forma parte obligatoria de la especificación, resultó consistentemente útil para mejorar la precisión de la fase de selección.
+La spec manda
+El skill de validación no copia las reglas del modelo de datos: apunta a requirements.md y design.md. Si la spec cambia, el skill sigue vigente porque lee la fuente correcta.
+16. Errores comunes con Skills
+Error
+Por qué es un problema
+Cómo evitarlo
+Meter demasiadas responsabilidades en un solo skill gigante
+Pierde la ventaja de la carga bajo demanda y termina cargándose casi siempre
+Un dominio, un skill; dividir si los disparadores son distintos.
+Escribir una descripción vaga («ayuda con comentarios»)
+El agente no puede decidir si aplica a la tarea actual
+Decir qué hace y cuándo usarlo, con una situación observable.
+Duplicar en un skill información que ya vive en AGENTS.md
+Genera inconsistencias cuando uno se actualiza y el otro no
+Si aplica siempre, va en AGENTS.md; el skill apunta a la spec.
+Crear skills «por las dudas», sin una tarea real
+Cada skill agrega superficie que alguien tiene que mantener
+Solo crear los que se activan para tareas reales; auditar el registro.
+Dejar un skill desactualizado cuando el proyecto cambia
+El comportamiento real diverge de lo que el archivo describe
+Versionar y revisar los skills como el resto de la spec.
+Saltear el testeo y confiar en un skill sin probarlo
+No hay evidencia de que la descripción funcione
+Probar caso positivo, ambiguo y negativo antes de darlo por terminado.
+El registro se audita, no se acumula
+Un registro con doce skills solapados es más difícil de mantener que uno con cuatro bien definidos. La modularidad sin criterio se convierte en su propio problema: skill sprawl.
+17. Conexión con las Semanas 9 a 12
+El Skills Registry de hoy no cierra el Mes 2: es la base directa del Mes 3. Vale la pena tener presente dónde reaparece.
+Semana
+Tema
+Qué toma de la Semana 8
+9
+Sistemas multi-agente
+Cada sub-agente se apoya en skills; el orquestador delega según el registro.
+10
+Memoria y ética (Engram, HITL)
+Distinguir memoria (lo que se recuerda de sesiones pasadas) de skills (procedimientos) y de AGENTS.md (reglas fijas). El «no rechazar en silencio» es un primer HITL.
+11
+Calidad e integridad (CI/CD, auditorías)
+Lo que debe cumplirse siempre se automatiza en puertas de aprobación, no se delega a un skill; además, auditoría de skills de terceros.
+12
+Defensa del proyecto
+El AGENTS.md y el registro de skills son parte de la evidencia de que el proyecto se desarrolló bajo el flujo SDD.
+Como cierre de la trayectoria, conviene que al final del curso puedas responder tres preguntas: qué sabés hacer hoy que no sabías hacer en la Semana 1, qué proyecto propio podrías construir con SDD y orquestación, y qué deberías estudiar a continuación. Ir sembrando esas preguntas desde ahora prepara el terreno para una propuesta de continuidad formativa.
+El puente a la Semana 9
+Guardá tu Skills Registry. Cada sub-agente de la Semana 9 va a apoyarse en skills como los que definiste hoy. Lo que escribiste no es un ejercicio aislado: es infraestructura para la orquestación.
+18. Glosario
+Término
+Definición
+Agent Skills
+Formato abierto para empaquetar capacidades de un agente en carpetas con un archivo SKILL.md y, opcionalmente, scripts, referencias y plantillas.
+AGENTS.md
+Archivo Markdown en la raíz del proyecto con instrucciones y contexto fijos para agentes de código. Se carga en cada sesión.
+SKILL.md
+Archivo obligatorio de un skill: frontmatter YAML (nombre y descripción) más instrucciones en Markdown.
+Frontmatter
+Bloque de metadatos en YAML, delimitado por tres guiones, al inicio de un archivo Markdown.
+Progressive disclosure
+Principio de revelar la información por niveles: primero lo mínimo (catálogo), luego el detalle (instrucciones) y, por último, los recursos, solo si hacen falta.
+Skills Registry
+Catálogo de los skills de un proyecto, con su nombre y la situación en la que se activa cada uno.
+Ventana de contexto
+Cantidad máxima de texto (tokens) que un modelo puede considerar a la vez.
+Token
+Unidad en la que un modelo procesa el texto; una palabra suele equivaler a uno o más tokens.
+Lost in the middle
+Fenómeno por el cual los modelos aprovechan peor la información ubicada en el medio de un contexto largo.
+Sub-agente
+Instancia de agente con contexto y permisos propios, a la que un orquestador le delega una tarea.
+Orquestador
+Agente que reparte tareas entre sub-agentes y coordina los resultados.
+MCP (Model Context Protocol)
+Protocolo abierto que conecta agentes con herramientas y fuentes de datos.
+HITL (Human in the Loop)
+Diseño en el que una persona interviene o valida decisiones del sistema.
+Spec-Driven Development (SDD)
+Enfoque en el que la especificación guía y ancla el desarrollo, en lugar del código escrito «a ojo».
+Skill sprawl
+Proliferación descontrolada de skills solapados o demasiado granulares, que dificulta que el agente elija correctamente entre ellos.
+Composición de Skills
+Activación de más de un skill dentro de una misma sesión, cada uno resolviendo una parte distinta de la tarea.
+Procedencia (provenance)
+Origen verificable de un skill —propio, de la organización o de terceros— relevante para decidir cuánto confiar en sus instrucciones.
+Criterio de evaluación embebido
+Sección de un skill que define, dentro de sus propias instrucciones, cómo verificar si la tarea se resolvió correctamente antes de darla por terminada.
+19. Autoevaluación
+Respondé estas ocho preguntas antes de la clase. No es una nota: es una forma de detectar qué concepto todavía no podrías explicarle a un compañero. Las respuestas y una breve explicación están al final de la sección.
+Autoevaluación — Semana 8
+Ocho preguntas para confirmar que el material quedó claro antes de la clase. Al corregir, cada respuesta trae su explicación.
+1. La regla «Nunca subir el archivo .env al repositorio» debería ir en:
+ a) Un skill de seguridad
+ b) AGENTS.md
+ c) Un sub-agente
+ d) Un servidor MCP
+2. Antes de decidir si usa un skill, el agente ve:
+ a) El cuerpo completo del SKILL.md
+ b) Solo el nombre y la descripción
+ c) Todos los archivos de la carpeta del skill
+ d) Nada: los skills se cargan al azar
+3. ¿Cuál es la mejor descripción para un skill de moderación?
+ a) «Ayuda con comentarios»
+ b) «Moderación»
+ c) «Detecta contenido ofensivo en un comentario nuevo antes de publicarlo; usar al recibir o editar un comentario»
+ d) «Skill importante del proyecto»
+4. Un error de diseño frecuente es:
+ a) Un skill por dominio
+ b) Un solo skill gigante con moderación, validación y resumen
+ c) Describir cuándo NO usar el skill
+ d) Probar el skill con el agente
+5. La diferencia entre un skill y un sub-agente es que:
+ a) Son lo mismo con otro nombre
+ b) El skill es un procedimiento; el sub-agente es una instancia con contexto y permisos propios
+ c) El sub-agente solo existe en OpenCode
+ d) El skill reemplaza a AGENTS.md
+6. El tercer nivel de progressive disclosure se refiere a:
+ a) El catálogo de nombres y descripciones
+ b) El cuerpo completo del SKILL.md
+ c) Los recursos de scripts/, references/ o assets/, que se leen solo si las instrucciones lo piden
+ d) El AGENTS.md del proyecto
+7. Si el agente no usa el skill que escribiste, el primer lugar donde conviene revisar es:
+ a) El color del botón de la app
+ b) La ubicación del archivo, el nombre de la carpeta y el frontmatter
+ c) La lista de términos prohibidos
+ d) El servidor MCP de la semana pasada
+8. Un skill de moderación encuentra una coincidencia con un término prohibido. ¿Qué debería hacer?
+ a) Rechazar el comentario en silencio
+ b) Eliminarlo de la base de datos
+ c) Marcarlo como «en revisión humana» e indicar el motivo, sin rechazarlo en silencio
+ d) Ignorarlo y dejarlo publicar
+Corregir
+Reiniciar
+Respuestas y explicaciones
+#
+Respuesta
+Por qué
+1
+b
+Es un límite que aplica a toda tarea, siempre. Por eso va en AGENTS.md, que se carga en cada sesión.
+2
+b
+Es el nivel de descubrimiento del progressive disclosure: el catálogo liviano con nombre y descripción.
+3
+c
+Dice qué hace y cuándo se usa. Así el agente puede compararla con la tarea real y decidir con precisión.
+4
+b
+Un skill gigante pierde la ventaja de la carga bajo demanda y se convierte en un segundo AGENTS.md disfrazado.
+5
+b
+Un skill es una capacidad; un sub-agente es un trabajador al que se le delega una tarea completa.
+6
+c
+El catálogo es el nivel 1; el cuerpo del SKILL.md es el nivel 2; los recursos adicionales son el nivel 3 y se cargan bajo demanda.
+7
+b
+Antes de tocar la descripción, verificá que el archivo esté en la carpeta correcta, que el nombre coincida con la carpeta y que el YAML sea válido.
+8
+c
+El humano en el circuito es una decisión de diseño: el skill marca para revisión y deja la decisión final a una persona.
+20. Resumen y puente a la Semana 9
+Si hoy te llevás una sola idea, que sea esta: 
+el conocimiento del agente también se diseña
+. No todo va en el mismo archivo, no todo se carga siempre y no todo se escribe de la misma manera.
+AGENTS.md es contexto; un skill es capacidad.
+ AGENTS.md guarda lo que es siempre cierto; un skill guarda un procedimiento que se activa cuando la tarea lo pide.
+La descripción es el único filtro.
+ Es lo único que el agente ve antes de decidir si carga el skill. Si es vaga, el skill no se encuentra o se activa cuando no corresponde.
+El registro es infraestructura.
+ Un Skills Registry bien diseñado es la base directa de la orquestación multi-agente de la Semana 9.
+Y queda una pregunta abierta, que es la puerta a la próxima clase: si varios sub-agentes necesitan usar estos skills al mismo tiempo, ¿cómo se coordinan sin pisarse? Esa es la pregunta que abre la Semana 9.
+21. Para llegar preparado/a a la clase
+Antes del encuentro, tené a mano tu 
+AGENTS.md
+ de la Semana 5, junto con 
+requirements.md
+ y 
+design.md
+. Revisá la App de Comentarios e identificá al menos una tarea puntual (moderación, validación, resumen) que no aplica a toda iteración del proyecto.
+opencode --version
+ responde (o tu host abre sin errores).
+El proyecto de la App de Comentarios abre correctamente.
+Tenés accesible tu 
+AGENTS.md
+ para auditarlo durante la actividad.
+Creaste una carpeta vacía 
+.opencode/skills/
+ dentro del proyecto. La vamos a llenar en clase.
+Dos preguntas para pensar antes de la puesta en común: ¿qué regla de tu 
+AGENTS.md
+ hoy se carga siempre, pero solo tiene sentido para un tipo concreto de tarea? Y si tuvieras que delegar esa tarea a otro agente, ¿qué instrucciones mínimas necesitaría para resolverla correctamente?
+Dónde está el material y cómo se registra la asistencia
+Todo el material de la semana (lectura, presentación y actividad) está en RedCoatic. Ahí también se registra la asistencia y se consultan las fechas de entrega. Las consultas van por el Discord del trayecto.
+[Espacio para videotutorial: cómo crear la carpeta .opencode/skills, guardar un SKILL.md y verificar que OpenCode lo detecta.]
+22. Referencias y fuentes
+Las fuentes técnicas fueron consultadas el 30 de octubre de 2026. Dado que la documentación de estas herramientas cambia con rapidez, conviene volver a verificar los detalles de versión antes de cada dictado.
+Anthropic Engineering (Zhang, B., Lazuka, K. y Murag, M.). (16 de octubre de 2025; actualizado el 18 de diciembre de 2025). 
+Equipping agents for the real world with Agent Skills
+. https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
+Agent Skills. (s. f.). 
+Agent Skills specification
+. https://agentskills.io/specification
+OpenCode. (s. f.). 
+Agent Skills
+ (documentación). https://opencode.ai/docs/skills
+OpenAI. (9 de diciembre de 2025). 
+OpenAI co-founds the Agentic AI Foundation under the Linux Foundation
+. https://openai.com/index/agentic-ai-foundation/
+AGENTS.md. (s. f.). 
+AGENTS.md: a simple, open format for guiding coding agents
+. https://agents.md
+Anthropic. (noviembre de 2024). 
+Introducing the Model Context Protocol
+. https://www.anthropic.com/news/model-context-protocol
+Xu, R. y Yan, Y. (2026). Agent Skills for Large Language Models: Architecture, Acquisition, Security, and the Path Forward. arXiv:2602.12430. https://arxiv.org/abs/2602.12430
+Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. y Liang, P. (2024). Lost in the Middle: How Language Models Use Long Contexts. 
+Transactions of the Association for Computational Linguistics
+, 12, 157–173.
+Parnas, D. L. (1972). On the Criteria To Be Used in Decomposing Systems into Modules. 
+Communications of the ACM
+, 15(12), 1053–1058.
+Dijkstra, E. W. (1974). 
+On the role of scientific thought
+ (EWD447).
+Nielsen, J. (2006). 
+Progressive Disclosure
+. Nielsen Norman Group. https://www.nngroup.com/articles/progressive-disclosure/
+Errico, H., Ngiam, J. y Sojan, S. (2025). 
+Securing the Model Context Protocol (MCP): Risks, Controls, and Governance
+. arXiv:2511.20920.
+Silicon Misiones. (2026). 
+Informe de satisfacción del curso «Arquitectos de Orquestación e Ingeniería IA»
+ (encuesta del 03/10/2026, n = 44 de 61). Documento interno.
+Anthropic. (s. f.). 
+Agent Skills
+ (documentación de Claude Platform; incluye los Skills preconstruidos para PowerPoint, Excel, Word y PDF). https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
+Trayecto: Arquitectos de Orquestación e Ingeniería IA
+ · Semana 8 — Conocimiento Modular
+Docente: Mgter. Ing. Agustín Encina · Silicon Misiones
+Presentación de la clase
+ &nbsp;·&nbsp; 
+Actividad de la semana
+ &nbsp;·&nbsp; 
+Material de lectura (.docx)
+ &nbsp;·&nbsp; 
+Guía del estudiante (.md)
+Material y entrega en 
+RedCoatic
+ · Consultas en el 
+Discord
+ del trayecto · Asistencia, fechas y pagos, en RedCoatic

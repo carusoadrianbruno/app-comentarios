@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<!-- saved from url=(0069)https://admweb.com.ar/silicon/semana5/presentacion/index.html#slide-2 -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 5 — AI-First IDEs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./Semana 5 CLASE — AI-First IDEs_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2337; --bg-panel:#123049; --bg-panel-2:#0B1C2C;
+    --grid-line: rgba(120,178,209,0.10); --grid-line-strong: rgba(120,178,209,0.18);
+    --ink:#EAF2F8; --ink-muted:#8FA8BE; --ink-faint:#5D7891;
+    --amber:#E8A33D; --cyan:#6FD3C7; --fail:#E2685A;
+    --line:#2A4D68; --line-strong:#3E6D8E;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{ margin:0; padding:0; height:100%; background:var(--bg); color:var(--ink); font-family:var(--font-body); overflow:hidden; }
+  body{ background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 32px 32px; }
+  #stage{ position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  .reg{position:fixed; width:22px; height:22px; z-index:50; pointer-events:none;}
+  .reg::before, .reg::after{content:''; position:absolute; background:var(--line-strong);}
+  .reg::before{width:100%; height:1px; top:50%;}
+  .reg::after{height:100%; width:1px; left:50%;}
+  .reg.tl{top:18px; left:18px;} .reg.tr{top:18px; right:18px;}
+  .reg.bl{bottom:64px; left:18px;} .reg.br{bottom:64px; right:18px;}
+  .frame{ position:relative; width:min(1180px, 94vw); height:min(680px, 82vh); border:1px solid var(--line); background:linear-gradient(180deg, rgba(255,255,255,0.012), transparent 40%); }
+  .slide{ position:absolute; inset:0; padding:56px 64px 44px 64px; display:none; flex-direction:column; opacity:0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+  .slide.active{ display:flex; opacity:1; transform:translateY(0); }
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .eyebrow .dash{width:22px; height:1px; background:var(--cyan); display:inline-block;}
+  h1.slide-title{ font-family:var(--font-display); font-weight:600; font-size:38px; line-height:1.14; margin:0 0 6px 0; letter-spacing:-.01em; }
+  h1.slide-title .accent{color:var(--amber);}
+  .subtitle{ color:var(--ink-muted); font-size:15.5px; margin-bottom:20px; max-width:82%;}
+  .body{ flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  .titleblock{ position:fixed; left:0; right:0; bottom:0; height:46px; display:flex; align-items:stretch; background:var(--bg-panel-2); border-top:1px solid var(--line); font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); z-index:40; user-select:none; }
+  .titleblock > div{ display:flex; align-items:center; padding:0 18px; border-right:1px solid var(--line); white-space:nowrap;}
+  .titleblock .grow{ flex:1; border-right:none; overflow:hidden;}
+  .titleblock .progress-track{ position:relative; width:100%; height:2px; background:var(--line); align-self:center; }
+  .titleblock .progress-fill{ position:absolute; left:0; top:0; height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
+  .titleblock .rev{ color:var(--amber); }
+  .titleblock .count{ color:var(--ink); font-weight:500; letter-spacing:.05em;}
+  .titleblock .brand{ color:var(--cyan); letter-spacing:.08em;}
+  .navbtn{ position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:2px; border:1px solid var(--line); background:var(--bg-panel); color:var(--ink-muted); font-family:var(--font-mono); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:45; transition:.15s; }
+  .navbtn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  #prev{ left:26px;} #next{ right:26px;}
+  .kicker-line{ border-top:1px dashed var(--line); margin:18px 0; }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:24px; height:100%; align-items:stretch;}
+  .panel{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:20px 22px; position:relative; }
+  .panel .ptag{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; color:var(--ink-faint); text-transform:uppercase; margin-bottom:10px;}
+  .panel.fail{ border-color:rgba(226,104,90,0.35); }
+  .panel.win{ border-color:rgba(111,211,199,0.35); }
+  .panel.mid{ border-color:rgba(232,163,61,0.35); }
+  .panel h3{ font-family:var(--font-display); font-size:19px; margin:0 0 10px 0; font-weight:600;}
+  .panel.fail h3{ color:var(--fail);}
+  .panel.win h3{ color:var(--cyan);}
+  .panel.mid h3{ color:var(--amber);}
+  .panel ul{ margin:0; padding-left:18px; color:var(--ink-muted); font-size:13.8px; line-height:1.65;}
+  .panel ul li::marker{ color:var(--ink-faint); }
+  .stat-row{ display:flex; gap:22px; margin-top:10px; }
+  .stat{ flex:1; border:1px solid var(--line); background:var(--bg-panel); padding:16px 18px; border-radius:2px;}
+  .stat .num{ font-family:var(--font-mono); font-size:26px; color:var(--amber); font-weight:600;}
+  .stat .lbl{ font-size:12.5px; color:var(--ink-muted); margin-top:4px; line-height:1.4;}
+  .list-plain{ list-style:none; margin:0; padding:0; }
+  .list-plain li{ display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--grid-line-strong); font-size:15px; align-items:baseline; }
+  .list-plain li:last-child{ border-bottom:none; }
+  .list-plain .tag{ font-family:var(--font-mono); font-size:12px; color:var(--cyan); min-width:26px;}
+  .list-plain .txt strong{ color:var(--ink); }
+  .list-plain .txt{ color:var(--ink-muted); }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .grid2{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+  .card{ border:1px solid var(--line); background:var(--bg-panel); padding:16px; border-radius:2px;}
+  .card .k{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); letter-spacing:.08em;}
+  .card .v{ font-family:var(--font-display); font-size:16px; margin-top:6px; font-weight:600;}
+  .card p{ font-size:13px; color:var(--ink-muted); margin:8px 0 0 0; line-height:1.5;}
+  .center{ text-align:center; align-items:center;}
+  .step-list{ counter-reset:step; list-style:none; margin:0; padding:0; }
+  .step-list li{ counter-increment:step; display:flex; gap:18px; padding:12px 0; border-bottom:1px solid var(--grid-line-strong); align-items:flex-start;}
+  .step-list li:last-child{border-bottom:none;}
+  .step-list li::before{ content: counter(step, decimal-leading-zero); font-family:var(--font-mono); color:var(--amber); font-size:13px; margin-top:2px; }
+  .step-list .stxt{ font-size:14.5px; color:var(--ink-muted); line-height:1.5;}
+  .step-list .stxt strong{ color:var(--ink); font-weight:600;}
+  .codebox{ background:var(--bg-panel-2); border:1px solid var(--line); border-left:3px solid var(--amber); padding:14px 16px; font-family:var(--font-mono); font-size:13px; color:var(--ink); line-height:1.7; border-radius:2px; }
+  .codebox.sm{ font-size:11.5px; line-height:1.6; padding:12px 14px;}
+  .codebox .kw{ color:var(--amber); font-weight:600;}
+  .codebox .sh{ color:var(--cyan); font-weight:600;}
+  .codebox .cm{ color:var(--ink-faint);}
+  .codebox .hl{ color:var(--fail); font-weight:600;}
+  .codebox .ok{ color:var(--cyan);}
+  /* flow diagram Plan -> Review -> Build */
+  .flowrow{ display:flex; align-items:stretch; gap:0; height:100%; }
+  .flowrow .fnode{ flex:1; border:1px solid var(--line); background:var(--bg-panel); padding:18px 20px; border-radius:2px; }
+  .flowrow .fnode .ft{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.07em; margin-bottom:8px;}
+  .flowrow .fnode h4{ font-family:var(--font-display); font-size:17px; margin:0 0 8px 0; color:var(--amber);}
+  .flowrow .fnode p{ font-size:12.8px; color:var(--ink-muted); line-height:1.55; margin:0;}
+  .flowrow .farrow{ font-family:var(--font-mono); color:var(--amber); font-size:20px; padding:0 10px; display:flex; align-items:center;}
+  /* tabla de comparación */
+  .dtable{ width:100%; border-collapse:collapse; font-size:13px; }
+  .dtable th{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan); text-align:left; padding:8px 12px; border-bottom:1px solid var(--line-strong); }
+  .dtable td{ padding:8px 12px; border-bottom:1px solid var(--grid-line-strong); color:var(--ink-muted); line-height:1.45; vertical-align:top;}
+  .dtable td.k{ font-family:var(--font-mono); font-size:11.5px; color:var(--amber); white-space:nowrap;}
+  .dtable tr:last-child td{ border-bottom:none; }
+  .dtable td strong{ color:var(--ink); }
+  /* tabla densa: para slides con muchas filas */
+  .dtable.compact{ font-size:12px; }
+  .dtable.compact th{ padding:6px 10px; font-size:10px; }
+  .dtable.compact td{ padding:6px 10px; line-height:1.4; }
+  .lede{ border-left:3px solid var(--cyan); background:rgba(111,211,199,0.05); padding:12px 16px; font-size:13.5px; color:var(--ink-muted); line-height:1.6; }
+  .lede strong{ color:var(--ink); }
+  @media (max-width:760px){
+    .two-col{ grid-template-columns:1fr; }
+    .grid3, .grid2{ grid-template-columns:1fr; }
+    .flowrow{ flex-direction:column; }
+    .flowrow .farrow{ transform:rotate(90deg); padding:6px 0;}
+    h1.slide-title{ font-size:26px;}
+    .frame{ width:96vw; height:88vh;}
+    .slide{ padding:32px 22px 28px 22px;}
+    .reg{ display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="reg tl"></div><div class="reg tr"></div><div class="reg bl"></div><div class="reg br"></div>
+
+<div id="stage">
+  <div class="frame" id="frame">
+
+    <!-- 1: Portada -->
+    <section class="slide" id="slide-1">
+      <div class="eyebrow"><span class="dash"></span>TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA</div>
+      <div class="body center" style="align-items:flex-start; justify-content:center;">
+        <div style="font-family:var(--font-mono); font-size:14px; color:var(--cyan); margin-bottom:14px;">SEMANA 05 / 12 — MES 2: HERRAMIENTAS Y GESTIÓN DEL CONTEXTO</div>
+        <h1 class="slide-title" style="font-size:52px;">AI-First IDEs</h1>
+        <p class="subtitle" style="max-width:92%; font-size:17px;">Ya instalaste OpenCode en la Semana 1. Hoy lo configurás en serio: Plan Mode, reglas de proyecto, y el primer despliegue formal del andamiaje.</p>
+        <div class="kicker-line" style="width:100%;"></div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint);">Docente: Mgter. Ing. Agustín Encina &nbsp;·&nbsp; Silicon Misiones &nbsp;·&nbsp; Modalidad virtual</div>
+      </div>
+    </section>
+
+    <!-- 2: De la Semana 4 a hoy -->
+    <section class="slide active" id="slide-2">
+      <div class="eyebrow"><span class="dash"></span>CIERRA EL MES 1, ABRE EL MES 2</div>
+      <h1 class="slide-title">De la Semana 4 a hoy</h1>
+      <p class="subtitle">Tenés <em>requirements.md</em> y <em>design.md</em>. Tenés el agente instalado desde la Semana 1. Hoy conectamos las tres piezas por primera vez: es la primera vez que la App de Comentarios toca código.</p>
+      <div class="body">
+        <ol class="step-list">
+          <li><span class="stxt"><strong>Entender</strong> qué significa configurar un IDE AI-first "en serio" — no instalarlo, sino ponerlo a trabajar con reglas.</span></li>
+          <li><span class="stxt"><strong>Usar</strong> Plan Mode para separar pensar de ejecutar, antes de tocar una sola línea.</span></li>
+          <li><span class="stxt"><strong>Redactar</strong> reglas de proyecto (<code>AGENTS.md</code> + <code>opencode.json</code>) destiladas de la spec de las Semanas 3 y 4.</span></li>
+          <li><span class="stxt"><strong>Desplegar</strong> el primer andamiaje formal de la App de Comentarios — y compararlo, punto por punto, con el sprint fallido de la Semana 1.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3: De instalado a configurado -->
+    <section class="slide" id="slide-3">
+      <div class="eyebrow"><span class="dash"></span>EL CAMBIO DE HOY</div>
+      <h1 class="slide-title">De <span class="accent">"instalado"</span> a <span class="accent">"configurado"</span></h1>
+      <p class="subtitle">Instalar un agente toma minutos y no requiere criterio técnico. Configurarlo para que trabaje de forma consistente con un proyecto real es otro trabajo: decidir qué persiste entre sesiones, qué no se negocia y cuándo debe pausar a pensar.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Semana 1 — instalado, sin configurar</div><h3>Lo que viviste en el sprint</h3><ul><li>Configuración por defecto de la herramienta</li><li>Sin reglas, sin memoria del proyecto</li><li>Sin mecanismo que frenara al agente</li><li>El agente "adivinaba" en cada prompt</li></ul></div>
+          <div class="panel win"><div class="ptag">Semana 5 — instalado y configurado</div><h3>Lo que armamos hoy</h3><ul><li>Reglas de proyecto que persisten entre sesiones</li><li>Plan Mode antes de escribir una línea</li><li>El agente parte de requirements.md y design.md</li><li>La revisión ocurre antes de que exista el código</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: Plan Mode -->
+    <section class="slide" id="slide-4">
+      <div class="eyebrow"><span class="dash"></span>LA PRIMERA HERRAMIENTA DE HOY</div>
+      <h1 class="slide-title">Plan Mode: separar <span class="accent">pensar</span> de <span class="accent">ejecutar</span></h1>
+      <p class="subtitle">Una pausa deliberada entre la intención y la ejecución. <span style="color:var(--cyan);">En OpenCode, que es la herramienta del trayecto, Plan Mode no es un botón del editor: es un agente.</span> La tecla <code>Tab</code> alterna entre <code>build</code> y <code>plan</code> — y la diferencia entre ambos no es una actitud del modelo, son <strong>permisos</strong>: en <code>plan</code>, editar y ejecutar comandos queda en <code>ask</code>.</p>
+      <div class="body">
+        <div class="flowrow">
+          <div class="fnode"><div class="ft">01 · Investiga</div><h4>Lee el proyecto</h4><p>El agente explora el código y la documentación relevante —incluidos tus dos documentos de SDD— antes de proponer nada.</p></div>
+          <div class="farrow">→</div>
+          <div class="fnode"><div class="ft">02 · Pregunta</div><h4>Aclara dudas</h4><p>Si algo es ambiguo, pregunta en lugar de asumir: el mismo espíritu del paso /clarify de la Semana 3.</p></div>
+          <div class="farrow">→</div>
+          <div class="fnode"><div class="ft">03 · Propone</div><h4>Genera un plan revisable</h4><p>Un archivo Markdown con los archivos afectados y una lista de tareas, editable antes de ejecutar.</p></div>
+        </div>
+        <div class="lede" style="margin-top:20px;">No es decorativa: un estudio de la Universidad de Chicago citado por el equipo de Cursor halló que quienes tienen más experiencia planifican antes de generar código con más frecuencia. Plan Mode automatiza un hábito que ya distinguía a quienes mejor trabajaban. Y no alcanza con <em>pedirle</em> que planifique: con el permiso en <code>ask</code>, <strong>no puede escribir aunque se lo pidas</strong>.</div>
+      </div>
+    </section>
+
+    <!-- 5: cómo funciona un plan -->
+    <section class="slide" id="slide-5">
+      <div class="eyebrow"><span class="dash"></span>EL CICLO, PASO A PASO</div>
+      <h1 class="slide-title">Cómo funciona un plan, de punta a punta</h1>
+      <p class="subtitle">Lo que va a pasar en tu pantalla en los próximos minutos de la clase.</p>
+      <div class="body">
+        <ol class="step-list">
+          <li><span class="stxt"><strong>Explora.</strong> El agente lee el proyecto: qué archivos existen, qué convenciones sigue, qué documentación hay disponible.</span></li>
+          <li><span class="stxt"><strong>Pregunta.</strong> Ante ambigüedad, pregunta en vez de asumir.</span></li>
+          <li><span class="stxt"><strong>Escribe el plan.</strong> Un Markdown con qué archivos crea o modifica y una lista de tareas concreta.</span></li>
+          <li><span class="stxt"><strong>Vos lo editás.</strong> Quitás pasos, agregás lo que faltaba, corregís el enfoque — recién ahí lo aprobás.</span></li>
+          <li><span class="stxt"><strong>Ejecuta.</strong> Volvés al agente <code>build</code> (en OpenCode, otro <code>Tab</code>) y lo ejecutás, mientras vos observás y podés interrumpir.</span></li>
+        </ol>
+        <div class="lede" style="margin-top:16px;">Un plan que queda guardado en el repo es documentación viva — pero, igual que con el <em>spec drift</em>, un plan que ya no refleja el código es peor que no tener plan.</div>
+      </div>
+    </section>
+
+    <!-- 6: cuándo conviene -->
+    <section class="slide" id="slide-6">
+      <div class="eyebrow"><span class="dash"></span>CRITERIO, NO COSTUMBRE</div>
+      <h1 class="slide-title">¿Cuándo conviene usar Plan Mode?</h1>
+      <p class="subtitle">No es gratis: agrega un paso. Usarlo en todo indiscriminadamente cambia la fricción sin mejorar el resultado. El criterio es parte de lo que este trayecto forma.</p>
+      <div class="body">
+        <div class="grid3">
+          <div class="card"><div class="k">USALO CUANDO</div><div class="v">Hay más de un enfoque válido</div><p>Features complejas, cambios que tocan varios módulos, requisitos poco claros, decisiones de arquitectura con trade-offs.</p></div>
+          <div class="card"><div class="k">SALTEALO CUANDO</div><div class="v">Ya lo hiciste muchas veces</div><p>Cambios chicos y rutinarios: pasar por Plan Mode ahí es fricción sin beneficio real.</p></div>
+          <div class="card"><div class="k">SEÑAL DE ALERTA</div><div class="v">Aprobás el plan sin corregirlo</div><p>Si estás de acuerdo con cada línea de entrada, probablemente la tarea era chica y no hacía falta planificar.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: OpenCode y Cursor -->
+    <section class="slide" id="slide-7">
+      <div class="eyebrow"><span class="dash"></span>MISMO PRINCIPIO, DOS IMPLEMENTACIONES</div>
+      <h1 class="slide-title"><span class="accent">OpenCode</span> y Cursor</h1>
+      <p class="subtitle"><strong>La herramienta del trayecto es OpenCode</strong>, y todo lo de hoy está descrito desde ahí. Cursor es una alternativa válida: la nombramos porque la van a encontrar en la documentación, y porque ver <em>cómo llega cada una al mismo principio</em> es un ejercicio de criterio.</p>
+      <div class="body">
+        <table class="dtable compact">
+          <tbody><tr><th></th><th>OpenCode <span style="opacity:.7;font-weight:400">(base del trayecto)</span></th><th>Cursor <span style="opacity:.7;font-weight:400">(alternativa)</span></th></tr>
+          <tr><td class="k">Origen</td><td>Agente de código abierto, pensado para integrarse al editor que ya usás</td><td>Editor completo, bifurcado de VS Code, con IA de fábrica</td></tr>
+          <tr><td class="k">Plan Mode</td><td><code>Tab</code> alterna entre los agentes <code>build</code> y <code>plan</code>; en <code>plan</code>, editar y ejecutar está en <code>ask</code></td><td><code>Shift+Tab</code> dentro del editor</td></tr>
+          <tr><td class="k">Integración</td><td>Vía Agent Client Protocol (ACP): se conecta como extensión a distintos editores</td><td>Autocontenida: el editor y el agente son el mismo producto</td></tr>
+          <tr><td class="k">Dónde viven las reglas</td><td><code>AGENTS.md</code> en la raíz, <code>opencode.json</code> → <code>instructions</code>, y el global <code>~/.config/opencode/AGENTS.md</code></td><td><code>AGENTS.md</code> en la raíz, <code>.cursor/rules/*.mdc</code> por globs, y <code>.cursorrules</code> (legacy)</td></tr>
+          <tr><td class="k">Conviene cuando</td><td>El editor ya está estimado y querés sumar agente sin migrar</td><td>El editor en sí también es parte de la decisión</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+
+    <!-- 8: ecosistema de reglas -->
+    <section class="slide" id="slide-8">
+      <div class="eyebrow"><span class="dash"></span>LA SEGUNDA HERRAMIENTA DE HOY</div>
+      <h1 class="slide-title">El ecosistema de reglas <span class="accent">en OpenCode</span></h1>
+      <p class="subtitle">Sin reglas persistentes, el agente repite en cada sesión la amnesia de la Semana 1. Estos son los mecanismos que tenemos hoy.</p>
+      <div class="body">
+        <table class="dtable compact">
+          <tbody><tr><th>Mecanismo</th><th>Cómo funciona</th><th>Cuándo se lee</th></tr>
+          <tr><td class="k">AGENTS.md <span style="color:var(--ink-faint);">(raíz)</span></td><td>Markdown con las instrucciones generales del proyecto. Es el estándar que comparten las dos herramientas</td><td>En <strong>todos</strong> los modos; aplica al directorio y sus subdirectorios</td></tr>
+          <tr><td class="k">AGENTS.md <span style="color:var(--ink-faint);">(subdirectorio)</span></td><td>El mismo archivo más abajo: reglas que solo valen para esa parte del proyecto</td><td>Cuando el agente trabaja dentro de ese directorio</td></tr>
+          <tr><td class="k">opencode.json → instructions</td><td>Lista de archivos, globs o URLs que se cargan <strong>además</strong> del AGENTS.md</td><td>Si está versionado en el repo, se suma a las reglas de la sesión</td></tr>
+          <tr><td class="k">~/.config/opencode/AGENTS.md</td><td>Reglas personales, fuera de cualquier proyecto</td><td>Todas las sesiones de esa máquina — <strong>no se versionan, no las ve el equipo</strong></td></tr>
+          <tr><td class="k">.opencode/agents/*.md <span style="color:var(--ink-faint);">+ permission</span></td><td>Agentes especializados, y permisos por herramienta o comando: <code>ask</code>, <code>allow</code>, <code>deny</code></td><td>Define si el agente puede actuar o debe preguntar</td></tr>
+          <tr><td class="k">.cursorrules <span style="color:var(--fail);">(legacy, Cursor)</span></td><td>Formato heredado de Cursor, un único archivo de texto plano</td><td>Solo chat y autocompletado: <strong>ya no</strong> en modo Agente</td></tr>
+        </tbody></table>
+        <div class="lede" style="margin-top:14px;">Atajo para arrancar: <code>/init</code> escanea el repo y genera —o mejora— el <code>AGENTS.md</code>. Sirve para empezar; <strong>no para decidir</strong>: las reglas que importan son las que se destilan de la spec.</div>
+      </div>
+    </section>
+
+    <!-- 9: anatomía de un AGENTS.md -->
+    <section class="slide" id="slide-9">
+      <div class="eyebrow"><span class="dash"></span>ANATOMÍA</div>
+      <h1 class="slide-title">Un AGENTS.md completo cabe en <span class="accent">un puñado de párrafos</span></h1>
+      <p class="subtitle">Si el documento crece a varias páginas, casi siempre es señal de que estás tapando con reglas generales un problema que pertenece a una tarea puntual.</p>
+      <div class="body">
+        <div class="codebox sm">
+<span class="cm"># AGENTS.md — App de Comentarios (versión de referencia)</span><br><br>
+<span class="kw">PROPÓSITO</span> <span class="cm">·</span> App de Comentarios, sistema cliente-servidor simple para publicar y listar comentarios.<br>
+<span class="kw">REGLAS DE VALIDACIÓN</span> <span class="cm">·</span> Toda validación de negocio se implementa en el backend; nunca confiar en el frontend como única barrera. Los comentarios vacíos o de solo espacios se rechazan antes de guardar.<br>
+<span class="kw">CONVENCIONES DE CÓDIGO</span> <span class="cm">·</span> Nombres de campos idénticos a los definidos en requirements.md — sin sinónimos ni abreviaturas propias.<br>
+<span class="kw">ARQUITECTURA</span> <span class="cm">·</span> Mantener separados el módulo de comentarios (recibe, valida, persiste) y el módulo de listado (consulta, ordena), según design.md.<br>
+<span class="kw">QUÉ NO HACER</span> <span class="cm">·</span> No agregar funcionalidad fuera de alcance (edición, moderación, likes) sin que exista primero un requisito en requirements.md.<br>
+<span class="kw">CÓMO VERIFICAR</span> <span class="cm">·</span> Correr las pruebas existentes antes de dar una tarea por terminada; si no hay prueba para el caso, señalarlo en vez de asumir que está cubierto.
+        </div>
+      </div>
+    </section>
+
+    <!-- 10: de la spec a la regla -->
+    <section class="slide" id="slide-10">
+      <div class="eyebrow"><span class="dash"></span>DE LA SPEC A LA REGLA</div>
+      <h1 class="slide-title">De requirements.md + design.md a AGENTS.md</h1>
+      <p class="subtitle">Las reglas más útiles no se inventan de cero ni se copian de un ejemplo de internet: se destilan de la spec que ya escribiste.</p>
+      <div class="body">
+        <div class="codebox">
+          <span class="cm">De requirements.md (RN-001):</span> "SI un comentario supera los 500 caracteres, ENTONCES EL SISTEMA DEBERÁ rechazarlo."<br><br>
+          <span class="cm">De design.md (D-02):</span> "La validación se ejecuta en el backend, no solo en el frontend."<br><br>
+          <span class="kw">↳ Regla en AGENTS.md:</span> <span class="sh">"Toda validación de negocio se implementa en el backend. Nunca confíes en validaciones del frontend como única barrera."</span>
+        </div>
+        <div class="lede" style="margin-top:20px;">Fijate en el salto: la regla es <strong>más general</strong> que el requisito que la originó — no habla de comentarios ni de 500 caracteres, sino de un principio que el equipo decidió sostener. Ese paso de generalización es justamente el trabajo de escribir buenas reglas.</div>
+      </div>
+    </section>
+
+    <!-- 11: cómo escribir buenas reglas -->
+    <section class="slide" id="slide-11">
+      <div class="eyebrow"><span class="dash"></span>CRITERIOS DE CALIDAD</div>
+      <h1 class="slide-title">Cómo escribir buenas reglas de proyecto</h1>
+      <div class="body">
+        <div class="grid2">
+          <div class="card"><div class="k">01</div><div class="v">Concretas y accionables</div><p>"Usar tipado estricto" es más útil que "escribir buen código": la primera se puede verificar, la segunda no.</p></div>
+          <div class="card"><div class="k">02</div><div class="v">Con alcance claro</div><p>Si la regla solo aplica a una parte, ponela donde aplica: un <code>AGENTS.md</code> en ese subdirectorio, o el archivo declarado en <code>instructions</code>. En Cursor: <code>.cursor/rules/*.mdc</code> con globs.</p></div>
+          <div class="card"><div class="k">03</div><div class="v">Derivadas de una decisión real</div><p>Una regla que no se puede trazar a un requisito o a un ADR es una preferencia personal disfrazada de estándar.</p></div>
+          <div class="card"><div class="k">04</div><div class="v">Revisadas con el tiempo</div><p>Las reglas son un documento vivo: si el proyecto cambia de dirección, las reglas viejas que ya no aplican se eliminan, no se acumulan.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12: antipatrones -->
+    <section class="slide" id="slide-12">
+      <div class="eyebrow"><span class="dash"></span>CUANDO SE HACE MAL</div>
+      <h1 class="slide-title">Cuatro antipatrones de AGENTS.md</h1>
+      <p class="subtitle">Se repiten con tanta frecuencia que merecen nombre propio.</p>
+      <div class="body">
+        <ul class="list-plain">
+          <li><span class="tag">A</span><span class="txt"><strong>El genérico copiado.</strong> Reglas de estilo de un ejemplo de internet, sin relación con las decisiones reales: ninguna se puede trazar a un requisito o un ADR.</span></li>
+          <li><span class="tag">B</span><span class="txt"><strong>El interminable.</strong> Varias páginas que intentan anticipar cada caso: el agente prioriza mal entre tantas instrucciones y el archivo es difícil de mantener.</span></li>
+          <li><span class="tag">C</span><span class="txt"><strong>El contradictorio.</strong> Reglas agregadas en momentos distintos que se pisan entre sí — síntoma de que nadie revisó el archivo como un todo.</span></li>
+          <li><span class="tag">D</span><span class="txt"><strong>El vago.</strong> "El código debe ser limpio y mantenible": un requisito no verificable en EARS, mudado a las reglas del agente.</span></li>
+        </ul>
+        <div class="lede" style="margin-top:16px;">Chequeo rápido: leé el AGENTS.md en voz alta y preguntate, en cada línea, <strong>"¿cómo sabrá el agente si cumplió esto?"</strong>. Si la respuesta no es clara, la regla necesita reescribirse.</div>
+      </div>
+    </section>
+
+    <!-- 13: primer despliegue formal -->
+    <section class="slide" id="slide-13">
+      <div class="eyebrow"><span class="dash"></span>LA PRÁCTICA DE HOY</div>
+      <h1 class="slide-title">El primer despliegue formal del andamiaje</h1>
+      <p class="subtitle">Por primera vez en el trayecto producimos un boilerplate real — generado por el agente, pero bajo un flujo orquestado, no improvisado.</p>
+      <div class="body">
+        <ol class="step-list">
+          <li><span class="stxt"><strong>Cargar</strong> <code>requirements.md</code> y <code>design.md</code> en las rutas convencionales de la Semana 4.</span></li>
+          <li><span class="stxt"><strong>Redactar el AGENTS.md</strong> con las reglas que se desprenden de ambos documentos.</span></li>
+          <li><span class="stxt"><strong>Activar Plan Mode</strong> —en OpenCode, <code>Tab</code> para pasar al agente <code>plan</code>— y pedir el andamiaje inicial: la estructura de módulos que el design.md ya definió, sin implementación completa todavía.</span></li>
+          <li><span class="stxt"><strong>Revisar el plan:</strong> ¿la estructura de archivos que propone coincide con la sección de módulos del design.md? Si no coincide, se corrige el plan — no el código después.</span></li>
+          <li><span class="stxt"><strong>Aprobar y ejecutar,</strong> registrando qué se generó realmente para compararlo con lo planeado.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 14: contraste con la semana 1 -->
+    <section class="slide" id="slide-14">
+      <div class="eyebrow"><span class="dash"></span>EL CONTRASTE QUE IMPORTA</div>
+      <h1 class="slide-title">Mismo prompt, <span class="accent">otro resultado</span></h1>
+      <p class="subtitle">El prompt puede ser parecido en espíritu al de la Semana 1. Lo que cambió por completo son las condiciones alrededor de ese prompt.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Semana 1</div><h3>Sprint fallido</h3><ul><li>Prompt sin contexto, sin reglas, sin plan</li><li>Bajo un timer corto, pensado para fallar</li><li>Alucinaciones, estilo roto, validaciones ausentes, deuda técnica instantánea</li></ul></div>
+          <div class="panel win"><div class="ptag">Semana 5</div><h3>Despliegue orquestado</h3><ul><li>Mismo tipo de pedido, con AGENTS.md cargado</li><li>Plan Mode activado y plan revisado por vos</li><li>Spec completa (requirements.md + design.md) como referencia</li></ul></div>
+        </div>
+        <div class="lede" style="margin-top:18px;">La comparación no busca demostrar que "el agente mejoró" — el modelo puede ser el mismo. Lo que cambió es la <strong>orquestación</strong> alrededor de él, que es exactamente el objeto de estudio de este trayecto.</div>
+      </div>
+    </section>
+
+    <!-- 15: caso guiado -->
+    <section class="slide" id="slide-15">
+      <div class="eyebrow"><span class="dash"></span>CASO GUIADO</div>
+      <h1 class="slide-title">Revisión débil <span class="accent">vs.</span> revisión fuerte</h1>
+      <p class="subtitle">Dos grupos, el mismo pedido: generar el andamiaje de la App de Comentarios con Plan Mode.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Grupo A</div><h3>"Parece razonable"</h3><ul><li>Lee el plan generado</li><li>Lo aprueba en diez segundos</li><li>Tecnológicamente usó Plan Mode…</li><li>Pero reprodujo el patrón de la Semana 1: aceptar sin cuestionar</li></ul></div>
+          <div class="panel win"><div class="ptag">Grupo B</div><h3>"Esperá: eso no es el design.md"</h3><ul><li>El plan proponía un único módulo mezclando comentarios y listado</li><li>El design.md los definía como componentes separados</li><li>Corrige el plan antes de aprobarlo</li><li>Detectó la desviación antes de que existiera código</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16: buenas prácticas -->
+    <section class="slide" id="slide-16">
+      <div class="eyebrow"><span class="dash"></span>CÓMO TRABAJAR BIEN CON EL AGENTE</div>
+      <h1 class="slide-title">Tres hábitos que marcan la diferencia</h1>
+      <div class="body">
+        <div class="grid3">
+          <div class="card"><div class="k">01</div><div class="v">Revisar cada diff</div><p>El código generado por IA puede parecer correcto y estar sutilmente mal: leer los cambios no es opcional, aunque el plan previo se viera bien.</p></div>
+          <div class="card"><div class="k">02</div><div class="v">Dar objetivos verificables</div><p>Tipado estricto, linters y tests dan señales objetivas de que algo está bien, más allá de la primera impresión.</p></div>
+          <div class="card"><div class="k">03</div><div class="v">Tratarlo como colega capaz</div><p>Pedir planes, pedir explicaciones y cuestionar un enfoque que no convence son parte normal del flujo, no una falta de confianza.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17: errores comunes -->
+    <section class="slide" id="slide-17">
+      <div class="eyebrow"><span class="dash"></span>ANTES DE EMPEZAR</div>
+      <h1 class="slide-title">Errores comunes al configurar en serio</h1>
+      <div class="body">
+        <ul class="list-plain">
+          <li><span class="tag">A</span><span class="txt">Escribir un AGENTS.md genérico, copiado de un ejemplo de internet, sin relación real con la spec del proyecto.</span></li>
+          <li><span class="tag">B</span><span class="txt">Usar <code>.cursorrules</code> esperando que se aplique en modo Agente — en 2026 ya no es así: migrá a <code>AGENTS.md</code> y/o <code>.cursor/rules/*.mdc</code>. Su gemelo en OpenCode es poner las reglas del proyecto en el archivo global: funcionan en tu máquina, pero no viajan con el repo.</span></li>
+          <li><span class="tag">C</span><span class="txt">Aprobar un plan sin leerlo, por apuro: es el mismo error de fondo del vibe coding, con un paso extra de apariencia de rigor.</span></li>
+          <li><span class="tag">D</span><span class="txt">Confundir "tengo reglas configuradas" con "ya no hace falta revisar": las reglas reducen la probabilidad de error, no la eliminan.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 18: dónde reaparece -->
+    <section class="slide" id="slide-18">
+      <div class="eyebrow"><span class="dash"></span>NO ES UN CIERRE: ES LA BASE</div>
+      <h1 class="slide-title">Dónde reaparece esta configuración</h1>
+      <p class="subtitle">Lo que armamos hoy es el cimiento de cuatro semanas del Mes 2 y del Mes 3.</p>
+      <div class="body">
+        <ul class="list-plain">
+          <li><span class="tag">06</span><span class="txt"><strong>El Bucle del Agente.</strong> Plan Mode, que hoy usamos una sola vez, se integra al ciclo completo Planificación → Acción → Evaluación → Ajuste.</span></li>
+          <li><span class="tag">07</span><span class="txt"><strong>Protocolo MCP.</strong> Las reglas de proyecto empiezan a convivir con conexiones a bases de datos reales: el agente consulta el esquema antes de actuar.</span></li>
+          <li><span class="tag">08</span><span class="txt"><strong>Conocimiento Modular.</strong> El AGENTS.md de hoy se expande con reglas de arquitectura más específicas y un registro de habilidades (Skills Registry).</span></li>
+          <li><span class="tag">11</span><span class="txt"><strong>Calidad e Integridad.</strong> Las reglas vagas, no verificables, son justo lo que un approval gate automatizado no puede auditar.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 19: síntesis + cierre -->
+    <section class="slide" id="slide-19">
+      <div class="eyebrow"><span class="dash"></span>SÍNTESIS · PRÓXIMO ENCUENTRO</div>
+      <div class="body center" style="align-items:flex-start; justify-content:center;">
+        <div style="font-family:var(--font-mono); font-size:14px; color:var(--cyan); margin-bottom:10px;">SEMANA 06 / 12 — EL BUCLE DEL AGENTE</div>
+        <h1 class="slide-title" style="font-size:40px;">Tres ideas para llevarte</h1>
+        <ul class="list-plain" style="width:100%; margin-bottom:14px;">
+          <li><span class="tag">A</span><span class="txt">Configurar —con reglas y Plan Mode— es lo que cambia el resultado, no instalar.</span></li>
+          <li><span class="tag">B</span><span class="txt">Plan Mode no reemplaza tu criterio: te da algo concreto para ejercerlo antes de que el código exista.</span></li>
+          <li><span class="tag">C</span><span class="txt">Las reglas se destilan de la spec. Si no podés señalarle el origen, no es una regla del proyecto.</span></li>
+        </ul>
+        <div class="kicker-line" style="width:100%;"></div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint);">Antes de la próxima clase: guardá tu AGENTS.md y el andamiaje generado hoy en el repo — son la base sobre la que iteramos.</div>
+        <div style="margin-top:18px; font-family:var(--font-mono); font-size:12px; letter-spacing:0.04em;">
+          <a href="https://admweb.com.ar/silicon/semana5/lectura/index.html" style="color:var(--cyan); text-decoration:none; border-bottom:1px solid rgba(34,211,238,0.4);">MATERIAL DE LECTURA</a>
+          <span style="color:var(--ink-faint);"> &nbsp;/&nbsp; </span>
+          <a href="https://admweb.com.ar/silicon/semana5/actividad/index.html" style="color:var(--cyan); text-decoration:none; border-bottom:1px solid rgba(34,211,238,0.4);">ENTREGA DE LA SEMANA</a>
+          <span style="color:var(--ink-faint);"> &nbsp;/&nbsp; </span>
+          <a href="https://admweb.com.ar/silicon/semana5/Material_para_estudiantes_Semana5.md" style="color:var(--cyan); text-decoration:none; border-bottom:1px solid rgba(34,211,238,0.4);">RESUMEN (.md)</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="navbtn" id="prev">‹</div>
+<div class="navbtn" id="next">›</div>
+
+<div class="titleblock">
+  <div class="brand">ARQUITECTOS DE ORQUESTACIÓN</div>
+  <div>SEM. 05 — AI-FIRST IDEs</div>
+  <div class="grow" style="padding:0 22px;"><div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 10.5263%;"></div></div></div>
+  <div class="rev" id="revLabel">REV 02.00</div>
+  <div class="count" id="countLabel">02 / 19</div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+  const progressFill = document.getElementById('progressFill');
+  const revLabel = document.getElementById('revLabel');
+  const countLabel = document.getElementById('countLabel');
+
+  function render(){
+    slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+    progressFill.style.width = ((idx+1)/total*100) + '%';
+    revLabel.textContent = 'REV ' + String(idx+1).padStart(2,'0') + '.00';
+    countLabel.textContent = String(idx+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  }
+
+  // Deep-link: ../presentacion/index.html#slide-7 abre directamente esa diapositiva
+  // (la lectura del estudiante y el guion del profesor enlazan así).
+  function desdeHash(){
+    const m = /^#slide-(\d+)$/.exec(window.location.hash || '');
+    if(!m) return false;
+    const n = parseInt(m[1], 10);
+    if(n >= 1 && n <= total){ idx = n - 1; return true; }
+    return false;
+  }
+
+  function go(delta){
+    idx = Math.min(total-1, Math.max(0, idx+delta));
+    render();
+    history.replaceState(null, '', '#slide-' + (idx+1));
+  }
+
+  function irA(n){
+    if(n >= 1 && n <= total){
+      idx = n - 1;
+      render();
+      history.replaceState(null, '', '#slide-' + (idx+1));
+    }
+  }
+
+  document.getElementById('next').addEventListener('click', ()=>go(1));
+  document.getElementById('prev').addEventListener('click', ()=>go(-1));
+  window.addEventListener('keydown', (e)=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ go(1); e.preventDefault(); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ go(-1); e.preventDefault(); }
+    if(e.key === 'Home'){ irA(1); e.preventDefault(); }
+    if(e.key === 'End'){ irA(total); e.preventDefault(); }
+  });
+  let touchX = null;
+  window.addEventListener('touchstart', e=> touchX = e.touches[0].clientX);
+  window.addEventListener('touchend', e=>{
+    if(touchX===null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 50){ go(dx < 0 ? 1 : -1); }
+    touchX = null;
+  });
+  window.addEventListener('hashchange', ()=>{ if(desdeHash()) render(); });
+
+  desdeHash();
+  render();
+</script>
+
+
+</body></html>

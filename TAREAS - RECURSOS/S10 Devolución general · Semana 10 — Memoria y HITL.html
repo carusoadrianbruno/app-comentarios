@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<!-- saved from url=(0060)https://admweb.com.ar/silicon/semana10/actividad/devolucion/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devolución general · Semana 10 — Memoria y HITL</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-2: #1c2129;
+  --line: #2c333d;
+  --text: #e6edf3;
+  --muted: #9aa7b4;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --amber: #d29922;
+  --red: #f85149;
+  --violet: #bc8cff;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0,0,0,.28);
+}
+body[data-theme="light"] {
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --panel-2: #eef2f6;
+  --line: #d6dee6;
+  --text: #1f2328;
+  --muted: #57606a;
+  --accent: #0969da;
+  --green: #1a7f37;
+  --amber: #9a6700;
+  --red: #cf222e;
+  --violet: #8250df;
+  --shadow: 0 8px 24px rgba(31,35,40,.08);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  transition: background .2s, color .2s;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+header.top {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+header.top::after {
+  content: "";
+  position: absolute;
+  right: -60px; top: -80px;
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(88,166,255,.18), transparent 70%);
+  pointer-events: none;
+}
+.kicker { color: var(--accent); font-weight: 700; letter-spacing: .08em; font-size: 12px; text-transform: uppercase; }
+h1 { margin: 8px 0 6px; font-size: clamp(24px, 3.6vw, 36px); line-height: 1.2; }
+.subtitle { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.meta span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 14px; }
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 13px;
+  transition: border-color .15s, transform .15s, background .15s;
+}
+button:hover { border-color: var(--accent); transform: translateY(-1px); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search { flex: 1 1 240px; min-width: 180px; }
+input[type="search"] {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 13px;
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 24px; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tab[aria-selected="true"]:hover { border-color: var(--accent); }
+section.panel { animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+h2 { font-size: 21px; margin: 0 0 6px; }
+h3 { font-size: 16px; margin: 0 0 8px; }
+.lead { color: var(--muted); margin: 0 0 20px; max-width: 82ch; }
+.grid { display: grid; gap: 14px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.kpi {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 18px;
+}
+.kpi strong { display: block; font-size: 30px; line-height: 1.1; color: var(--accent); }
+.kpi span { color: var(--muted); font-size: 13px; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card p { margin: 6px 0; }
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-right: 6px;
+}
+.b-critico { background: rgba(248,81,73,.15); color: var(--red); border: 1px solid rgba(248,81,73,.35); }
+.b-alto { background: rgba(210,153,34,.15); color: var(--amber); border: 1px solid rgba(210,153,34,.35); }
+.b-medio { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.35); }
+.b-bajo { background: rgba(154,167,180,.15); color: var(--muted); border: 1px solid var(--line); }
+.b-bien { background: rgba(63,185,80,.15); color: var(--green); border: 1px solid rgba(63,185,80,.35); }
+.b-nota { background: rgba(188,140,255,.13); color: var(--violet); border: 1px solid rgba(188,140,255,.35); }
+.issue { border-left: 4px solid var(--line); }
+.issue[data-sev="critico"] { border-left-color: var(--red); }
+.issue[data-sev="alto"] { border-left-color: var(--amber); }
+.issue[data-sev="medio"] { border-left-color: var(--accent); }
+.issue[data-sev="bajo"] { border-left-color: var(--muted); }
+.issue header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.issue header h3 { margin: 0; flex: 1 1 260px; }
+.issue .owner { color: var(--violet); font-size: 12px; font-weight: 700; }
+.issue .detalle { color: var(--muted); }
+.issue .fix {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  font-size: 14px;
+}
+.issue .fix b { color: var(--green); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bar-row { display: grid; grid-template-columns: minmax(160px, 260px) 1fr 80px; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; }
+.bar { height: 9px; border-radius: 999px; background: var(--panel-2); overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--violet)); }
+.bar-row span:last-child { color: var(--muted); text-align: right; }
+details {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  margin-bottom: 10px;
+}
+summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; color: var(--accent); font-size: 18px; width: 18px; text-align: center; }
+details[open] summary::before { content: "−"; }
+.details-body { padding: 0 16px 16px 44px; border-top: 1px solid var(--line); }
+.details-body ul { margin: 12px 0 0; padding-left: 20px; }
+.details-body li { margin: 6px 0; }
+.num { counter-reset: rec; list-style: none; padding: 0; margin: 0; }
+.num > li {
+  counter-increment: rec;
+  position: relative;
+  padding: 14px 16px 14px 54px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  margin-bottom: 10px;
+}
+.num > li::before {
+  content: counter(rec);
+  position: absolute;
+  left: 14px; top: 14px;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-weight: 700;
+}
+.student h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.student .stack { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.student ul { margin: 8px 0 0; padding-left: 20px; }
+.student li.ok::marker { color: var(--green); }
+.student li.fix::marker { color: var(--red); }
+.student li.note::marker { color: var(--amber); }
+.check {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.check input { margin-top: 5px; accent-color: var(--accent); width: 17px; height: 17px; }
+.check span { flex: 1; }
+.check span small { display: block; color: var(--muted); }
+.check.done { opacity: .62; }
+.check.done span:first-of-type { text-decoration: line-through; }
+.progress { height: 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; margin: 12px 0 18px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--green); transition: width .25s; }
+.empty { color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: 11px; }
+footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+td:last-child { color: var(--muted); }
+@media (max-width: 720px) {
+  .wrap { padding: 16px 12px 40px; }
+  header.top { padding: 20px; }
+  .bar-row { grid-template-columns: 1fr; gap: 4px; }
+  .bar-row span:last-child { text-align: left; }
+  .details-body { padding-left: 16px; }
+}
+@media print {
+  :root { --bg: #fff; --panel: #fff; --panel-2: #f6f8fa; --text: #000; --muted: #444; --line: #bbb; }
+  body { background: #fff; }
+  .toolbar, .tabs, .filters { display: none !important; }
+  section.panel[hidden] { display: block !important; }
+  .card, details, .kpi { break-inside: avoid; box-shadow: none; }
+  details:not([open]) .details-body { display: block !important; }
+}
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+<header class="top">
+  <div class="kicker">Trayecto: Arquitectos de Orquestación e Ingeniería IA</div>
+  <h1>Devolución general · Actividad Semana 10</h1>
+  <p class="subtitle">Retroalimentación consolidada sobre las entregas de <b>Memoria y HITL</b>. Se revisaron las 6 memorias individuales: instalación y conexión de Engram por MCP, sesiones lunes/martes, memorias de calidad, protocolo para AGENTS.md, matriz de autonomía y reflexión humana.</p>
+  <div class="meta">
+    <span>6 entregas revisadas</span>
+    <span>Instrumento: Engram + MCP</span>
+    <span>Criterio: evidencia verificable</span>
+    <span>Fecha: 27/11/2026</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <label class="search"><input id="q" type="search" placeholder="Buscar por estudiante, error, recomendación o IDs (RN-001, F-RES-001)…" aria-label="Buscar en la devolución"></label>
+  <button id="theme" type="button" title="Cambiar tema">Tema claro</button>
+  <button id="print" type="button" title="Imprimir o guardar como PDF">Imprimir / PDF</button>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Secciones de la devolución">
+  <button class="tab" type="button" role="tab" id="tab-resumen" aria-controls="resumen" aria-selected="false" tabindex="-1">Resumen</button>
+  <button class="tab" type="button" role="tab" id="tab-errores" aria-controls="errores" aria-selected="true" tabindex="0">Errores a remarcar</button>
+  <button class="tab" type="button" role="tab" id="tab-recomendaciones" aria-controls="recomendaciones" aria-selected="false" tabindex="-1">Recomendaciones</button>
+  <button class="tab" type="button" role="tab" id="tab-estudiantes" aria-controls="estudiantes" aria-selected="false" tabindex="-1">Por estudiante</button>
+  <button class="tab" type="button" role="tab" id="tab-checklist" aria-controls="checklist" aria-selected="false" tabindex="-1">Checklist final</button>
+</nav>
+
+<main>
+<section class="panel" id="resumen" role="tabpanel" aria-labelledby="tab-resumen" hidden="">
+  <h2>Resumen general</h2>
+  <p class="lead">El nivel global es bueno: las seis entregas completaron los cinco pasos y usaron la estructura de memorias (decisión, causa raíz de bug y callejón sin salida) con los campos qué / por qué / dónde. Los problemas detectados no son de concepto, sino de <b>evidencia, consistencia de identificadores y honestidad al declarar los controles</b>.</p>
+
+  <div class="grid kpis">
+    <div class="kpi"><strong>6/6</strong><span> Laboratorio declarado completo</span></div>
+    <div class="kpi"><strong>6/6</strong><span> Protocolo para AGENTS.md</span></div>
+    <div class="kpi"><strong>6/6</strong><span> Matriz de autonomía y reflexión HITL</span></div>
+    <div class="kpi"><strong>2/6</strong><span> Entregas con problema crítico de evidencia</span></div>
+    <div class="kpi"><strong>2/6</strong><span> Controles declarados que no cierran del todo</span></div>
+    <div class="kpi"><strong>4/6</strong><span> Usaron OpenCode como agente</span></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Patrones observados</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Patrón</th><th>Presencia</th><th>Evaluación</th></tr></thead>
+        <tbody>
+          <tr><td>Memorias con qué / por qué / dónde</td><td>6 de 6</td><td><span class="badge b-bien">Acredita</span></td></tr>
+          <tr><td>Referencias a IDs de la spec</td><td>6 de 6</td><td><span class="badge b-nota">Revisar numeración</span></td></tr>
+          <tr><td>Prueba del martes con sesión realmente nueva</td><td>4 de 6 con evidencia clara</td><td><span class="badge b-alto">A reforzar</span></td></tr>
+          <tr><td>Separación entre regla escrita y control técnico</td><td>3 de 6 explícita</td><td><span class="badge b-medio">Mejorar</span></td></tr>
+          <tr><td>Precedencia spec &gt; memoria probada</td><td>2 de 6 se acercaron</td><td><span class="badge b-medio">Pendiente</span></td></tr>
+          <tr><td>Metadatos completos (repo, agente, versión)</td><td>5 de 6</td><td><span class="badge b-bajo">Completar</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Frecuencia de equipos y versiones</h3>
+    <div class="bar-row"><span>OpenCode / terminal</span><div class="bar"><i style="width:66%"></i></div><span>4</span></div>
+    <div class="bar-row"><span>Claude Code (VS Code)</span><div class="bar"><i style="width:17%"></i></div><span>1</span></div>
+    <div class="bar-row"><span>Copilot Agent (VS Code)</span><div class="bar"><i style="width:17%"></i></div><span>1</span></div>
+    <div class="bar-row"><span>Engram 3.7.2</span><div class="bar"><i style="width:66%"></i></div><span>4</span></div>
+    <div class="bar-row"><span>Otras versiones / build local</span><div class="bar"><i style="width:34%"></i></div><span>2</span></div>
+    <p class="lead" style="margin-top:14px">Tener herramientas distintas es válido y enriquece la comparación; lo que se exige en todos los casos es la misma calidad de evidencia.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Lo que hay que conservar</h3>
+    <ul>
+      <li>Memorias redactadas con causa raíz real y no con una descripción genérica del bug.</li>
+      <li>Autocrítica concreta: varias entregas documentan un error propio y cómo lo detectaron, no solo el resultado final.</li>
+      <li>Usuarios de base de solo lectura y banderas que desactivan escritura en la configuración del MCP.</li>
+      <li>La idea repetida y bien fundada de que <b>la memoria no gobierna la spec</b>: ante conflicto, gana <code>requirements.md</code>.</li>
+      <li>El hallazgo de Maximiliano: la memoria existía, pero el agente solo la consultó después de escribir la regla en AGENTS.md. Es la conclusión más transferible del grupo.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel" id="errores" role="tabpanel" aria-labelledby="tab-errores">
+  <h2>Errores y puntos a remarcar</h2>
+  <p class="lead">Ordenados por impacto. Los dos primeros requieren corrección de la entrega; el resto son observaciones que deben quedar subsanadas o explícitamente marcadas como pendientes.</p>
+  <div class="filters" role="group" aria-label="Filtrar por severidad">
+    <button type="button" data-sev="todos" aria-pressed="true">Todos</button>
+    <button type="button" data-sev="critico" aria-pressed="false">Críticos</button>
+    <button type="button" data-sev="alto" aria-pressed="false">Altos</button>
+    <button type="button" data-sev="medio" aria-pressed="false">Medios</button>
+    <button type="button" data-sev="bajo" aria-pressed="false">Bajos</button>
+  </div>
+  <div class="grid" id="issues">
+
+    <article class="card issue" data-sev="critico" data-search="fabricio garcia carbone paso 5 duplicado copia lunes martes evidencia fecha">
+      <header><span class="badge b-critico">Crítico</span><h3>Paso 5 duplicado: la prueba del martes no está documentada</h3><span class="owner">Fabricio Garcia Carbone</span></header>
+      <p class="detalle">La observación del paso 5 repite literalmente el texto del paso 3 («En la sesión del lunes se guardó la observación ID #1…»), incluida la referencia al lunes. Además, el encabezado declara fecha 2026-11-26 y el cierre del documento dice 26/11/2026 a las 06:48. No hay ninguna descripción de qué se le preguntó al agente en la sesión nueva ni de cómo recuperó la memoria.</p>
+      <div class="fix"><b>Corrección:</b> reemplazar ese párrafo por el pedido exacto del martes (sin mencionar la decisión), el comando o herramienta usada, el ID recuperado y la decisión aplicada. Verificar también que la fecha del encabezado coincida con la de generación.</div>
+    </article>
+
+    <article class="card issue" data-sev="critico" data-search="mariquena allosa misma sesion contexto limpio persistencia metadatos sin completar proyecto sprint-orquestadores">
+      <header><span class="badge b-critico">Crítico</span><h3>La recuperación ocurrió «dentro de la misma sesión»</h3><span class="owner">Mariquena Allosa</span></header>
+      <p class="detalle">El paso 4 dice que abrió un agente nuevo con contexto limpio, pero el paso 5 aclara que <code>mem_search</code> devolvió la memoria #627 «aunque dentro de la misma sesión». Eso no acredita la persistencia entre sesiones, que es justamente el objetivo del laboratorio. También quedaron vacíos los campos <i>Repositorio / equipo</i> y <i>Agente / IDE</i>, y el protocolo declara el proyecto <code>sprint-orquestadores</code> mientras el resto de la entrega no identifica ese proyecto.</p>
+      <div class="fix"><b>Corrección:</b> cerrar el agente por completo, abrir uno nuevo sin explicar nada, ejecutar la búsqueda y registrar la salida. Completar los metadatos y hacer coincidir el nombre de proyecto del protocolo con el usado al guardar.</div>
+    </article>
+
+    <article class="card issue" data-sev="alto" data-search="identificadores spec RN-002 RN-004 RN-001 inconsistencia numeracion requirements decision memoria">
+      <header><span class="badge b-alto">Alto</span><h3>Los identificadores de la spec no son consistentes entre entregas</h3><span class="owner">Grupo · 5 entregas</span></header>
+      <p class="detalle">El mismo requisito aparece con números distintos: <b>RN-002</b> se usa para «501 caracteres debe fallar» (Angel), para «respuestas de un solo nivel» (Fabricio) y para «límite de 500 caracteres» (Fabricio); <b>RN-004</b> se usa para el single-level en otras dos entregas. Las memorias quedan así difíciles de buscar y de contrastar entre workers.</p>
+      <div class="fix"><b>Corrección:</b> tomar los IDs canónicos de <code>specs/001-publicar-comentarios/requirements.md</code> y usarlos siempre en el título de la memoria. Si la numeración local difiere, aclararlo explícitamente en la entrega.</div>
+    </article>
+
+    <article class="card issue" data-sev="alto" data-search="control tecnico solo regla escrita agrets md secreto modo auto allow revision humana promesa">
+      <header><span class="badge b-alto">Alto</span><h3>Hay «controles técnicos» que en realidad son compromisos de revisión</h3><span class="owner">Angel · Juan · Mariquena</span></header>
+      <p class="detalle">Angel marca como pendiente el bloqueo técnico de secretos en Engram; Juan declara que en modo auto un clasificador decide cuándo frenar y que la regla <code>allow</code> del dominio del curso se reescribe sola; Mariquena deja el <code>CHECK</code> de 500 caracteres en el esquema como pendiente. En esos casos la matriz dice «control técnico» donde hay una regla escrita o una revisión humana.</p>
+      <div class="fix"><b>Corrección:</b> separar dos columnas: «mecanismo que bloquea» (GRANT/REVOKE, <code>ALLOW_*_OPERATION=false</code>, hooks, <code>permission.edit=ask</code>, .gitignore) y «compromiso de revisión». Lo que no esté implementado debe figurar como pendiente con riesgo y responsable.</div>
+    </article>
+
+    <article class="card issue" data-sev="medio" data-search="maximiliano memoria personal proyecto sesion iniciada alcance mcp json copilot">
+      <header><span class="badge b-medio">Medio</span><h3>Primer guardado en memoria personal por alcance incorrecto</h3><span class="owner">Maximiliano Ruiz Diaz</span></header>
+      <p class="detalle">En el primer intento el agente guardó la decisión como memoria personal, sin preguntar, porque el <code>--project</code> no coincidía con la carpeta y no había sesión iniciada. La entrega lo detectó y lo corrigió, pero conviene remarcarlo: una memoria personal no es compartida por el equipo y puede parecer «guardada» sin serlo.</p>
+      <div class="fix"><b>Recomendación:</b> antes de guardar, verificar proyecto y sesión (<code>mem_current_project</code> / <code>mem_session_start</code>) y añadir la regla del protocolo: si falla una herramienta de memoria, mostrar el error y no cambiar de alcance sin preguntar. Ya está en su AGENTS.md; falta convertirlo en hábito.</div>
+    </article>
+
+    <article class="card issue" data-sev="medio" data-search="angel riquelme version 3.6.0 mysql_comentarios failed paso 2 funciono matizar">
+      <header><span class="badge b-medio">Medio</span><h3>Paso 2 marcado como «Funcionó» pese a un MCP en estado <code>failed</code></h3><span class="owner">Angel Antonio Riquelme</span></header>
+      <p class="detalle">La tabla indica que la conexión por MCP funcionó, pero la observación 2 relata que <code>mysql_comentarios</code> salió «failed» por la variable <code>MYSQL_MCP_PASS</code> no cargada. Es compatible con haber conectado solo Engram, pero la tabla debería reflejarlo. También se usó Engram 3.6.0 frente a 3.7.2 en el resto del grupo.</p>
+      <div class="fix"><b>Corrección:</b> distinguir «Engram conectado» de «MCP de MySQL con error conocido» y actualizar a la versión vigente o justificar la versión utilizada.</div>
+    </article>
+
+    <article class="card issue" data-sev="medio" data-search="romero matias observaciones genericas evidencia comandos ids salidas sqlite fts5">
+      <header><span class="badge b-medio">Medio</span><h3>Observaciones del laboratorio sin evidencia concreta</h3><span class="owner">Romero Matías Exequiel</span></header>
+      <p class="detalle">Dice «se agregó la entrada del servidor MCP», «se guardó una memoria» y «se comprobó la persistencia mediante SQLite (FTS5)», sin comandos, salidas, IDs de observación ni el pedido del martes. El contenido de las memorias es sólido, pero el laboratorio queda menos verificable que en el resto.</p>
+      <div class="fix"><b>Corrección:</b> añadir al menos <code>engram version</code>, la salida de <code>opencode mcp list</code>, el ID de la observación y la frase exacta enviada en la sesión nueva.</div>
+    </article>
+
+    <article class="card issue" data-sev="bajo" data-search="juan gabriel lytwyn commit base regla allow dominio curso se reescribe modo auto">
+      <header><span class="badge b-bajo">Bajo</span><h3>Riesgo abierto en la aprobación de envíos externos</h3><span class="owner">Juan Gabriel Lytwyn</span></header>
+      <p class="detalle">La entrega documenta con precisión que la regla <code>allow</code> del dominio del curso vuelve a escribirse sola y que «estado al enviar: la regla allow está presente». También señala que el repositorio todavía no tiene commit base. Son dos brechas honestamente declaradas, pero que siguen abiertas.</p>
+      <div class="fix"><b>Recomendación:</b> fijar el commit base y cerrar la brecha con una regla <code>ask</code> dentro de un ámbito de herramienta que no se auto-apruebe, o documentar la compensación (elegir «solo esta vez» en cada aviso) como control provisional.</div>
+    </article>
+
+    <article class="card issue" data-sev="bajo" data-search="fabricio opencode jsonc json setup mcp list configuracion">
+      <header><span class="badge b-bajo">Bajo</span><h3>Ubicación del archivo de configuración del MCP</h3><span class="owner">Fabricio Garcia Carbone</span></header>
+      <p class="detalle"><code>engram setup opencode</code> generó <code>~/.config/opencode/opencode.jsonc</code>, pero <code>opencode mcp list</code> reportó «No MCP servers configured» hasta copiarlo a <code>opencode.json</code>. Es un detalle de herramienta resuelto, útil para el resto del curso.</p>
+      <div class="fix"><b>Recomendación:</b> verificar siempre la conexión con <code>opencode mcp list</code> después de instalar y anotar la extensión real que lee el cliente.</div>
+    </article>
+
+  </div>
+  <div class="empty" id="empty-issues" hidden="">No hay resultados para ese filtro.</div>
+</section>
+
+<section class="panel" id="recomendaciones" role="tabpanel" aria-labelledby="tab-recomendaciones" hidden="">
+  <h2>Recomendaciones generales</h2>
+  <p class="lead">Aplican a todas las entregas, incluso a las que están correctas. Son acciones concretas para la próxima iteración del laboratorio.</p>
+  <ol class="num">
+    <li><b>Protocolo de prueba del martes en cuatro pasos.</b> (1) Cerrar el agente por completo, no solo la ventana del chat. (2) Abrir uno nuevo sin explicar nada. (3) Hacer una pregunta que mencione el problema, nunca la decisión. (4) Adjuntar la salida de la búsqueda en memoria y la decisión aplicada. Sin el paso 4 no hay evidencia.</li>
+    <li><b>Un formato único de memoria.</b> Título con ID de spec, tipo (decision / bugfix / discovery), qué, por qué, dónde con rutas relativas, fecha y proyecto. Evitar rutas absolutas: en una entrega Engram ya avisó de una ruta personal y hubo que corregirla con <code>mem_update</code>.</li>
+    <li><b>Probar de verdad la precedencia de la spec.</b> Todos escribieron «si la memoria contradice la spec, gana la spec», pero casi nadie lo ensayó. Preparar una memoria deliberadamente desactualizada, pedir una decisión al agente y comprobar que avisa y propone corregir la memoria.</li>
+    <li><b>Diferenciar regla de mecanismo.</b> En la matriz de autonomía, cada «Prohibido» debe apoyarse en algo verificable: usuario de BD con <code>SELECT</code> único, <code>ALLOW_INSERT/UPDATE/DELETE_OPERATION=false</code>, hook <code>PreToolUse</code>, <code>permission.edit=ask</code>, ramas protegidas, <code>.gitignore</code>. Si no hay mecanismo, poner «compromiso de revisión» y su riesgo.</li>
+    <li><b>El gate humano es una revisión, no un trámite.</b> Firma = haber leído el <code>git diff</code> y la memoria en la que se apoyó el agente. Las pruebas en verde y la decisión recordada son condición necesaria, no suficiente; la moción de Juan y Maximiliano al respecto es la correcta.</li>
+    <li><b>Convertir el sesgo de automatización en una prueba.</b> No basta con «prestar más atención». Los puntos de control que funcionaron fueron medibles: consultar la BD por MCP, correr la suite EARS contra la API, comprobar la longitud de una contraseña generada, contar caracteres con emoji compuesto. Ante una afirmación de la IA sobre datos o longitudes, verificarla antes de escribirla en la entrega.</li>
+    <li><b>Cerrar los controles marcados como pendientes.</b> Los más repetidos: repositorio sin commit base o sin <code>git init</code>, ausencia de rama/worktree por worker, detector de secretos en memorias, y <code>CHECK</code> de longitud en el esquema. Un control pendiente debe llevar responsable y fecha, no quedar en texto.</li>
+    <li><b>Cuidar los metadatos y las versiones.</b> Completar repositorio/equipo, agente/IDE y versión de Engram. Registrar el comando exacto de verificación. Usar la versión vigente (3.7.2 en el grupo) o explicar por qué se usa otra.</li>
+    <li><b>Evitar el copiado entre pasos.</b> Revisar el documento antes de entregar: una observación repetida del lunes en el martes invalida justo la parte que se quería demostrar.</li>
+    <li><b>Compartir los hallazgos de configuración.</b> Los descubrimientos sobre <code>.mcp.json</code> frente a <code>.vscode/mcp.json</code>, <code>opencode.json</code> frente a <code>.jsonc</code>, y la exigencia de sesión iniciada ahorraron horas a varios compañeros. Merecen una sección común de «problemas ya resueltos».</li>
+  </ol>
+</section>
+
+<section class="panel" id="estudiantes" role="tabpanel" aria-labelledby="tab-estudiantes" hidden="">
+  <h2>Devolución por estudiante</h2>
+  <p class="lead">Abiertas por defecto las dos entregas que requieren corrección. El resto queda como «aceptada con observaciones» o como referencia para el grupo.</p>
+
+  <div class="grid" id="students">
+
+    <details class="card student" open="" data-search="fabricio garcia carbone opencode engram 3.7.2 duplicado jsonc">
+      <summary><span class="badge b-critico">A corregir</span> Fabricio Garcia Carbone</summary>
+      <div class="details-body">
+        <p class="stack">OpenCode · Engram 3.7.2 · app-comentarios</p>
+        <ul>
+          <li class="ok">Buen registro del problema <code>opencode.jsonc</code> vs <code>opencode.json</code> y del uso de <code>explicit_override</code> por el nombre distinto de la carpeta.</li>
+          <li class="ok">Memorias bien conectadas con RN-001 / RN-002 / D-01 a D-03 y con causas raíz claras (bytes UTF-8, falsos positivos por IP, clave en el cliente).</li>
+          <li class="fix">Paso 5 copiado del paso 3: falta la prueba del martes completa.</li>
+          <li class="fix">Revisar la numeración de RN y la coherencia de fechas.</li>
+          <li class="note">La reflexión sobre automation bias es correcta, pero propone «verificación técnica obligatoria» sin decir cuál; concretarla.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card student" open="" data-search="mariquena allosa opencode engram 3.7.2 misma sesion metadatos">
+      <summary><span class="badge b-critico">A corregir</span> Mariquena Allosa</summary>
+      <div class="details-body">
+        <p class="stack">OpenCode · Engram 3.7.2 · proyecto declarado: sprint-orquestadores</p>
+        <ul>
+          <li class="ok">Buen cambio de foco: ordenar en SQL con paginación y dejar el orden local solo para las respuestas del hilo.</li>
+          <li class="ok">El ejemplo de automation bias (formulario que frena en el navegador pero no en la API) es muy representativo.</li>
+          <li class="fix">Completar repositorio/equipo y agente/IDE; hacer coincidir el proyecto del protocolo con el usado al guardar.</li>
+          <li class="fix">Repetir la prueba del martes en una sesión realmente nueva y quitar la aclaración de «dentro de la misma sesión».</li>
+          <li class="note">Marcar el <code>CHECK</code> de 500 y <code>btrim()</code> como pendiente explícito, no como control existente.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card student" data-search="angel antonio riquelme opencode engram 3.6.0 big pickle strict trans tables">
+      <summary><span class="badge b-bien">Aceptada con observaciones</span> Angel Antonio Riquelme</summary>
+      <div class="details-body">
+        <p class="stack">OpenCode 1.19.4 · Big Pickle · Engram 3.6.0 · app-comentarios</p>
+        <ul>
+          <li class="ok">La matriz de autonomía es la más completa del grupo: distingue parcial/prohibido y señala sus propias brechas.</li>
+          <li class="ok">Excelente ejemplo de automation bias: documentó una skill que decía existir y que nunca había creado, y la corrigió probándola.</li>
+          <li class="ok">Buen detalle de no guardar el valor de <code>MYSQL_MCP_PASS</code>, solo el nombre de la variable.</li>
+          <li class="fix">Matizar el paso 2: Engram conectado, <code>mysql_comentarios</code> con error conocido.</li>
+          <li class="note">Actualizar a 3.7.2 y cerrar los «pendiente»: <code>git init</code>, rama por worker y bloqueo técnico de secretos.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card student" data-search="juan gabriel lytwyn claude code vscode engram mcp lectura 1142 allow modo auto">
+      <summary><span class="badge b-bien">Aceptada con observaciones</span> Juan Gabriel Lytwyn</summary>
+      <div class="details-body">
+        <p class="stack">Claude Code (VS Code) · Engram · aplicacion-de-comentario</p>
+        <ul>
+          <li class="ok">Evidencia fuerte: IDs 37/38/39, aviso de ruta absoluta corregido con <code>mem_update</code>, error 1142 probado para INSERT/DELETE/DROP y regla <code>ask</code> verificada en el log.</li>
+          <li class="ok">La moción sobre desplegar sin firma humana está bien argumentada con el caso del autor de 101 caracteres que pasó 14/14 pruebas.</li>
+          <li class="fix">Cerrar la brecha de la regla <code>allow</code> que se reescribe sola antes de dar el control por bueno.</li>
+          <li class="note">Crear el commit base; hoy la revisión por rama no tiene contra qué comparar.</li>
+          <li class="note">Quedó pendiente probar qué pasa con una memoria desactualizada: buena próxima experiencia.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card student" data-search="maximiliano alexis ruiz diaz copilot agent engram 3.7.2 mcp json agENTS protocolo referencia">
+      <summary><span class="badge b-bien">Referencia para el grupo</span> Maximiliano Alexis Ruiz Diaz</summary>
+      <div class="details-body">
+        <p class="stack">VS Code + Copilot Agent · Engram 3.7.2 · app-comentarios-sdd</p>
+        <ul>
+          <li class="ok">El hallazgo central de la actividad: con la memoria guardada pero sin regla en AGENTS.md el agente no la consultó; al agregar el protocolo, recuperó la decisión y propuso lo acordado.</li>
+          <li class="ok">Detectó el guardado accidental en memoria personal y la exigencia de proyecto y sesión iniciada.</li>
+          <li class="ok">Cuatro memorias con cause raíz y solución verificable (UTC vs NOW(), emojis contados distinto en MySQL y JavaScript).</li>
+          <li class="note">Formalizar la verificación de alcance antes de guardar como paso obligatorio del protocolo.</li>
+          <li class="note">Su moción «recordar no garantiza aplicar» debería incorporarse al material del curso.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card student" data-search="romero matias exequiel opencode engram sqlite fts5 respuestas anidadas delete cascade evidencia">
+      <summary><span class="badge b-bien">Aceptada con observaciones</span> Romero Matías Exequiel</summary>
+      <div class="details-body">
+        <p class="stack">OpenCode · Engram · app-comentarios</p>
+        <ul>
+          <li class="ok">Buenas memorias de bug: desajuste <code>comentarioPadre</code> vs <code>comentario_padre_id</code> y <code>ON DELETE CASCADE</code> que borró el hilo.</li>
+          <li class="ok">Regla de trabajo clara: toda DDL/DML sale en un archivo <code>sql/migrations/</code> y lo ejecuta una persona.</li>
+          <li class="fix">Aportar evidencia del laboratorio: comandos, salidas e ID de la memoria recuperada.</li>
+          <li class="note">La frase «la ventana de contexto arrancó limpia» necesita el detalle de cómo se comprobó.</li>
+        </ul>
+      </div>
+    </details>
+
+  </div>
+  <div class="empty" id="empty-students" hidden="">No hay resultados para esa búsqueda.</div>
+  <div class="toolbar"><button id="expand" type="button">Desplegar todas</button><button id="collapse" type="button">Plegar todas</button></div>
+</section>
+
+<section class="panel" id="checklist" role="tabpanel" aria-labelledby="tab-checklist" hidden="">
+  <h2>Checklist final</h2>
+  <p class="lead">Lista para revisar antes de cerrar la actividad. El estado se guarda localmente en este navegador.</p>
+  <div class="progress" aria-label="Progreso de la checklist"><i id="bar" style="width: 0%;"></i></div>
+  <div id="checks">
+    <label class="check"><input type="checkbox"><span>La instalación se verificó con el comando y su salida real.<small><code>engram version</code> → versión concreta.</small></span></label>
+    <label class="check"><input type="checkbox"><span>El MCP aparece conectado después de reiniciar el cliente.<small><code>opencode mcp list</code> u equivalente del IDE.</small></span></label>
+    <label class="check"><input type="checkbox"><span>Las tres memorias tienen tipo, qué, por qué, dónde, ID de spec y proyecto.</span></label>
+    <label class="check"><input type="checkbox"><span>No hay rutas absolutas, secretos ni credenciales en el contenido guardado.</span></label>
+    <label class="check"><input type="checkbox"><span>La sesión del martes empezó con el agente cerrado por completo y contexto limpio.</span></label>
+    <label class="check"><input type="checkbox"><span>El pedido del martes no menciona la decisión guardada.</span></label>
+    <label class="check"><input type="checkbox"><span>Se registró qué herramienta recuperó la memoria y qué decisión se aplicó.</span></label>
+    <label class="check"><input type="checkbox"><span>El protocolo de memoria está en AGENTS.md y se comprobó que el agente lo respeta.</span></label>
+    <label class="check"><input type="checkbox"><span>La matriz separa mecanismos que bloquean de compromisos de revisión.</span></label>
+    <label class="check"><input type="checkbox"><span>La reflexión HITL nombra un punto de control medible, no solo «revisar más».</span></label>
+    <label class="check"><input type="checkbox"><span>Los IDs de spec coinciden con requirements.md.</span></label>
+    <label class="check"><input type="checkbox"><span>Metadatos completos: estudiante, fecha, repositorio, agente/IDE y versión.</span></label>
+  </div>
+  <p id="progressText" class="lead" style="margin-top:14px">0 de 12 items marcados.</p>
+</section>
+</main>
+
+<footer>
+  <span>Devolución general · Actividad Semana 10 · Memoria y HITL</span>
+  <span>Documento autónomo: sin dependencias externas ni conexión a red.</span>
+</footer>
+</div>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('section.panel'));
+  var q = document.getElementById('q');
+
+  function activate(id) {
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('aria-controls') === id;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (panel) { panel.hidden = panel.id !== id; });
+    applySearch();
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { activate(tab.getAttribute('aria-controls')); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      activate(next.getAttribute('aria-controls'));
+    });
+  });
+
+  function applySearch() {
+    var term = q.value.trim().toLocaleLowerCase('es');
+    var issues = Array.prototype.slice.call(document.querySelectorAll('#issues .issue'));
+    var sev = document.querySelector('.filters button[aria-pressed="true"]').getAttribute('data-sev');
+    var shownIssues = 0;
+    issues.forEach(function (el) {
+      var okSev = sev === 'todos' || el.getAttribute('data-sev') === sev;
+      var okText = !term || (el.getAttribute('data-search') + ' ' + el.textContent).toLocaleLowerCase('es').indexOf(term) !== -1;
+      var show = okSev && okText;
+      el.hidden = !show;
+      if (show) shownIssues++;
+    });
+    document.getElementById('empty-issues').hidden = shownIssues > 0;
+
+    var students = Array.prototype.slice.call(document.querySelectorAll('#students .student'));
+    var shownStudents = 0;
+    students.forEach(function (el) {
+      var show = !term || (el.getAttribute('data-search') + ' ' + el.textContent).toLocaleLowerCase('es').indexOf(term) !== -1;
+      el.hidden = !show;
+      if (show) shownStudents++;
+      if (term && show) el.open = true;
+    });
+    document.getElementById('empty-students').hidden = shownStudents > 0;
+  }
+
+  q.addEventListener('input', applySearch);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.filters button'), function (btn) {
+    btn.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.filters button'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+      applySearch();
+    });
+  });
+
+  document.getElementById('expand').addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#students .student'), function (d) { d.open = true; });
+  });
+  document.getElementById('collapse').addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#students .student'), function (d) { d.open = false; });
+  });
+
+  var themeBtn = document.getElementById('theme');
+  function setTheme(value) {
+    document.body.setAttribute('data-theme', value);
+    themeBtn.textContent = value === 'light' ? 'Tema oscuro' : 'Tema claro';
+    try { localStorage.setItem('devolucion-tema', value); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('devolucion-tema'); } catch (e) {}
+  setTheme(saved === 'light' || saved === 'dark' ? saved : 'dark');
+  themeBtn.addEventListener('click', function () {
+    setTheme(document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+  var checks = Array.prototype.slice.call(document.querySelectorAll('#checks input'));
+  var bar = document.getElementById('bar');
+  var text = document.getElementById('progressText');
+  function updateChecks() {
+    var n = checks.filter(function (c) { return c.checked; }).length;
+    bar.style.width = (n / checks.length * 100) + '%';
+    text.textContent = n + ' de ' + checks.length + ' items marcados.';
+    checks.forEach(function (c) { c.parentNode.classList.toggle('done', c.checked); });
+    try { localStorage.setItem('devolucion-checks', JSON.stringify(checks.map(function (c) { return c.checked; }))); } catch (e) {}
+  }
+  var stored = null;
+  try { stored = JSON.parse(localStorage.getItem('devolucion-checks')); } catch (e) {}
+  if (Array.isArray(stored)) {
+    checks.forEach(function (c, i) { if (typeof stored[i] === 'boolean') c.checked = stored[i]; });
+  }
+  checks.forEach(function (c) { c.addEventListener('change', updateChecks); });
+  updateChecks();
+}());
+</script>
+
+
+</body></html>

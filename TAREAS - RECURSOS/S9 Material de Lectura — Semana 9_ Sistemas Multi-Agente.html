@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<!-- saved from url=(0056)https://admweb.com.ar/silicon/semana9/lectura/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material de Lectura — Semana 9: Sistemas Multi-Agente</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1F4E79;--primary-light:#2E6DA4;--accent:#C55A11;--cyan:#1E7D74;
+  --bg:#F7F9FB;--bg-card:#FFFFFF;--bg-dark:#0E2337;--text:#1F2937;--text-muted:#5B6775;
+  --border:#DCE5EE;--danger:#B03A2E;--success:#1E7D74;--info:#1F4E79;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.8;padding-top:48px}
+.reading-progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--cyan));z-index:1100;width:0;transition:width .1s}
+.nav-cruzada{position:fixed;top:0;left:0;right:0;background:var(--bg-dark);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;z-index:1000;font-family:system-ui,sans-serif;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-cruzada a{color:#BFD7EA;text-decoration:none;padding:6px 10px;border-radius:6px;transition:background .2s,color .2s}
+.nav-cruzada a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-center{color:#fff;font-weight:600;letter-spacing:.02em}
+.hero{position:relative;background:linear-gradient(135deg,#0E2337 0%,#123A5A 50%,#0E2337 100%);color:#fff;padding:88px 40px 72px;text-align:center;overflow:hidden;border-top:4px solid var(--accent)}
+.hero::before,.hero::after{content:"";position:absolute;width:120px;height:120px;border:1px solid rgba(255,255,255,.12);pointer-events:none}
+.hero::before{top:24px;left:24px;border-right:none;border-bottom:none}
+.hero::after{bottom:24px;right:24px;border-left:none;border-top:none}
+.hero .badge{display:inline-block;background:var(--accent);color:#fff;padding:6px 18px;border-radius:20px;font-family:system-ui,sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin-bottom:14px;letter-spacing:-.01em}
+.hero .subtitle{font-size:clamp(1rem,2.2vw,1.22rem);opacity:.88;max-width:820px;margin:0 auto 18px;line-height:1.6}
+.hero .meta{font-family:system-ui,sans-serif;font-size:.88rem;opacity:.68;line-height:1.7}
+.hero-actions{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 20px;border-radius:8px;font-family:system-ui,sans-serif;font-size:.86rem;font-weight:600;text-decoration:none;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#A94A0C}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+.toc-inline{max-width:900px;margin:28px auto 0;padding:0 24px}
+.toc-inline details{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:18px 22px;box-shadow:0 2px 10px rgba(14,35,55,.04)}
+.toc-inline summary{cursor:pointer;font-family:system-ui,sans-serif;font-weight:700;color:var(--primary);font-size:.95rem}
+.toc-inline ol{margin-top:12px;padding-left:22px;columns:2;column-gap:32px;font-family:system-ui,sans-serif;font-size:.86rem;line-height:1.55}
+.toc-inline li{margin-bottom:6px;break-inside:avoid}
+.toc-inline a{color:var(--primary);text-decoration:none}
+.toc-inline a:hover{text-decoration:underline}
+.container{max-width:900px;margin:0 auto;padding:48px 24px}
+.section{margin-bottom:56px;scroll-margin-top:64px}
+h2{font-size:1.75rem;line-height:1.25;margin-bottom:18px;padding-bottom:10px;border-bottom:3px solid var(--accent);color:var(--bg-dark)}
+.slide-ref{display:inline-block;margin:-6px 0 18px;padding:5px 12px;border-radius:6px;background:#EEF3F8;border:1px solid var(--border);border-left:4px solid var(--accent);font-family:system-ui,sans-serif;font-size:.78rem;font-weight:600;color:var(--primary);line-height:1.5}
+.slide-ref strong{color:var(--accent)}
+.slide-ref.no-slide{border-left-color:var(--text-muted);color:var(--text-muted)}
+.slide-ref.no-slide strong{color:var(--text-muted)}
+h3{font-size:1.22rem;margin:30px 0 12px;color:var(--cyan)}
+p{margin-bottom:15px;font-size:1.04rem}
+.callout{padding:18px 22px;border-radius:0 10px 10px 0;margin:22px 0;font-family:system-ui,sans-serif;font-size:.94rem;line-height:1.65;border-left:5px solid var(--info);background:#EAF1F8}
+.callout.warning{border-left-color:var(--accent);background:#FDF2E3}
+.callout.danger{border-left-color:var(--danger);background:#FBEAEA}
+.callout.success{border-left-color:var(--cyan);background:#E8F5F2}
+.callout-title{font-weight:700;color:var(--primary);margin-bottom:6px;font-size:.9rem;letter-spacing:.02em}
+.callout.warning .callout-title{color:#8A3E0B}
+.callout.danger .callout-title{color:var(--danger)}
+.callout.success .callout-title{color:var(--cyan)}
+.callout p{margin-bottom:0;font-size:.94rem}
+.code-block{background:var(--bg-dark);color:#E6EDF3;padding:18px 20px;border-radius:8px;border-left:4px solid var(--cyan);font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:.84rem;line-height:1.55;overflow-x:auto;margin:14px 0 22px;white-space:pre;tab-size:2}
+.table-wrap{overflow-x:auto;margin:18px 0 24px}
+table{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:.9rem;background:var(--bg-card)}
+th,td{padding:11px 14px;border:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--primary);color:#fff;font-weight:600}
+tr:nth-child(even) td{background:#F3F7FA}
+td code{background:#EEF3F8;padding:1px 5px;border-radius:4px;font-family:'Cascadia Code',monospace;font-size:.82rem}
+ul,ol{padding-left:24px;margin-bottom:16px}
+li{margin-bottom:8px;font-size:1.02rem}
+li strong{color:var(--text)}
+.quiz{background:var(--bg-card);border:2px solid var(--cyan);border-radius:12px;padding:26px;margin:26px 0}
+.quiz-header{font-family:system-ui,sans-serif;font-weight:700;color:var(--cyan);margin-bottom:10px;font-size:1rem}
+.quiz-intro{font-family:system-ui,sans-serif;font-size:.9rem;color:var(--text-muted);margin-bottom:18px}
+.quiz-question{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.quiz-question:last-of-type{border-bottom:none}
+.quiz-question p{font-weight:600;margin-bottom:8px;font-size:.98rem}
+.quiz-options label{display:block;padding:7px 12px;margin:3px 0;border-radius:6px;cursor:pointer;font-family:system-ui,sans-serif;font-size:.9rem;transition:background .2s}
+.quiz-options label:hover{background:#EEF3F8}
+.quiz-options input[type="radio"]{margin-right:9px;accent-color:var(--cyan)}
+.quiz-btn{background:var(--cyan);color:#fff;border:none;padding:10px 22px;border-radius:8px;font-family:system-ui,sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:14px;margin-right:8px}
+.quiz-btn:hover{background:#16665F}
+.quiz-btn-reset{background:transparent;color:var(--cyan);border:1px solid var(--cyan)}
+.quiz-feedback{display:none;margin-top:16px;padding:14px 16px;border-radius:8px;font-family:system-ui,sans-serif;font-size:.88rem;line-height:1.6;white-space:pre-wrap}
+.quiz-feedback.correct{background:#E8F5F2;border:1px solid var(--cyan);color:#0F4F49;display:block}
+.quiz-feedback.incorrect{background:#FBEAEA;border:1px solid var(--danger);color:#7A261D;display:block}
+.footer{background:var(--bg-dark);color:#fff;padding:40px;text-align:center;font-family:system-ui,sans-serif;font-size:.88rem}
+.footer p{color:rgba(255,255,255,.72);font-size:.88rem}
+.footer .footer-links{margin-top:14px;font-size:.82rem;line-height:2}
+.footer a{color:#9FD8D0;text-decoration:none;border-bottom:1px solid rgba(159,216,208,.35)}
+.footer a:hover{color:#C9EFEA;border-bottom-color:#C9EFEA}
+.print-fab{position:fixed;bottom:24px;left:24px;z-index:100;background:var(--cyan);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-family:system-ui,sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(30,125,116,.35);transition:background .2s}
+.print-fab:hover{background:#16665F}
+.toc-float{position:fixed;bottom:24px;right:24px;background:var(--bg-dark);border-radius:12px;padding:16px 20px;z-index:100;font-family:system-ui,sans-serif;font-size:.78rem;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);max-height:62vh;overflow-y:auto}
+.toc-float strong{display:block;color:#CDD6F4;margin-bottom:6px}
+.toc-float a{color:#9FD8D0;text-decoration:none;display:block;line-height:1.75}
+.toc-float a:hover{text-decoration:underline;color:#C9EFEA}
+strong{color:var(--text)}
+em{color:var(--primary);font-style:italic}
+code{background:#EEF3F8;padding:2px 6px;border-radius:4px;font-family:'Cascadia Code','Consolas',monospace;font-size:.88em;color:var(--primary)}
+@media (max-width:760px){
+  .hero{padding:58px 20px 48px}
+  .hero h1{font-size:2rem}
+  .container{padding:32px 16px}
+  h2{font-size:1.42rem}
+  .toc-inline ol{columns:1}
+  .toc-float{display:none}
+  .print-fab{bottom:16px;left:16px;padding:10px 14px;font-size:.8rem}
+  .nav-cruzada{font-size:.72rem;padding:8px 10px}
+  .nav-cruzada .nav-center{display:none}
+}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff;padding-top:0;line-height:1.6}
+  .nav-cruzada,.reading-progress,.toc-float,.print-fab,.hero-actions{display:none!important}
+  .hero{background:#0E2337!important;color:#fff!important;padding:36px 24px;border-top:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero::before,.hero::after{display:none}
+  .container{max-width:none;padding:24px 0}
+  .section{margin-bottom:28px}
+  h2,h3{break-after:avoid}
+  .slide-ref{break-after:avoid}
+  .callout,.quiz,.code-block,.table-wrap,tr,.toc-inline details{break-inside:avoid}
+  .toc-inline{max-width:none;padding:0;margin:18px 0 0}
+  table{font-size:8.4pt}
+  .code-block{font-size:7.6pt;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="reading-progress" id="reading-progress"></div>
+<nav class="nav-cruzada"><div><a href="https://admweb.com.ar/silicon/semana9/presentacion/index.html">← Presentación</a></div><div class="nav-center">Material de lectura · Semana 9</div><div><a href="https://admweb.com.ar/silicon/semana9/actividad/index.html">Actividad →</a></div></nav>
+<div class="hero" id="toc"><span class="badge">Semana 9 · Material de lectura</span><h1>Sistemas Multi-Agente</h1><p class="subtitle">Orquestación en paralelo con Git Worktrees: frontend y seguridad de backend, sin colisiones</p><p class="meta">Trayecto: Arquitectos de Orquestación e Ingeniería IA · Mgter. Ing. Agustín Encina · Silicon Misiones · Lectura previa al encuentro</p><div class="hero-actions"><a class="btn btn-primary" href="https://admweb.com.ar/silicon/semana9/Semana9_Material_de_Lectura.docx" download="">Descargar .docx</a><a class="btn btn-ghost" href="https://admweb.com.ar/silicon/semana9/presentacion/index.html">Ver presentación</a></div></div>
+<div class="toc-inline"><details open=""><summary>Índice de contenidos</summary><ol><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s1">1. El límite de un solo agente</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s2">2. Qué es (y qué no es) un sistema multi-agente</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s3">3. Tres niveles de orquestación en 2026</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s4">4. El patrón orquestador-trabajador</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s5">5. Dos colisiones: contexto y archivos</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s6">6. Git Worktrees: aislamiento estructural</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s7">7. Anatomía y ciclo de vida de un worktree</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s8">8. La prueba de independencia</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s9">9. Cuántos workers y a qué costo</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s10">10. Delegación vía Skills Registry</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s11">11. El contrato de tarea del worker</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s12">12. Quality gates y el punto de integración</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s13">13. Decisiones implícitas y el límite del paralelismo</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s14">14. Aplicado al proyecto: frontend y seguridad en paralelo</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s15">15. Caso de estudio: el sistema de investigación de Anthropic</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s16">16. Caso de estudio: por qué el código no es investigación</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s17">17. Errores comunes al orquestar</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s18">18. Seguridad y límites de la autonomía</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s19">19. Conexión con las Semanas 10 a 12</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s20">20. Glosario</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s21">21. Autoevaluación</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s22">22. Resumen de la semana</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s23">23. Checklist antes de la clase</a></li><li><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s24">24. Referencias</a></li></ol></details></div>
+<div class="toc-float"><strong>Índice</strong><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s1">1. El límite de un solo agente</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s2">2. Qué es (y qué no es) un sistema multi-agente</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s3">3. Tres niveles de orquestación en 2026</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s4">4. El patrón orquestador-trabajador</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s5">5. Dos colisiones: contexto y archivos</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s6">6. Git Worktrees: aislamiento estructural</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s7">7. Anatomía y ciclo de vida de un worktree</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s8">8. La prueba de independencia</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s9">9. Cuántos workers y a qué costo</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s10">10. Delegación vía Skills Registry</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s11">11. El contrato de tarea del worker</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s12">12. Quality gates y el punto de integración</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s13">13. Decisiones implícitas y el límite del paralelismo</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s14">14. Aplicado al proyecto: frontend y seguridad en paralelo</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s15">15. Caso de estudio: el sistema de investigación de Anthropic</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s16">16. Caso de estudio: por qué el código no es investigación</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s17">17. Errores comunes al orquestar</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s18">18. Seguridad y límites de la autonomía</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s19">19. Conexión con las Semanas 10 a 12</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s20">20. Glosario</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s21">21. Autoevaluación</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s22">22. Resumen de la semana</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s23">23. Checklist antes de la clase</a><a href="https://admweb.com.ar/silicon/semana9/lectura/index.html#s24">24. Referencias</a></div>
+<button class="print-fab" onclick="window.print()" title="Abrí el diálogo de impresión y elegí Guardar como PDF">Guardar como PDF</button>
+<div class="container">
+<div class="section" id="intro">
+<p>Este documento acompaña la clase sincrónica de la Semana 9, la primera del Mes 3. Hasta ahora trabajamos con un agente por vez, aunque ese agente atravesara un bucle de varias iteraciones (Semana 6) y se apoyara en Skills modulares (Semana 8). Hoy damos un salto estructural: coordinar <strong>varios agentes trabajando al mismo tiempo</strong>, sobre el mismo repositorio, sin que se pisen entre sí.</p>
+<p>La idea central es sencilla de enunciar y más difícil de aplicar: <strong>un solo agente es secuencial por diseño</strong>. Si la tarea tiene frentes genuinamente independientes, un orquestador puede repartirlos entre workers que trabajan en paralelo, cada uno con su propio contexto y su propia copia de trabajo. Si los frentes dependen entre sí, paralelizar agrega coordinación sin ahorrar tiempo.</p>
+<div class="callout info"><div class="callout-title">Cómo leer este material</div><p>Si tenés poco tiempo antes de la clase, priorizá las secciones 1, 4, 6, 8 y 14: ahí está el núcleo conceptual y la aplicación al proyecto. Las secciones 7, 9, 10, 11 y 12 son las más técnicas; las 15, 16 y 17, las más prácticas. La sección 13 es la advertencia que evita el error más caro: creer que aislar archivos alcanza para aislar decisiones. Debajo del título de cada sección vas a encontrar la referencia a la diapositiva con la que se trabaja en clase.</p></div>
+<div class="callout success"><div class="callout-title">Qué vas a poder hacer al terminar</div><p>Explicar por qué un solo agente no alcanza para ciertos trabajos; distinguir los tres niveles de orquestación; crear worktrees para aislar dos frentes; aplicar una prueba de independencia antes de paralelizar; escribir el contrato de tarea de cada worker; y diseñar el punto de integración con quality gates.</p></div>
+</div>
+<div class="section" id="s1">
+<h2>1. El límite de un solo agente</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 3</strong> · Dos agentes, una carpeta</div>
+<p>Un agente puede resolver, sin ayuda, una enorme variedad de tareas de ingeniería. De hecho, la mayor parte del trabajo de este trayecto se hizo así: una sesión, un objetivo, un bucle de planificación-acción-evaluación-ajuste. Ese formato funciona bien mientras la tarea tenga <strong>un solo frente</strong> y quepa en una ventana de contexto razonable.</p>
+<p>El límite aparece cuando el trabajo se compone de varios frentes independientes. Pensá en un pedido concreto sobre la App de Comentarios: «agregá respuestas anidadas y revisá que la validación de autoría y longitud del backend siga siendo correcta». Hecho en secuencia, el agente primero construye la interfaz, después revisa la seguridad del backend, y el tiempo total es la suma de ambas partes. Hecho en paralelo, la interfaz y la revisión de seguridad pueden avanzar al mismo tiempo, y el tiempo total tiende al del frente más lento.</p>
+<p>Hay un segundo costo, menos visible: la <strong>contaminación de contexto</strong>. Cuando un mismo agente hace dos tareas seguidas, arrastra a la segunda todo lo que aprendió —y todo lo que supuso— en la primera. A veces eso ayuda; muchas veces confunde. La ventana de contexto se llena de detalles que ya no importan y, como vimos en la Semana 2, la información relevante puede quedar diluida en el medio.</p>
+<p>Esto no significa que un agente sea poco. Significa que es <strong>secuencial</strong>. Para un cambio de color en un botón, un solo agente es la herramienta correcta. Para dos frentes que no se necesitan entre sí, el formato secuencial paga un precio innecesario en tiempo y en claridad.</p>
+<div class="callout warning"><div class="callout-title">Un agente no es poco; es secuencial</div><p>Antes de sumar agentes, preguntate si la tarea realmente tiene frentes independientes. Si no los tiene, agregar workers solo agrega coordinación, costo y puntos de falla.</p></div>
+<p>La pregunta que abre esta semana no es «¿cómo uso más agentes?», sino <strong>«¿qué partes de esta tarea son genuinamente independientes?»</strong>. La respuesta a esa pregunta decide si conviene paralelizar y cómo dividir el trabajo.</p>
+</div>
+<div class="section" id="s2">
+<h2>2. Qué es (y qué no es) un sistema multi-agente</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 4</strong> · Qué es (y qué no es) un sistema multi-agente</div>
+<p>Un sistema multi-agente es un conjunto de agentes con <strong>contextos separados</strong>, roles y límites propios, coordinados para alcanzar un objetivo común. La palabra clave es «separados»: cada agente tiene su propia ventana de contexto y su propio estado de trabajo. No es un agente con muchas herramientas, ni una conversación con muchos mensajes, ni varios prompts ejecutados en la misma sesión.</p>
+<p>La diferencia práctica entre un agente con herramientas y un sistema multi-agente es dónde vive el contexto. Un agente con herramientas conserva todo en una sola ventana: lo que leyó, lo que decidió, lo que escribió. Un sistema multi-agente reparte ese trabajo en varias ventanas y luego coordina los resultados. Esa separación es la que permite escalar más allá de los límites de una sola ventana, pero también la que introduce el problema de integrar piezas que no se vieron entre sí.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>No es un sistema multi-agente</th>
+<th>Sí es un sistema multi-agente</th>
+</tr></thead><tbody>
+<tr>
+<td>Varios prompts en la misma sesión</td>
+<td>Varios agentes con contextos separados</td>
+</tr>
+<tr>
+<td>Un agente con más herramientas</td>
+<td>Un orquestador que delega en workers</td>
+</tr>
+<tr>
+<td>Cambiar de modelo en la misma conversación</td>
+<td>Workers en ramas y worktrees distintos</td>
+</tr>
+<tr>
+<td>Un bucle de ReAct con muchas iteraciones</td>
+<td>Coordinación explícita entre roles</td>
+</tr>
+</tbody></table></div>
+<p>Tampoco es una bala de plata. Un sistema multi-agente <strong>no es más barato</strong>: Anthropic reportó que sus agentes usan alrededor de 4 veces más tokens que un chat, y que sus sistemas multi-agente usan alrededor de 15 veces más. No es más simple: hay que diseñar la descomposición, el contrato de cada worker, la integración y los puntos de control. Y no siempre es más confiable: si los workers toman decisiones implícitas incompatibles, el resultado combinado puede ser peor que el de un solo agente.</p>
+<div class="callout info"><div class="callout-title">La unidad de diseño es la tarea, no el agente</div><p>No se diseña «un sistema con cinco agentes». Se diseña una tarea dividida en sub-tareas independientes, y luego se decide cuántos workers hacen falta. El número de agentes es una consecuencia, no un punto de partida.</p></div>
+</div>
+<div class="section" id="s3">
+<h2>3. Tres niveles de orquestación en 2026</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 5</strong> · Tres niveles, tres costos</div>
+<p>«Correr varios agentes» no significa una sola cosa. Hacia 2026, el ecosistema distingue con bastante claridad tres niveles, cada uno con su propio costo, su propio grado de control y su propio techo de escala.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Nivel</th>
+<th>Qué es</th>
+<th>Quién coordina</th>
+<th>Cuándo usarlo</th>
+</tr></thead><tbody>
+<tr>
+<td>1. Sub-agentes en una sesión</td>
+<td>Un agente principal invoca sub-agentes especializados mediante una herramienta de delegación (por ejemplo, la herramienta Task de OpenCode).</td>
+<td>El agente principal, dentro de la misma sesión.</td>
+<td>Investigación, búsqueda, revisión y tareas acotadas que pueden devolver un resultado al agente principal.</td>
+</tr>
+<tr>
+<td>2. Workers en worktrees</td>
+<td>Dos o más procesos de agente trabajan en carpetas y ramas separadas del mismo repositorio.</td>
+<td>Una persona o un script que reparte tareas e integra resultados.</td>
+<td>Dos frentes de código independientes que necesitan escribir archivos sin colisionar.</td>
+</tr>
+<tr>
+<td>3. Agent teams / frameworks</td>
+<td>Una capa de orquestación administra un equipo de agentes, una lista de tareas compartida y el estado del equipo.</td>
+<td>El framework o el agente líder.</td>
+<td>Proyectos grandes, con muchas tareas y necesidad de supervisión persistente.</td>
+</tr>
+</tbody></table></div>
+<p>En OpenCode, el nivel 1 se apoya en dos tipos de agentes: <strong>primary</strong> y <strong>subagent</strong>. Los primary son los que usás directamente (Build, Plan); los subagentes son los que un agente principal invoca para una tarea específica, o los que podés llamar manualmente con una mención <code>@</code>. OpenCode trae subagentes incorporados —General y Explore— y permite definir los propios en <code>.opencode/agents/</code> o en la configuración del proyecto.</p>
+<p>El nivel 2 es el que nos interesa hoy para el proyecto: dos workers que escriben código en paralelo, cada uno en su propio worktree. La coordinación no la hace un framework, la hace una persona con un plan explícito. Eso es una ventaja didáctica: obliga a entender qué se está coordinando antes de automatizarlo.</p>
+<p>El nivel 3 existe y conviene conocerlo, pero excede el alcance de un proyecto de curso. No conviene saltar a él sin haber practicado los niveles 1 y 2: un equipo de agentes mal coordinado no se arregla con una capa de orquestación más sofisticada.</p>
+<div class="callout warning"><div class="callout-title">No empieces por el nivel 3</div><p>Las herramientas de orquestación automática no reemplazan el criterio de descomposición. Si no podés explicar por qué dos tareas son independientes, ningún framework lo va a resolver por vos.</p></div>
+</div>
+<div class="section" id="s4">
+<h2>4. El patrón orquestador-trabajador</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 6</strong> · Orquestador - Trabajador</div>
+<p>El patrón más extendido para coordinar varios agentes se llama <strong>orquestador-trabajador</strong> (orchestrator-worker). Un agente orquestador planifica la tarea completa, la divide en sub-tareas independientes, asigna cada una a un worker, y combina los resultados cuando todos terminan. Cada worker ejecuta su sub-tarea de forma aislada y reporta el resultado de vuelta al orquestador.</p>
+<p>Anthropic describió este patrón en su sistema de investigación multi-agente: un agente líder analiza la consulta, desarrolla una estrategia y crea subagentes especializados que exploran aspectos distintos en paralelo. Cada subagente hace sus búsquedas, evalúa los resultados y devuelve hallazgos al líder, que los sintetiza. Un agente adicional, el CitationAgent, procesa el documento final para identificar las fuentes de cada afirmación. La arquitectura funciona porque cada subagente tiene su propia ventana de contexto y puede profundizar sin arrastrar todo el historial de los demás.</p>
+<pre class="code-block">Orquestador
+  ├─ define el objetivo y el plan de integración
+  ├─ divide la tarea en sub-tareas independientes
+  ├─ escribe el contrato de cada worker
+  └─ sintetiza y verifica los resultados
+
+Workers (en paralelo)
+  ├─ Worker A: un frente acotado, su propio worktree y su propia rama
+  └─ Worker B: otro frente acotado, su propio worktree y su propia rama</pre>
+<p>Lo que hace útil al patrón no es la cantidad de agentes, sino la <strong>calidad de la delegación</strong>. Anthropic lo dice con claridad: cada subagente necesita un objetivo, un formato de salida, orientación sobre las herramientas y fuentes que debe usar, y límites de tarea claros. Sin esa descripción, los subagentes duplican trabajo, dejan huecos o se pisan con otros.</p>
+<p>El orquestador no necesita saber cómo se resuelve cada parte. Necesita saber <strong>qué worker resuelve qué</strong>, <strong>cómo se verifica</strong> y <strong>cómo se integra</strong>. Esa es la misma lógica de abstracción que sostiene cualquier sistema bien diseñado: quien coordina no reimplementa el conocimiento de cada especialista; sabe a quién recurrir y cómo comprobar el resultado.</p>
+<div class="callout success"><div class="callout-title">El orquestador delega, no reimplementa</div><p>Si el orquestador tiene que explicar en detalle cómo se hace cada sub-tarea, probablemente la división esté mal hecha o el contrato del worker sea demasiado pobre.</p></div>
+</div>
+<div class="section" id="s5">
+<h2>5. Dos colisiones: contexto y archivos</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 7</strong> · Dos colisiones distintas</div>
+<p>Cuando dos agentes trabajan en paralelo sobre el mismo proyecto, hay dos cosas que pueden colisionar. La primera es obvia: los archivos. Si ambos editan la misma copia de trabajo, pueden tocar el mismo archivo al mismo tiempo y dejar un estado a medio aplicar, un commit que mezcla dos intenciones distintas o directamente un proyecto que no compila.</p>
+<p>La segunda es menos visible y más difícil de detectar: el <strong>contexto</strong>. Si dos agentes comparten la misma ventana, cada uno ve el trabajo del otro a medio hacer. Eso puede confundir su razonamiento incluso antes de que exista una colisión de archivos. Un agente que ve una función a medio escribir puede asumir que ya está terminada, o que su firma es definitiva, y construir encima de una suposición falsa.</p>
+<p>En la App de Comentarios, imaginá dos workers. El Worker A construye la interfaz de respuestas anidadas: toca <code>index.html</code>, <code>css/estilos.css</code> y <code>js/app.js</code>. El Worker B revisa la validación de seguridad del backend: toca <code>api/comentarios.php</code> y los tests de validación. Si cada uno trabaja en su propia copia, no hay colisión de archivos. Pero si ambos comparten la misma copia y el Worker B decide reescribir el endpoint mientras el Worker A lo está leyendo, el Worker A puede estar probando contra una versión que ya no existe.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Colisión</th>
+<th>Qué se comparte</th>
+<th>Síntoma</th>
+<th>Cómo se evita</th>
+</tr></thead><tbody>
+<tr>
+<td>De archivos</td>
+<td>La misma carpeta de trabajo</td>
+<td>Cambios pisados, commits mezclados, código que no compila</td>
+<td>Worktrees separados, una rama por worker.</td>
+</tr>
+<tr>
+<td>De contexto</td>
+<td>La misma ventana de conversación</td>
+<td>Suposiciones contaminadas, trabajo duplicado, huecos</td>
+<td>Contextos separados y un contrato de tarea explícito.</td>
+</tr>
+<tr>
+<td>De decisiones</td>
+<td>Suposiciones no escritas</td>
+<td>Estilos incompatibles, criterios distintos, integración forzada</td>
+<td>Decisiones compartidas en la spec y revisión humana en la integración.</td>
+</tr>
+</tbody></table></div>
+<div class="callout warning"><div class="callout-title">Aislar archivos no es aislar decisiones</div><p>Los worktrees resuelven la colisión de archivos. No resuelven la colisión de supuestos. Ese segundo problema se trabaja con contratos de tarea, spec compartida y quality gates.</p></div>
+</div>
+<div class="section" id="s6">
+<h2>6. Git Worktrees: aislamiento estructural</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 8</strong> · Git Worktrees</div>
+<p>Un <strong>git worktree</strong> es una copia de trabajo adicional de un mismo repositorio. Comparte el historial de Git y la base de objetos, pero vive en una carpeta separada y puede tener una rama distinta activa. Dicho de otro modo: es como tener dos escritorios físicos con los mismos archivos históricos detrás, pero cada uno con su propia copia de trabajo y su propio branch.</p>
+<p>La diferencia con otras estrategias de Git importa. Un <code>git clone</code> duplica el repositorio completo, incluida la base de objetos y la configuración remota; es más pesado y separa el historial. Cambiar de rama con <code>git checkout</code> reutiliza la misma carpeta, así que no permite dos ramas activas al mismo tiempo. Un worktree comparte la base de objetos del repositorio original, pero te da una carpeta independiente por rama: es el punto medio que necesitamos para dos agentes que escriben en paralelo.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Estrategia</th>
+<th>Carpetas de trabajo</th>
+<th>Comparte historial</th>
+<th>Ramas activas a la vez</th>
+<th>Uso típico</th>
+</tr></thead><tbody>
+<tr>
+<td>git clone</td>
+<td>Sí, repositorio completo</td>
+<td>No (copia separada)</td>
+<td>Una por clon</td>
+<td>Repositorio independiente.</td>
+</tr>
+<tr>
+<td>git checkout</td>
+<td>Una sola</td>
+<td>Sí</td>
+<td>Una por carpeta</td>
+<td>Cambiar de rama en el mismo lugar.</td>
+</tr>
+<tr>
+<td>git worktree</td>
+<td>Varias, vinculadas</td>
+<td>Sí</td>
+<td>Una por worktree</td>
+<td>Trabajo paralelo con ramas distintas.</td>
+</tr>
+</tbody></table></div>
+<p>Un worktree tiene límites que conviene conocer. No podés tener la misma rama activa en dos worktrees al mismo tiempo: Git lo impide para evitar que dos copias de la misma rama se desincronicen. Para eliminar un worktree, tiene que estar limpio (sin cambios sin commitear) o hay que forzar la eliminación. Y la documentación de Git advierte que el soporte de submodules con worktrees puede tener limitaciones; para el proyecto del curso, que no usa submodules, no es un problema.</p>
+<div class="callout info"><div class="callout-title">La analogía del taller</div><p>Un worktree no es una copia del proyecto: es un banco de trabajo adicional dentro del mismo taller. Las herramientas y el historial son los mismos; lo que cambia es la superficie donde cada operario trabaja.</p></div>
+<p>Para el curso, la ventaja es doble. Por un lado, resuelve el problema técnico de la colisión de archivos. Por otro, hace visible el costo de la coordinación: cada worktree es una carpeta más, una rama más, un resultado que hay que revisar y integrar. Esa visibilidad es pedagógicamente valiosa.</p>
+</div>
+<div class="section" id="s7">
+<h2>7. Anatomía y ciclo de vida de un worktree</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 9</strong> · Ciclo de vida de un worktree</div>
+<p>La sintaxis básica para crear un worktree con una rama nueva es la siguiente. El ejemplo está aplicado a la App de Comentarios: un worker para el frontend y otro para la seguridad del backend, ambos partiendo de <code>main</code>.</p>
+<pre class="code-block"># Crear un worktree con una rama nueva, a partir de main
+git worktree add -b feature/respuestas-anidadas ../frontend-worker main
+git worktree add -b feature/seguridad-validacion ../backend-worker main
+
+# Ver todos los worktrees activos
+git worktree list
+
+# Entrar al worktree del frontend
+cd ../frontend-worker
+
+# Al terminar, volver y eliminar el worktree limpio
+git worktree remove ../frontend-worker
+
+# Limpiar referencias de worktrees que ya no existen
+git worktree prune</pre>
+<div class="table-wrap"><table><thead><tr>
+<th>Comando</th>
+<th>Qué hace</th>
+<th>Cuándo usarlo</th>
+</tr></thead><tbody>
+<tr>
+<td><code>git worktree add -b &lt;rama&gt; &lt;ruta&gt; &lt;base&gt;</code></td>
+<td>Crea una carpeta de trabajo y una rama nueva a partir de la base indicada.</td>
+<td>Al inicio, para asignar un espacio aislado a cada worker.</td>
+</tr>
+<tr>
+<td><code>git worktree list</code></td>
+<td>Lista los worktrees activos, su ruta y la rama que tienen checked out.</td>
+<td>Para verificar que cada worker tiene su propio espacio.</td>
+</tr>
+<tr>
+<td><code>git worktree remove &lt;ruta&gt;</code></td>
+<td>Elimina un worktree limpio.</td>
+<td>Cuando el trabajo ya se integró y no se necesita más.</td>
+</tr>
+<tr>
+<td><code>git worktree prune</code></td>
+<td>Limpia metadatos de worktrees que ya no existen en disco.</td>
+<td>Después de borrar carpetas manualmente.</td>
+</tr>
+</tbody></table></div>
+<p>Verificá siempre con <code>git worktree list</code> antes de lanzar a los workers. Ese comando es la evidencia mínima de que el aislamiento existe: deberían aparecer el worktree principal y las dos carpetas nuevas, cada una con su rama. Si una rama figura dos veces, o si una carpeta no aparece, algo salió mal y conviene corregirlo antes de escribir código.</p>
+<p>Hay un detalle de permisos que importa en OpenCode. Los worktrees suelen crearse como carpetas hermanas del proyecto (por ejemplo, <code>../frontend-worker</code>), es decir, <strong>fuera del directorio del proyecto</strong>. OpenCode tiene un permiso específico, <code>external_directory</code>, para leer o escribir fuera del worktree del proyecto. Si vas a dejar que un agente trabaje en esa carpeta, habrá que habilitar ese permiso de forma acotada, no de forma global. Lo retomamos en la sección de seguridad.</p>
+<div class="callout warning"><div class="callout-title">Una rama, un worktree</div><p>Git no permite tener la misma rama checked out en dos worktrees. Si dos workers necesitan la misma base, cada uno debe crear su propia rama a partir de <code>main</code> (o de la base que corresponda).</p></div>
+</div>
+<div class="section" id="s8">
+<h2>8. La prueba de independencia</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 10</strong> · La prueba de independencia</div>
+<p>Tener la herramienta técnica para paralelizar no significa que toda tarea deba dividirse. El criterio central es el mismo que sostiene el patrón orquestador-trabajador: las sub-tareas tienen que ser <strong>genuinamente independientes</strong>. Para decidirlo, usá tres preguntas.</p>
+<ol>
+<li><strong>¿El worker B necesita leer el resultado a medio hacer del worker A?</strong> Si la respuesta es sí, no son independientes: hay una dependencia secuencial y paralelizar solo agrega coordinación.</li>
+<li><strong>¿Los dos workers van a editar el mismo archivo central?</strong> Si la respuesta es sí, la división está mal hecha. O se separan los archivos, o se serializa el trabajo.</li>
+<li><strong>¿Cada frente tiene un criterio de «listo» que se puede verificar por separado?</strong> Si no podés decir cómo se comprueba cada parte sin depender de la otra, todavía no tenés dos frentes: tenés uno disfrazado.</li>
+</ol>
+<p>Aplicado a la App de Comentarios: la interfaz de respuestas anidadas (F-RES-001) y la validación de seguridad del backend (RN-001 y RN-002) cumplen las tres. La interfaz puede construirse y verificarse visualmente sin esperar a la validación; la validación puede probarse con tests sin esperar a la interfaz. Ninguna necesita leer el trabajo a medio hacer de la otra. Y cada una tiene una evidencia distinta: una captura o prueba manual para la UI, y tests de validación para el backend.</p>
+<p>Un contraejemplo útil: «crear el endpoint de respuestas» y «consumir el endpoint desde el frontend». El segundo necesita el contrato del primero. Podés paralelizarlos solo si el contrato ya está definido en la spec y ambos lo respetan; si no, el frontend va a inventar una forma de respuesta que el backend no devuelve. En ese caso, la dependencia no es de archivos: es de <strong>decisiones</strong>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Situación</th>
+<th>¿Paralelizar?</th>
+<th>Por qué</th>
+</tr></thead><tbody>
+<tr>
+<td>Dos módulos que no se importan entre sí y tienen tests propios</td>
+<td>Sí</td>
+<td>Independencia de archivos y de verificación.</td>
+</tr>
+<tr>
+<td>Un endpoint y el cliente que lo consume, con contrato ya definido en la spec</td>
+<td>Sí, con cuidado</td>
+<td>La dependencia está resuelta por la spec, no por el código a medio hacer.</td>
+</tr>
+<tr>
+<td>Un endpoint y el cliente que lo consume, sin contrato definido</td>
+<td>No</td>
+<td>El frontend inventaría supuestos que el backend no comparte.</td>
+</tr>
+<tr>
+<td>Dos cambios en el mismo archivo central</td>
+<td>No</td>
+<td>Colisión de archivos casi garantizada.</td>
+</tr>
+</tbody></table></div>
+<div class="callout success"><div class="callout-title">Si dudás, no paralelices</div><p>La secuencia es más lenta pero más predecible. La parálisis por coordinación es un costo real; la falsa independencia, también.</p></div>
+</div>
+<div class="section" id="s9">
+<h2>9. Cuántos workers y a qué costo</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 11</strong> · ¿Cuántos workers y a qué costo?</div>
+<p>Un rango que aparece con frecuencia en los equipos que documentan flujos multi-agente es <strong>entre 3 y 5 agentes en paralelo</strong>: suele equilibrar paralelismo real contra costo de coordinación, aunque no es una regla universal. Con un solo agente no hay ganancia de paralelismo. Con demasiados —diez o más trabajando en simultáneo sobre el mismo proyecto— el tiempo que el orquestador necesita para revisar, combinar e integrar resultados empieza a superar el tiempo que se ahorró.</p>
+<p>Anthropic aporta números que ayudan a dimensionar el costo. En su análisis, los agentes usan alrededor de <strong>4 veces más tokens</strong> que un chat, y los sistemas multi-agente alrededor de <strong>15 veces más</strong>. Además, el uso de tokens explicó cerca del <strong>80% de la varianza</strong> de rendimiento en una de sus evaluaciones: buena parte de la mejora viene de gastar más cómputo, no de una arquitectura mágica. En tareas de investigación complejas, el paralelismo redujo el tiempo hasta en un <strong>90%</strong>, pero a un costo de tokens considerable.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Cantidad de workers</th>
+<th>Qué pasa</th>
+<th>Cuándo tiene sentido</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Trabajo secuencial, sin ganancia de paralelismo.</td>
+<td>Tareas acopladas o cambios pequeños.</td>
+</tr>
+<tr>
+<td>3–5</td>
+<td>Punto dulce: paralelismo real con coordinación manejable.</td>
+<td>Dos o tres frentes independientes, como el proyecto del curso.</td>
+</tr>
+<tr>
+<td>10+</td>
+<td>El costo de coordinar y revisar supera la ganancia de velocidad.</td>
+<td>Solo con una capa de orquestación y tareas muy bien delimitadas.</td>
+</tr>
+</tbody></table></div>
+<p>La conclusión práctica es que paralelizar reduce el <strong>tiempo de pared</strong> (wall-clock), no el costo. Si el objetivo es gastar menos, la respuesta suele ser un solo agente con un buen contexto, no cinco agentes. Si el objetivo es terminar antes un trabajo que tiene frentes independientes, el paralelismo puede valer la pena.</p>
+<div class="callout warning"><div class="callout-title">Paralelizar no abarata</div><p>Un sistema multi-agente puede ser más rápido y más caro al mismo tiempo. La pregunta correcta no es «¿cuánto tarda?», sino «¿el tiempo que ahorro justifica el costo y la coordinación que agrego?».</p></div>
+</div>
+<div class="section" id="s10">
+<h2>10. Delegación vía Skills Registry</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 12</strong> · El orquestador delega, no reimplementa</div>
+<p>La Semana 8 presentó los Agent Skills como capacidades modulares que un agente carga cuando una tarea las necesita. En un sistema multi-agente, esa misma lógica se extiende de forma natural: distintos workers pueden tener acceso a distintos subconjuntos del Skills Registry, según su especialización.</p>
+<p>El orquestador no necesita conocer los detalles de cada Skill. Necesita saber que existe, qué problema resuelve y a qué worker asignarlo. «Worker B, tenés cargado el Skill de validación de datos: encargate de la seguridad del backend». Esa frase contiene lo esencial de la delegación: un worker, una capacidad, un frente.</p>
+<p>En OpenCode, un subagente se define con un archivo Markdown en <code>.opencode/agents/</code> o con configuración JSON. La descripción es la que permite que el agente principal decida cuándo invocarlo, igual que la descripción de un Skill. El modo <code>subagent</code> lo marca como delegable; los permisos acotan lo que puede hacer.</p>
+<pre class="code-block">---
+description: Revisa validaciones de seguridad en el backend de la App de Comentarios
+mode: subagent
+model: anthropic/claude-sonnet-5-5
+permission:
+  edit: ask
+  bash:
+    "git *": allow
+    "php *": ask
+---
+
+Sos un revisor de seguridad del backend. Revisá autoría, longitud y
+sanitización de los datos de comentarios y respuestas. No cambies la
+interfaz. Devolvé hallazgos con archivo, línea y evidencia.</pre>
+<p>Los permisos son parte del diseño, no un detalle administrativo. Un worker de revisión puede tener <code>edit: deny</code> y <code>bash: ask</code>; un worker de implementación necesita editar, pero quizá no necesita acceso a la red. Aplicar el principio de menor privilegio reduce el daño que puede causar un error de delegación.</p>
+<div class="callout info"><div class="callout-title">Capacidad y contexto son cosas distintas</div><p>Un Skill le da al worker un procedimiento; el contrato de tarea le da el objetivo y los límites. Tener el Skill correcto no alcanza si el worker no sabe cuál es su frente ni cuándo debe detenerse.</p></div>
+</div>
+<div class="section" id="s11">
+<h2>11. El contrato de tarea del worker</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 13</strong> · El contrato de tarea del worker</div>
+<p>Un worker no adivina. La calidad de su resultado depende, en gran medida, de la calidad de la instrucción que recibe. Anthropic encontró que las instrucciones vagas hacían que los subagentes duplicaran búsquedas, dejaran huecos o interpretaran mal el objetivo. La solución fue escribir descripciones detalladas: objetivo, formato de salida, herramientas y fuentes, y límites claros.</p>
+<p>Para el proyecto del curso, un contrato de tarea mínimo tiene siete partes. No hace falta que sea un documento largo; sí que sea explícito y verificable.</p>
+<ol>
+<li><strong>Objetivo:</strong> qué tiene que lograr el worker, en una frase.</li>
+<li><strong>Contexto:</strong> qué partes de la spec, del design y del AGENTS.md son relevantes para su frente.</li>
+<li><strong>Alcance:</strong> qué archivos o módulos puede tocar y cuáles no.</li>
+<li><strong>Skill que usa:</strong> qué capacidad del registro de la Semana 8 aplica.</li>
+<li><strong>Formato de salida:</strong> qué debe devolver (código, informe, diff, captura, tests).</li>
+<li><strong>Criterio de listo:</strong> cómo se verifica que terminó, con evidencia observable.</li>
+<li><strong>Condición de detención:</strong> cuándo debe parar y consultar en lugar de improvisar.</li>
+</ol>
+<pre class="code-block">CONTRATO DE TAREA — Worker A (frontend)
+
+Objetivo: construir la interfaz de respuestas anidadas para F-RES-001.
+Contexto: requirements.md (F-RES-001), design.md (componente Respuesta),
+          AGENTS.md (convenciones de UI).
+Alcance: index.html, css/estilos.css, js/app.js. No tocar api/.
+Skill: resumen-discusion (solo si se muestra el hilo largo) o el Skill de UI
+       que exista en el registro.
+Salida: código + captura de la respuesta anidada + nota de verificación.
+Listo: la respuesta aparece debajo del comentario original, con un solo nivel
+       de anidamiento, y no se rompe el listado existente.
+Detenerse si: el contrato del endpoint de respuestas no está claro en la spec.</pre>
+<p>El contrato no es burocracia: es la interfaz entre el orquestador y el worker. Si el contrato está bien escrito, el worker puede trabajar sin preguntar todo el tiempo; si está mal escrito, el orquestador va a recibir un resultado que no puede integrar. Escribir el contrato antes de lanzar el worker es parte del trabajo de orquestación, no un paso previo opcional.</p>
+<div class="callout success"><div class="callout-title">Un buen contrato se puede verificar sin leer el código</div><p>Si el criterio de listo solo dice «que funcione», no es un criterio. Tiene que nombrar una evidencia concreta: un test que pasa, una captura, una salida de comando, un diff acotado.</p></div>
+</div>
+<div class="section" id="s12">
+<h2>12. Quality gates y el punto de integración</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 14</strong> · Quality gates y punto de integración</div>
+<p>Que cada worker trabaje en aislamiento no significa que su resultado se integre sin revisión. Un flujo responsable incluye, como mínimo, tres puntos de control antes de dar una integración por terminada: la autoverificación del worker, la revisión del orquestador y la integración deliberada a la rama principal.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Punto de control</th>
+<th>Quién lo hace</th>
+<th>Qué se verifica</th>
+<th>Evidencia</th>
+</tr></thead><tbody>
+<tr>
+<td>Autoverificación</td>
+<td>Cada worker</td>
+<td>Que su parte cumpla el criterio de listo del contrato.</td>
+<td>Tests, captura, salida de comando o diff.</td>
+</tr>
+<tr>
+<td>Revisión cruzada</td>
+<td>Orquestador o persona</td>
+<td>Que el resultado combinado respete la spec y no introduzca conflictos.</td>
+<td>Revisión del diff y de los tests de integración.</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td>Orquestador o persona</td>
+<td>Que la rama principal quede en un estado coherente y desplegable.</td>
+<td>Merge revisado y build/test verde.</td>
+</tr>
+</tbody></table></div>
+<p>El punto de integración es donde se juega la calidad del sistema multi-agente. Si dos workers tocaron archivos distintos, el merge puede ser automático; si tocaron el mismo archivo, hay conflicto y alguien tiene que decidir. Esa decisión no debería tomarla un agente por su cuenta: es una decisión de diseño que se resuelve con la spec a la vista.</p>
+<p>En la práctica del curso, el quality gate puede ser simple: cada worker corre sus tests o su verificación manual; el orquestador revisa ambos diffs; recién entonces se mergea. La automatización completa de este proceso llega en la Semana 11, con approval gates de CI/CD. Hoy lo importante es que el punto de control exista y que no se saltee «porque el worker reportó éxito».</p>
+<div class="callout warning"><div class="callout-title">Un reporte de «listo» no es evidencia</div><p>El worker puede equivocarse, o puede haber entendido mal el criterio. La evidencia es lo que se puede verificar: un test, una captura, una salida de comando, un diff. Sin evidencia, no hay quality gate.</p></div>
+<p>Definí también qué pasa si hay conflicto. ¿Quién decide? ¿Con qué criterio? ¿Se prioriza la seguridad, la experiencia de usuario o la consistencia con la spec? Escribirlo antes de integrar evita que la discusión se resuelva por cansancio o por jerarquía.</p>
+</div>
+<div class="section" id="s13">
+<h2>13. Decisiones implícitas y el límite del paralelismo</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 15</strong> · Decisiones implícitas</div>
+<p>Hay una advertencia que conviene poner en el centro, porque es la que más se subestima. Cognition, la empresa detrás de Devin, formuló dos principios de ingeniería de contexto que aplican de lleno a este tema. El primero: <strong>compartir contexto</strong>, y compartir las trazas completas de los agentes, no solo mensajes sueltos. El segundo: <strong>las acciones llevan decisiones implícitas</strong>, y decisiones incompatibles producen resultados incompatibles.</p>
+<p>El ejemplo clásico es un clon de Flappy Bird construido por dos subagentes en paralelo. Uno hace el fondo con un estilo visual; el otro hace el pájaro con otro estilo. Cada uno, por separado, hizo algo razonable. Juntos, el resultado es incoherente. Nadie eligió explícitamente combinar dos estilos: la incompatibilidad surgió de decisiones implícitas que ningún agente vio.</p>
+<p>En el código pasa lo mismo. Dos workers pueden elegir nombres distintos para la misma entidad, manejos de errores distintos, criterios de validación distintos. Los worktrees evitan que se pisen los archivos, pero no evitan que sus supuestos choquen al integrar. Por eso Cognition advierte que la mayor parte de los sistemas multi-agente actuales se limita a subagentes de <strong>solo lectura</strong> —búsqueda web, búsqueda de código, revisión— y que las escrituras conviene mantenerlas en un solo hilo.</p>
+<p>Anthropic llega a una conclusión compatible desde otro lugar: la mayoría de las tareas de código tienen menos partes verdaderamente paralelizables que la investigación, y los agentes todavía no son buenos coordinando y delegando en tiempo real. Eso no invalida el patrón: lo ubica. El paralelismo brilla en exploración, búsqueda, revisión y frentes de código bien separados. No brilla en cambios acoplados que exigen decisiones compartidas.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Tipo de trabajo</th>
+<th>Paralelismo recomendado</th>
+<th>Por qué</th>
+</tr></thead><tbody>
+<tr>
+<td>Investigación y búsqueda</td>
+<td>Alto: varios subagentes de solo lectura.</td>
+<td>Los resultados se pueden sintetizar; no hay escrituras que colisionen.</td>
+</tr>
+<tr>
+<td>Revisión de código desde varios ángulos</td>
+<td>Alto: seguridad, rendimiento, estilo.</td>
+<td>Cada revisor produce un informe; no modifica el código.</td>
+</tr>
+<tr>
+<td>Dos módulos de código independientes</td>
+<td>Medio: dos workers con worktrees y ramas.</td>
+<td>Los archivos no se pisan; la integración es acotada.</td>
+</tr>
+<tr>
+<td>Cambios acoplados en el mismo flujo</td>
+<td>Bajo: un solo escritor, revisión posterior.</td>
+<td>Las decisiones implícitas chocan y el merge se vuelve frágil.</td>
+</tr>
+</tbody></table></div>
+<div class="callout danger"><div class="callout-title">Worktrees aíslan archivos, no supuestos</div><p>Antes de paralelizar dos escrituras, preguntate qué decisiones implícitas va a tomar cada worker y cómo se van a reconciliar. Si no tenés una respuesta, conviene serializar.</p></div>
+</div>
+<div class="section" id="s14">
+<h2>14. Aplicado al proyecto: frontend y seguridad en paralelo</h2>
+<div class="slide-ref">Se lee con las <strong>diapositivas 16 y 17</strong> · Frontend y seguridad, en paralelo / Diseñá tu plan de orquestación</div>
+<p>La actividad de hoy toma dos frentes de la App de Comentarios que son, genuinamente, independientes entre sí: la interfaz que muestra las respuestas anidadas a un comentario (F-RES-001) y la validación de seguridad del backend que asegura que esa funcionalidad no introduzca una vulnerabilidad (RN-001 y RN-002).</p>
+<p>La funcionalidad viene de la Semana 6: agregar respuestas a un comentario, con un solo nivel de anidamiento. La regla RN-001 limita el contenido a 500 caracteres; la RN-002 impide guardar comentarios o respuestas vacías. La interfaz y la validación se tocan en archivos distintos y se verifican de formas distintas. Esa es la condición que hace que paralelizar valga la pena.</p>
+<div class="table-wrap"><table><thead><tr>
+<th></th>
+<th>Worker A — Frontend</th>
+<th>Worker B — Backend / seguridad</th>
+</tr></thead><tbody>
+<tr>
+<td>Worktree / rama</td>
+<td><code>../frontend-worker</code> · <code>feature/respuestas-anidadas</code></td>
+<td><code>../backend-worker</code> · <code>feature/seguridad-validacion</code></td>
+</tr>
+<tr>
+<td>Objetivo</td>
+<td>Construir la UI de respuestas anidadas (F-RES-001).</td>
+<td>Reforzar la validación de autoría y longitud (RN-001, RN-002).</td>
+</tr>
+<tr>
+<td>Alcance</td>
+<td><code>index.html</code>, <code>css/estilos.css</code>, <code>js/app.js</code>.</td>
+<td><code>api/comentarios.php</code>, tests de validación.</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>Skill de UI del registro (o <code>resumen-discusion</code> si aplica al hilo).</td>
+<td><code>validacion-datos</code>.</td>
+</tr>
+<tr>
+<td>Criterio de listo</td>
+<td>La respuesta aparece anidada, con un solo nivel, sin romper el listado.</td>
+<td>Los tests de validación pasan; ningún campo se valida solo en el frontend.</td>
+</tr>
+<tr>
+<td>Evidencia</td>
+<td>Captura o prueba manual de la UI.</td>
+<td>Salida de los tests y diff acotado.</td>
+</tr>
+</tbody></table></div>
+<p>Ninguno de los dos necesita esperar al otro para empezar, ni necesita leer el trabajo a medio hacer del otro. El punto de integración es explícito: una persona revisa ambos diffs, verifica que la UI no dependa de una respuesta que el backend no devuelve, y mergea. Si hay conflicto, se resuelve contra la spec, no contra la preferencia del último que escribió.</p>
+<p>Hay una dependencia de decisiones que conviene resolver antes de lanzar los workers: <strong>la forma de la respuesta del endpoint</strong>. Si el backend devuelve <code>{id, comentario_id, autor, texto, fecha}</code> y el frontend espera <code>{commentId, author, body}</code>, el merge va a fallar aunque los archivos sean distintos. La solución es fijar ese contrato en la spec o en el <code>design.md</code> antes de paralelizar. Esa es la parte de SDD que hace que el paralelismo funcione.</p>
+<div class="callout success"><div class="callout-title">El paralelismo empieza en la spec</div><p>La independencia de archivos no alcanza si el contrato de datos no está definido. Antes de crear los worktrees, dejá escrito qué devuelve el endpoint y qué espera la interfaz.</p></div>
+</div>
+<div class="section" id="s15">
+<h2>15. Caso de estudio: el sistema de investigación de Anthropic</h2>
+<div class="slide-ref">Se lee con las <strong>diapositivas 11 y 15</strong> · Costos y decisiones implícitas</div>
+<p>En junio de 2025, Anthropic publicó cómo construyó su sistema de investigación multi-agente. Es un caso útil porque documenta tanto los beneficios como los costos, sin vender la arquitectura como una solución universal.</p>
+<p>La arquitectura es un orquestador-trabajador clásico. Un agente líder analiza la consulta, desarrolla una estrategia y crea subagentes especializados que exploran aspectos distintos en paralelo. Cada subagente hace búsquedas, evalúa resultados y devuelve hallazgos. El líder sintetiza y decide si hace falta más investigación. Un CitationAgent procesa el documento final para identificar las fuentes de cada afirmación.</p>
+<p>Los resultados que reportan son contundentes en su contexto: en tareas de investigación complejas, el paralelismo redujo el tiempo hasta en un 90%; el uso de tokens explicó cerca del 80% de la varianza de rendimiento; y los sistemas multi-agente usaron alrededor de 15 veces más tokens que un chat. También señalan límites: los dominios que requieren que todos los agentes compartan el mismo contexto, o que tienen muchas dependencias entre agentes, no son buenos candidatos; y la mayoría de las tareas de código tienen menos partes paralelizables que la investigación.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Qué copiar</th>
+<th>Qué no copiar</th>
+</tr></thead><tbody>
+<tr>
+<td>Descomponer la tarea en sub-tareas con objetivo, formato, herramientas y límites.</td>
+<td>Creer que más agentes siempre es mejor.</td>
+</tr>
+<tr>
+<td>Separar contextos para escalar más allá de una ventana.</td>
+<td>Ignorar el costo de tokens (15× en su caso).</td>
+</tr>
+<tr>
+<td>Usar subagentes de solo lectura para explorar y revisar.</td>
+<td>Paralelizar escrituras acopladas sin contrato de datos.</td>
+</tr>
+<tr>
+<td>Medir y ajustar el esfuerzo según la complejidad.</td>
+<td>Copiar la arquitectura de investigación para cualquier tarea de código.</td>
+</tr>
+</tbody></table></div>
+<div class="callout info"><div class="callout-title">Un caso, no una receta</div><p>El sistema de Anthropic es evidencia de que el patrón funciona en tareas de investigación con alta paralelización. No es evidencia de que funcione igual en un cambio de UI acoplado a un endpoint. La lección es el criterio, no la copia.</p></div>
+</div>
+<div class="section" id="s16">
+<h2>16. Caso de estudio: por qué el código no es investigación</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 15</strong> · Decisiones implícitas</div>
+<p>La investigación y el desarrollo de software se parecen en que ambas son tareas abiertas, pero difieren en un punto decisivo: la investigación produce <strong>hallazgos</strong> que se pueden sintetizar; el código produce <strong>decisiones</strong> que se tienen que reconciliar. Dos informes sobre el mismo tema se pueden fusionar; dos implementaciones del mismo módulo, no.</p>
+<p>Cognition lo formula con claridad en su análisis de 2026: los sistemas multi-agente funcionan mejor cuando las escrituras se mantienen en un solo hilo y los agentes adicionales aportan <strong>inteligencia</strong>, no acciones. Un revisor con contexto limpio encuentra errores que el programador no ve; un buscador de código trae contexto; un investigador explora alternativas. Pero si varios agentes escriben en paralelo sin compartir sus decisiones, el resultado tiende a ser frágil.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Dimensión</th>
+<th>Investigación</th>
+<th>Código</th>
+</tr></thead><tbody>
+<tr>
+<td>Unidad de salida</td>
+<td>Hallazgos y texto.</td>
+<td>Decisiones y artefactos ejecutables.</td>
+</tr>
+<tr>
+<td>Costo de integrar</td>
+<td>Sintetizar y citar.</td>
+<td>Reconciliar supuestos, resolver conflictos, correr tests.</td>
+</tr>
+<tr>
+<td>Paralelismo típico</td>
+<td>Alto: varios frentes de búsqueda.</td>
+<td>Medio o bajo: depende del acoplamiento.</td>
+</tr>
+<tr>
+<td>Riesgo principal</td>
+<td>Duplicación y huecos.</td>
+<td>Decisiones implícitas incompatibles.</td>
+</tr>
+<tr>
+<td>Estrategia recomendada</td>
+<td>Orquestador con muchos subagentes de lectura.</td>
+<td>Un escritor principal; subagentes de revisión y exploración.</td>
+</tr>
+</tbody></table></div>
+<p>Eso no invalida el ejercicio de hoy. Lo vuelve más honesto: vamos a usar worktrees para dos frentes de código que <strong>sí</strong> son independientes, y vamos a explicitar el contrato de datos que los conecta. También vamos a reconocer que, en la mayoría de los cambios acoplados, la mejor arquitectura sigue siendo un solo agente escribiendo, con subagentes de revisión al costado.</p>
+<div class="callout warning"><div class="callout-title">La moda no es un criterio de arquitectura</div><p>Que una herramienta permita lanzar diez agentes no significa que tu tarea necesite diez agentes. La pregunta es siempre la misma: ¿qué partes son independientes y qué decisiones hay que reconciliar?</p></div>
+</div>
+<div class="section" id="s17">
+<h2>17. Errores comunes al orquestar</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 18</strong> · Errores comunes al orquestar</div>
+<div class="table-wrap"><table><thead><tr>
+<th>Error</th>
+<th>Por qué es un problema</th>
+<th>Cómo evitarlo</th>
+</tr></thead><tbody>
+<tr>
+<td>Paralelizar sub-tareas dependientes</td>
+<td>La coordinación cuesta más que lo que se ahorra.</td>
+<td>Aplicar la prueba de independencia antes de crear worktrees.</td>
+</tr>
+<tr>
+<td>Dos workers editando el mismo archivo central</td>
+<td>La colisión es cuestión de tiempo.</td>
+<td>Separar archivos o serializar el trabajo.</td>
+</tr>
+<tr>
+<td>Escalar a demasiados agentes sin necesidad</td>
+<td>El costo de revisar e integrar supera la ganancia.</td>
+<td>Empezar con 2–3 workers y medir.</td>
+</tr>
+<tr>
+<td>Integrar sin revisar porque el worker reportó éxito</td>
+<td>Un reporte no es evidencia.</td>
+<td>Exigir tests, captura o salida de comando.</td>
+</tr>
+<tr>
+<td>Contratos de tarea vagos</td>
+<td>Duplicación, huecos y resultados no integrables.</td>
+<td>Objetivo, alcance, salida y criterio de listo explícitos.</td>
+</tr>
+<tr>
+<td>Ignorar las decisiones implícitas</td>
+<td>El merge falla aunque los archivos no se hayan pisado.</td>
+<td>Fijar el contrato de datos en la spec antes de paralelizar.</td>
+</tr>
+<tr>
+<td>No limpiar los worktrees</td>
+<td>Carpetas y ramas huérfanas que confunden el estado del repo.</td>
+<td><code>git worktree remove</code> y <code>git worktree prune</code> al terminar.</td>
+</tr>
+<tr>
+<td>Dar permisos globales a los workers</td>
+<td>Un error puede tocar más de lo que debería.</td>
+<td>Permisos acotados: <code>edit: ask</code>, <code>external_directory</code> limitado.</td>
+</tr>
+</tbody></table></div>
+<div class="callout warning"><div class="callout-title">El error más caro es el que no se ve</div><p>Una colisión de archivos se nota rápido. Una colisión de supuestos se nota en la integración, cuando ya hay dos implementaciones que no encajan. Por eso el contrato de datos y el quality gate son tan importantes como los worktrees.</p></div>
+</div>
+<div class="section" id="s18">
+<h2>18. Seguridad y límites de la autonomía</h2>
+<div class="slide-ref">Se lee con las <strong>diapositivas 14 y 21</strong> · Quality gates y ética/HITL</div>
+<p>Un worker con acceso a archivos, terminal y red es una superficie de riesgo. La autonomía se otorga, no se asume. En OpenCode, los permisos permiten acotar qué puede leer, editar y ejecutar cada agente. Ese es el primer control: un worker de revisión no necesita editar; un worker de frontend no necesita acceso a la base de datos; un worker que solo busca información no necesita <code>bash</code>.</p>
+<p>El permiso <code>external_directory</code> merece atención especial. Los worktrees suelen vivir fuera de la carpeta del proyecto; si un agente necesita operar en ellos, hay que habilitar ese permiso para las rutas concretas, no para todo el disco. La documentación de OpenCode lo describe como el permiso para cualquier herramienta que lea o escriba fuera del worktree del proyecto. Habilitarlo de forma amplia anula buena parte del aislamiento.</p>
+<p>Hay otras reglas que aplican a cualquier sistema multi-agente. No pongas secretos en los prompts ni en los archivos que los workers leen. No les des acceso a producción para una tarea de desarrollo. Registrá qué worker hizo qué, para poder auditar después. Y mantené un punto de revisión humana antes de integrar cambios sensibles. La Semana 10 retoma esta última idea con el concepto de Human in the Loop (HITL).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Riesgo</th>
+<th>Control mínimo</th>
+</tr></thead><tbody>
+<tr>
+<td>Un worker toca archivos que no le corresponden</td>
+<td>Alcance explícito en el contrato y permisos <code>edit</code> acotados.</td>
+</tr>
+<tr>
+<td>Un worker opera fuera del proyecto sin control</td>
+<td><code>external_directory</code> limitado a la ruta del worktree.</td>
+</tr>
+<tr>
+<td>Un worker ejecuta comandos destructivos</td>
+<td><code>bash: ask</code> para comandos sensibles; <code>git *</code> permitido solo si hace falta.</td>
+</tr>
+<tr>
+<td>Se filtran secretos</td>
+<td>Nunca incluir <code>.env</code> ni credenciales en el contexto del worker.</td>
+</tr>
+<tr>
+<td>No se puede reconstruir qué pasó</td>
+<td>Registrar contratos, ramas, commits y evidencia de cada worker.</td>
+</tr>
+</tbody></table></div>
+<div class="callout danger"><div class="callout-title">La autonomía no es un interruptor</div><p>No se pasa de «sin permisos» a «todos los permisos». Se otorga el mínimo necesario para la tarea, se revisa el resultado y se amplía solo si hace falta.</p></div>
+</div>
+<div class="section" id="s19">
+<h2>19. Conexión con las Semanas 10 a 12</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 21</strong> · Memoria y ética (próximo encuentro)</div>
+<p>La orquestación multi-agente no cierra el recorrido: abre el último tramo. Vale la pena tener presente dónde reaparece cada pieza.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Semana</th>
+<th>Tema</th>
+<th>Qué toma de la Semana 9</th>
+</tr></thead><tbody>
+<tr>
+<td>10</td>
+<td>Memoria y ética (Engram, HITL)</td>
+<td>Los workers necesitan memoria persistente entre sesiones; la revisión humana de la integración es un primer HITL.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Calidad e integridad (CI/CD, auditorías)</td>
+<td>Los quality gates manuales de hoy se automatizan con approval gates y auditorías de seguridad.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Defensa del proyecto</td>
+<td>El plan de orquestación, los worktrees y la evidencia de integración son parte de la demostración de que el proyecto se desarrolló bajo SDD.</td>
+</tr>
+</tbody></table></div>
+<p>También hay una continuidad formativa que va más allá del curso. Saber descomponer una tarea, escribir un contrato, aislar el trabajo y verificar la integración son habilidades que se transfieren a cualquier equipo, con o sin agentes. La herramienta cambia; el criterio de ingeniería queda.</p>
+<div class="callout success"><div class="callout-title">El puente a la Semana 10</div><p>Guardá el plan de orquestación y la evidencia de tus worktrees. La próxima clase vamos a ver qué pasa cuando los agentes necesitan recordar entre sesiones, y por qué la memoria persistente cambia el diseño de la coordinación.</p></div>
+</div>
+<div class="section" id="s20">
+<h2>20. Glosario</h2>
+<div class="slide-ref no-slide">Material de consulta · <strong>no tiene diapositiva asociada</strong></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Término</th>
+<th>Definición</th>
+</tr></thead><tbody>
+<tr>
+<td>Sistema multi-agente</td>
+<td>Conjunto de agentes con contextos separados, roles y límites propios, coordinados para alcanzar un objetivo común.</td>
+</tr>
+<tr>
+<td>Orquestador</td>
+<td>Agente que planifica una tarea completa, la divide en sub-tareas y coordina a los workers que las ejecutan.</td>
+</tr>
+<tr>
+<td>Worker</td>
+<td>Agente que ejecuta una sub-tarea específica de forma aislada y reporta su resultado al orquestador.</td>
+</tr>
+<tr>
+<td>Patrón orquestador-trabajador</td>
+<td>Arquitectura en la que un agente líder delega sub-tareas en workers y sintetiza sus resultados.</td>
+</tr>
+<tr>
+<td>Git worktree</td>
+<td>Copia de trabajo adicional de un mismo repositorio, vinculada al mismo historial, que permite tener distintas ramas activas en carpetas separadas.</td>
+</tr>
+<tr>
+<td>Rama (branch)</td>
+<td>Línea de desarrollo independiente dentro de un repositorio Git.</td>
+</tr>
+<tr>
+<td>Sub-tarea independiente</td>
+<td>Parte de un trabajo mayor que no necesita leer el resultado a medio hacer de otra sub-tarea para completarse.</td>
+</tr>
+<tr>
+<td>Prueba de independencia</td>
+<td>Conjunto de tres preguntas para decidir si dos frentes se pueden paralelizar sin coordinación excesiva.</td>
+</tr>
+<tr>
+<td>Contrato de tarea</td>
+<td>Especificación explícita del objetivo, alcance, salida, criterio de listo y condición de detención de un worker.</td>
+</tr>
+<tr>
+<td>Quality gate</td>
+<td>Punto de control explícito en el que un resultado se revisa antes de integrarse, en lugar de aceptarse automáticamente.</td>
+</tr>
+<tr>
+<td>Decisión implícita</td>
+<td>Elección que un agente toma sin declararla (estilo, nombres, manejo de errores) y que puede entrar en conflicto con la de otro agente.</td>
+</tr>
+<tr>
+<td>Contexto compartido</td>
+<td>Información que varios agentes necesitan ver para no tomar decisiones incompatibles.</td>
+</tr>
+<tr>
+<td>Subagente de solo lectura</td>
+<td>Agente que explora, busca o revisa sin modificar archivos; reduce el riesgo de conflictos.</td>
+</tr>
+<tr>
+<td>Agent Teams</td>
+<td>Función de orquestación integrada en algunas herramientas de 2026, donde un agente líder coordina varios compañeros sobre una lista de tareas compartida.</td>
+</tr>
+<tr>
+<td>Permiso <code>external_directory</code></td>
+<td>Permiso de OpenCode para leer o escribir fuera del worktree del proyecto; debe otorgarse de forma acotada.</td>
+</tr>
+<tr>
+<td>HITL (Human in the Loop)</td>
+<td>Diseño en el que una persona interviene o valida decisiones del sistema.</td>
+</tr>
+<tr>
+<td>SDD (Spec-Driven Development)</td>
+<td>Enfoque en el que la especificación guía y ancla el desarrollo, en lugar del código escrito «a ojo».</td>
+</tr>
+</tbody></table></div>
+</div>
+<div class="section" id="s21">
+<h2>21. Autoevaluación</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 20</strong> · Antes de irte (ticket de salida)</div>
+<p>Antes de la clase, respondé estas ocho preguntas sin mirar el material. Si alguna respuesta no sale con seguridad, volvé a la sección correspondiente: cada pregunta indica el concepto que está midiendo.</p>
+<div class="callout info"><div class="callout-title">Cómo usarlo</div><p>No es una nota. Es un termómetro: sirve para llegar al encuentro sabiendo qué concepto conviene repasar y para que el docente ajuste la explicación.</p></div>
+<div class="quiz" id="quiz"><div class="quiz-header">Autoevaluación — Semana 9</div><p class="quiz-intro">Ocho preguntas para confirmar que el material quedó claro antes de la clase. Al corregir, cada respuesta trae su explicación.</p><div class="quiz-question" data-q="0"><p>1. ¿Cuál es la diferencia central entre un agente con muchas herramientas y un sistema multi-agente?</p><div class="quiz-options"><label><input type="radio" name="q0" value="0"> a) El sistema multi-agente usa un modelo más grande</label><label><input type="radio" name="q0" value="1"> b) El sistema multi-agente tiene agentes con contextos separados y coordinación explícita</label><label><input type="radio" name="q0" value="2"> c) El agente con herramientas no puede escribir código</label><label><input type="radio" name="q0" value="3"> d) No hay diferencia: son dos nombres para lo mismo</label></div></div><div class="quiz-question" data-q="1"><p>2. Un git worktree sirve principalmente para:</p><div class="quiz-options"><label><input type="radio" name="q1" value="0"> a) Duplicar el repositorio completo con su historial</label><label><input type="radio" name="q1" value="1"> b) Tener una copia de trabajo adicional con otra rama, compartiendo el historial</label><label><input type="radio" name="q1" value="2"> c) Reemplazar a Git por una herramienta más moderna</label><label><input type="radio" name="q1" value="3"> d) Ejecutar tests en producción</label></div></div><div class="quiz-question" data-q="2"><p>3. Antes de paralelizar dos frentes, la primera pregunta es:</p><div class="quiz-options"><label><input type="radio" name="q2" value="0"> a) ¿Cuántos agentes puedo lanzar?</label><label><input type="radio" name="q2" value="1"> b) ¿El worker B necesita leer el resultado a medio hacer del worker A?</label><label><input type="radio" name="q2" value="2"> c) ¿Qué modelo es más barato?</label><label><input type="radio" name="q2" value="3"> d) ¿Puedo usar diez worktrees?</label></div></div><div class="quiz-question" data-q="3"><p>4. Según los datos de Anthropic, un sistema multi-agente puede usar aproximadamente:</p><div class="quiz-options"><label><input type="radio" name="q3" value="0"> a) La misma cantidad de tokens que un chat</label><label><input type="radio" name="q3" value="1"> b) 4 veces más tokens que un chat</label><label><input type="radio" name="q3" value="2"> c) 15 veces más tokens que un chat</label><label><input type="radio" name="q3" value="3"> d) 100 veces menos tokens que un chat</label></div></div><div class="quiz-question" data-q="4"><p>5. ¿Qué resuelven los worktrees y qué NO resuelven?</p><div class="quiz-options"><label><input type="radio" name="q4" value="0"> a) Resuelven todo: archivos y decisiones</label><label><input type="radio" name="q4" value="1"> b) Resuelven la colisión de archivos, pero no la colisión de supuestos o decisiones implícitas</label><label><input type="radio" name="q4" value="2"> c) Resuelven la colisión de contexto, pero no la de archivos</label><label><input type="radio" name="q4" value="3"> d) No resuelven nada; son solo una moda</label></div></div><div class="quiz-question" data-q="5"><p>6. Un contrato de tarea de worker debe incluir, como mínimo:</p><div class="quiz-options"><label><input type="radio" name="q5" value="0"> a) Solo el nombre del worker</label><label><input type="radio" name="q5" value="1"> b) Objetivo, alcance, salida esperada, criterio de listo y condición de detención</label><label><input type="radio" name="q5" value="2"> c) El código completo que debe escribir, línea por línea</label><label><input type="radio" name="q5" value="3"> d) El historial de todas las conversaciones del proyecto</label></div></div><div class="quiz-question" data-q="6"><p>7. ¿Cuál es la recomendación práctica sobre la cantidad de workers?</p><div class="quiz-options"><label><input type="radio" name="q6" value="0"> a) Cuantos más, mejor</label><label><input type="radio" name="q6" value="1"> b) Entre 3 y 5 suele ser el punto dulce; 10+ suele costar más de lo que ahorra</label><label><input type="radio" name="q6" value="2"> c) Siempre exactamente 2</label><label><input type="radio" name="q6" value="3"> d) Ninguno: el paralelismo nunca sirve</label></div></div><div class="quiz-question" data-q="7"><p>8. ¿Qué significa que «las escrituras se mantengan en un solo hilo»?</p><div class="quiz-options"><label><input type="radio" name="q7" value="0"> a) Que solo un agente puede existir en el proyecto</label><label><input type="radio" name="q7" value="1"> b) Que conviene serializar los cambios de código acoplados y usar subagentes para lectura o revisión</label><label><input type="radio" name="q7" value="2"> c) Que hay que borrar los worktrees después de cada commit</label><label><input type="radio" name="q7" value="3"> d) Que Git no permite ramas paralelas</label></div></div><button class="quiz-btn" onclick="corregirQuiz()">Corregir</button><button class="quiz-btn quiz-btn-reset" onclick="reiniciarQuiz()">Reiniciar</button><div class="quiz-feedback" id="quiz-feedback"></div></div>
+<h3>Respuestas y explicaciones</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Respuesta</th><th>Por qué</th></tr></thead><tbody><tr><td>1</td><td>b</td><td>La clave es la separación de contextos y la coordinación explícita entre roles, no la cantidad de herramientas.</td></tr><tr><td>2</td><td>b</td><td>El worktree comparte la base de objetos del repositorio, pero ofrece una carpeta de trabajo y una rama independientes.</td></tr><tr><td>3</td><td>b</td><td>La prueba de independencia empieza por la dependencia secuencial: si B necesita el resultado de A, no son independientes.</td></tr><tr><td>4</td><td>c</td><td>Anthropic reportó alrededor de 4× para agentes y 15× para sistemas multi-agente respecto de un chat.</td></tr><tr><td>5</td><td>b</td><td>Los worktrees aíslan archivos. Las decisiones implícitas incompatibles siguen siendo un riesgo en la integración.</td></tr><tr><td>6</td><td>b</td><td>El contrato define qué se espera y cómo se verifica; no reemplaza el trabajo del worker ni exige microgestión.</td></tr><tr><td>7</td><td>b</td><td>En la práctica, 3–5 workers suelen equilibrar paralelismo y coordinación, aunque no es una regla universal.</td></tr><tr><td>8</td><td>b</td><td>Cognition advierte que los sistemas multi-agente funcionan mejor cuando las escrituras no se fragmentan y los agentes adicionales aportan inteligencia, no acciones.</td></tr></tbody></table></div>
+</div>
+<div class="section" id="s22">
+<h2>22. Resumen de la semana</h2>
+<div class="slide-ref">Se lee con la <strong>diapositiva 19</strong> · Tres ideas para llevarse hoy</div>
+<p>Si tuvieras que llevarte solo cinco ideas de esta semana, serían estas:</p>
+<ul>
+<li>Un sistema multi-agente no es «un agente más grande»: es un conjunto de agentes con <strong>contextos separados</strong>, roles explícitos y coordinación diseñada.</li>
+<li>El patrón <strong>orquestador-trabajador</strong> escala mientras la tarea se pueda partir en sub-tareas independientes y verificables.</li>
+<li>Los <strong>git worktrees</strong> eliminan la colisión de archivos, pero no la de supuestos: la integración sigue siendo un punto de control humano.</li>
+<li>La <strong>prueba de independencia</strong> (¿B necesita el resultado de A?, ¿comparten contrato?, ¿hay una sola salida?) decide si conviene paralelizar.</li>
+<li>Los <strong>quality gates</strong> y el <strong>contrato de tarea</strong> convierten la delegación en ingeniería: sin criterio de listo, no hay forma de saber si el worker terminó bien.</li>
+</ul>
+<p>La narrativa del curso vuelve a repetirse: el vibe coding falla a escala porque no deja rastro de las decisiones. La orquestación multi-agente funciona cuando cada worker recibe una especificación, trabaja aislado y entrega evidencia verificable. Sin eso, multiplicar agentes solo multiplica el desorden.</p>
+</div>
+<div class="section" id="s23">
+<h2>23. Checklist antes de la clase</h2>
+<div class="slide-ref no-slide">Trabajo previo a la clase · <strong>no se proyecta</strong></div>
+<p>Para aprovechar el encuentro, llegá con este recorrido hecho:</p>
+<ol>
+<li>Tener instalado Git y verificar que <code>git worktree --help</code> responde.</li>
+<li>Tener el repositorio de la App de Comentarios con la rama principal limpia (<code>git status</code> sin cambios pendientes).</li>
+<li>Haber leído las secciones 1 a 7 de este material.</li>
+<li>Traer identificados dos frentes de trabajo que podrían ejecutarse en paralelo en tu proyecto.</li>
+<li>Haber respondido la autoevaluación y anotado las dudas.</li>
+<li>Tener abierto el espacio de RedCoatic de la semana para registrar la asistencia y descargar la actividad.</li>
+</ol>
+<div class="callout warning"><div class="callout-title">Antes de crear worktrees</div><p>Cerrá los cambios pendientes o guardalos en un commit. Un worktree sobre un repositorio con cambios sin confirmar es la forma más rápida de perder trabajo.</p></div>
+</div>
+<div class="section" id="s24">
+<h2>24. Referencias</h2>
+<div class="slide-ref no-slide">Material de consulta · <strong>no tiene diapositiva asociada</strong></div>
+<ul><li>Anthropic. (13 de junio de 2025). How we built our multi-agent research system. https://www.anthropic.com/engineering/multi-agent-research-system</li><li>Yan, W. (Cognition). (12 de junio de 2025). Don’t Build Multi-Agents. https://cognition.com/blog/dont-build-multi-agents</li><li>Yan, W. (Cognition). (22 de abril de 2026). Multi-Agents: What’s Actually Working. https://cognition.com/blog/multi-agents-working</li><li>Git. (s. f.). git-worktree documentation. https://git-scm.com/docs/git-worktree</li><li>GitHub Blog. (30 de julio de 2015). Git 2.5, including multiple worktrees and triangular workflows. https://github.blog/open-source/git/git-2-5-including-multiple-worktrees-and-triangular-workflows/</li><li>OpenCode. (2026). Agents. https://opencode.ai/docs/agents/</li><li>OpenCode. (2026). Permissions. https://opencode.ai/docs/permissions/</li><li>OpenCode. (2026). Agent Skills. https://opencode.ai/docs/skills</li><li>Anthropic. (noviembre de 2024). Introducing the Model Context Protocol. https://www.anthropic.com/news/model-context-protocol</li><li>Anthropic Engineering. (2025). Equipping agents for the real world with Agent Skills. https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills</li><li>Agent Skills. (s. f.). Agent Skills specification. https://agentskills.io/specification</li><li>LangChain. (16 de junio de 2025). How and when to build multi-agent systems. https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems</li><li>Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. y Liang, P. (2024). Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics, 12, 157–173.</li><li>Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O. y Narasimhan, K. (2023). SWE-bench: Can Language Models Resolve Real-World GitHub Issues? arXiv:2310.06770.</li><li>Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K. y Cao, Y. (2022). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv:2210.03629.</li><li>Shinn, N., Cassano, F., Berman, E., Gopinath, A., Narasimhan, K. y Yao, S. (2023). Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366.</li><li>Mavin, A., Wilkinson, P., Harwood, A. y Novak, M. (2009). Easy Approach to Requirements Syntax (EARS). 17th IEEE International Requirements Engineering Conference.</li><li>Parnas, D. L. (1972). On the Criteria To Be Used in Decomposing Systems into Modules. Communications of the ACM, 15(12), 1053–1058.</li><li>Silicon Misiones. (2026). Informe de satisfacción del curso «Arquitectos de Orquestación e Ingeniería IA» (encuesta del 03/10/2026, n = 44 de 61). Documento interno.</li></ul>
+</div>
+</div>
+<div class="footer"><p><strong>Trayecto: Arquitectos de Orquestación e Ingeniería IA</strong> · Semana 9 — Sistemas Multi-Agente</p><p style="margin-top:8px;">Docente: Mgter. Ing. Agustín Encina · Silicon Misiones</p><div class="footer-links"><a href="https://admweb.com.ar/silicon/semana9/presentacion/index.html">Presentación de la clase</a> &nbsp;·&nbsp; <a href="https://admweb.com.ar/silicon/semana9/actividad/index.html">Actividad de la semana</a> &nbsp;·&nbsp; <a href="https://admweb.com.ar/silicon/semana9/Semana9_Material_de_Lectura.docx">Material de lectura (.docx)</a> &nbsp;·&nbsp; <a href="https://admweb.com.ar/silicon/semana9/Material_para_estudiantes_Semana9.md">Guía del estudiante (.md)</a></div><p style="margin-top:14px;font-size:.8rem;">Material y entrega en <strong>RedCoatic</strong> · Consultas en el <strong>Discord</strong> del trayecto · Asistencia, fechas y pagos, en RedCoatic</p></div>
+<script>
+
+var QUIZ = ["¿Cuál es la diferencia central entre un agente con muchas herramientas y un sistema multi-agente?", "Un git worktree sirve principalmente para:", "Antes de paralelizar dos frentes, la primera pregunta es:", "Según los datos de Anthropic, un sistema multi-agente puede usar aproximadamente:", "¿Qué resuelven los worktrees y qué NO resuelven?", "Un contrato de tarea de worker debe incluir, como mínimo:", "¿Cuál es la recomendación práctica sobre la cantidad de workers?", "¿Qué significa que «las escrituras se mantengan en un solo hilo»?"];
+var RESPUESTAS = [1, 1, 1, 2, 1, 1, 1, 1];
+var EXPLICACIONES = ["La clave es la separación de contextos y la coordinación explícita entre roles, no la cantidad de herramientas.", "El worktree comparte la base de objetos del repositorio, pero ofrece una carpeta de trabajo y una rama independientes.", "La prueba de independencia empieza por la dependencia secuencial: si B necesita el resultado de A, no son independientes.", "Anthropic reportó alrededor de 4× para agentes y 15× para sistemas multi-agente respecto de un chat.", "Los worktrees aíslan archivos. Las decisiones implícitas incompatibles siguen siendo un riesgo en la integración.", "El contrato define qué se espera y cómo se verifica; no reemplaza el trabajo del worker ni exige microgestión.", "En la práctica, 3–5 workers suelen equilibrar paralelismo y coordinación, aunque no es una regla universal.", "Cognition advierte que los sistemas multi-agente funcionan mejor cuando las escrituras no se fragmentan y los agentes adicionales aportan inteligencia, no acciones."];
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('reading-progress').style.width = scrolled + '%';
+});
+function corregirQuiz(){
+  var correctas = 0, sinResponder = 0;
+  for(var i=0;i<QUIZ.length;i++){
+    var sel = document.querySelector('input[name="q'+i+'"]:checked');
+    if(!sel){ sinResponder++; }
+    else if(parseInt(sel.value, 10) === RESPUESTAS[i]){ correctas++; }
+  }
+  var fb = document.getElementById('quiz-feedback');
+  if(sinResponder > 0){
+    fb.className = 'quiz-feedback incorrect';
+    fb.textContent = 'Te faltan ' + sinResponder + ' pregunta(s) por responder.';
+    return;
+  }
+  fb.className = 'quiz-feedback ' + (correctas === QUIZ.length ? 'correct' : 'incorrect');
+  var titulo = correctas === QUIZ.length
+    ? '✓ ' + correctas + '/' + QUIZ.length + ' — perfecto. Podés pasar a la actividad.'
+    : '📊 ' + correctas + '/' + QUIZ.length + ' correctas. Repasá las explicaciones.';
+  var detalle = '';
+  for(var j=0;j<QUIZ.length;j++){
+    var s = document.querySelector('input[name="q'+j+'"]:checked');
+    var acerto = s && parseInt(s.value, 10) === RESPUESTAS[j];
+    detalle += (acerto ? '✓ ' : '✕ ') + 'Pregunta ' + (j+1) + ': ' + EXPLICACIONES[j] + '\n\n';
+  }
+  fb.textContent = titulo + '\n\n' + detalle;
+}
+function reiniciarQuiz(){
+  var radios = document.querySelectorAll('.quiz input[type="radio"]');
+  for(var i=0;i<radios.length;i++){ radios[i].checked = false; }
+  var fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback';
+  fb.textContent = '';
+}
+</script>
+
+
+
+</body></html>

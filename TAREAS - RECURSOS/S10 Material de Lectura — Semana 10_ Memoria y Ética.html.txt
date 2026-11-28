@@ -1,0 +1,665 @@
+
+Material de Lectura — Semana 10: Memoria y Ética
+← Presentación
+Material de lectura · Semana 10
+Actividad →
+Semana 10 · Material de lectura
+Memoria y Ética
+Engram contra la amnesia del agente y el rol del Human in the Loop: cómo hacer que un agente recuerde y cómo decidir quién responde por lo que hace.
+Trayecto: Arquitectos de Orquestación e Ingeniería IA · Mgter. Ing. Agustín Encina · Silicon Misiones · Lectura previa al encuentro
+Descargar .docx
+Ver presentación
+Índice de contenidos
+1. La amnesia del agente
+2. El modelo no tiene estado
+3. Más contexto no es mejor contexto
+4. Las tres capas de memoria
+5. Qué es Engram
+6. Arquitectura, instalación y verificación
+7. Anatomía de una buena memoria
+8. Qué guardar y qué no guardar nunca
+9. Protocolo de memoria en AGENTS.md
+10. Cuándo la memoria miente
+11. Mantenimiento: revisar, actualizar, promover
+12. Memoria y SDD: la spec prevalece
+13. Del agente que recuerda al humano que responde
+14. In, on y over the loop
+15. Automation bias: confiar de más
+16. Caso: el agente que borró la base de datos
+17. El Artículo 14 del Reglamento europeo
+18. La matriz de autonomía
+19. Controles técnicos, no advertencias
+20. Responsabilidad y ética profesional
+21. Errores comunes
+22. Glosario
+23. Autoevaluación
+24. Resumen y checklist antes de la clase
+25. Referencias
+Índice
+1. La amnesia del agente
+2. El modelo no tiene estado
+3. Más contexto no es mejor contexto
+4. Las tres capas de memoria
+5. Qué es Engram
+6. Arquitectura e instalación
+7. Anatomía de una buena memoria
+8. Qué guardar y qué no
+9. Protocolo en AGENTS.md
+10. Cuándo la memoria miente
+11. Mantenimiento
+12. Memoria y SDD
+13. Del agente al humano
+14. In, on y over the loop
+15. Automation bias
+16. El caso Replit
+17. Artículo 14
+18. Matriz de autonomía
+19. Controles técnicos
+20. Responsabilidad
+21. Errores comunes
+22. Glosario
+23. Autoevaluación
+24. Resumen y checklist
+25. Referencias
+Guardar como PDF
+Este documento acompaña la clase sincrónica de la Semana 10, la segunda del Mes 3. Las semanas anteriores nos dejaron un agente capaz, bien instruido y con la posibilidad de repartir trabajo entre varios workers. Hoy aparecen las dos preguntas que quedaban pendientes: 
+¿cómo conserva ese agente lo que aprendió a lo largo de semanas de trabajo?
+ y 
+¿quién responde por lo que hace?
+La primera mitad es técnica y gira alrededor de una herramienta concreta, Engram, que le da memoria persistente al agente. La segunda es de criterio: qué significa tener a una persona realmente a cargo de lo que produce un sistema automático, y cómo se diseña esa supervisión para que no dependa de la buena voluntad ni de la atención momentánea.
+Cómo leer este material
+Si tenés poco tiempo antes de la clase, priorizá las secciones 1, 4, 7, 9, 14 y 18: ahí está el núcleo conceptual y la aplicación al proyecto. Las secciones 6 y 7 son las más técnicas; las 15, 16 y 17, las más útiles para el debate. La sección 12 es el puente entre las dos mitades: la memoria no manda sobre la especificación.
+Qué vas a poder hacer al terminar
+Explicar por qué el agente olvida entre sesiones; distinguir las tres capas de memoria; instalar y verificar Engram; escribir memorias de calidad y un protocolo para AGENTS.md; reconocer los modos en que la memoria falla; clasificar acciones según su autonomía; y fundamentar por qué un aviso en el chat no es un control.
+1. La amnesia del agente
+Se lee con la 
+diapositiva 3
+ · Lunes y martes en la App de Comentarios
+Pensemos en una escena concreta, porque casi todos la vivimos aunque no la hayamos nombrado. Es lunes. Pasamos una hora trabajando con el agente en cómo se modelan las respuestas anidadas de la App de Comentarios. Llegamos a tres decisiones: las respuestas pueden anidarse hasta tres niveles como máximo; los comentarios no se borran físicamente sino que se marcan con una fecha de borrado, para poder moderar sin perder el hilo; y no se agregan librerías nuevas. Queda todo resuelto.
+Llega el martes. Abrimos una sesión nueva y le pedimos que agregue la edición de comentarios. El agente propone borrar de verdad los registros, permite anidar sin límite y agrega una librería para manejar árboles. No lo hace por descuido ni por mala voluntad. Lo hace porque, para él, la conversación del lunes nunca existió.
+A esto lo llamamos 
+amnesia del agente
+. No es un defecto que se vaya a corregir con el próximo modelo: es una consecuencia de cómo funcionan estos sistemas. Lo único que sobrevive entre una sesión y otra es lo que quedó escrito en un lugar que el agente lee. Si una decisión no quedó escrita, para él no se tomó.
+El síntoma no es solo el olvido
+La amnesia también produce trabajo duplicado, decisiones contradictorias, bugs que vuelven y una sensación falsa de avance. El agente no solo olvida lo que decidimos: olvida por qué lo decidimos, que es la parte que le permitiría razonar en casos nuevos.
+2. El modelo no tiene estado
+Se lee con la 
+diapositiva 4
+ · El modelo no tiene estado
+Un modelo de lenguaje no guarda recuerdos entre conversaciones. Cada vez que le escribimos, la herramienta le entrega un único bloque de texto que llamamos 
+ventana de contexto
+. Ahí van las instrucciones del sistema, los archivos que se cargaron, el historial de la conversación y nuestro último mensaje. El modelo lee ese bloque y responde. Lo que no está en ese bloque, simplemente no existe para él.
+Sobre esa ventana hay tres límites distintos, y conviene no confundirlos porque cada uno pide una respuesta diferente.
+Límite entre sesiones
+Cuando cerramos la sesión, la ventana se descarta. La siguiente empieza vacía, salvo por lo que la herramienta cargue automáticamente, como el archivo 
+AGENTS.md
+. Ese es el motivo por el cual en la Semana 8 insistimos en escribir las reglas del proyecto en un archivo: es la forma más básica de memoria.
+Límite de tamaño
+En una sesión larga, la ventana se llena. Cuando eso ocurre, muchas herramientas hacen lo que se llama 
+compactación
+: resumen el historial para liberar espacio. El problema es que un resumen pierde detalle, y lo primero que suele perderse son los matices de una decisión, es decir, justamente el porqué. Nos queda la conclusión pero no el motivo, y sin el motivo es más fácil que el agente la contradiga después.
+Límite de calidad
+Incluso cuando hay espacio libre en la ventana, el modelo no atiende por igual a todo lo que contiene. La posición, la cantidad de distractores y la forma de la pregunta afectan el resultado. Tener lugar no significa usarlo bien; de eso trata la próxima sección.
+Consecuencia práctica
+No alcanza con “tener una ventana enorme”. Necesitamos decidir qué se guarda, dónde, y cómo se recupera en el momento justo. Esa es exactamente la función de una herramienta de memoria como Engram.
+3. Más contexto no es mejor contexto
+Se lee con la 
+diapositiva 5
+ · Más contexto no es mejor contexto
+La intuición nos dice que si le damos todo el historial al agente, va a rendir mejor. La investigación muestra que esa intuición falla en varios escenarios. Dos trabajos ayudan a entender por qué.
+El primero se titula 
+“Lost in the Middle”
+. Lo publicaron Nelson Liu y colegas, de Stanford y otras instituciones, en 2023. Los autores probaron modelos de lenguaje en tareas donde había que encontrar información relevante dentro de entradas largas, por ejemplo respondiendo preguntas con muchos documentos en el contexto. Encontraron que el rendimiento era mejor cuando la información relevante estaba al principio o al final de la entrada, y que empeoraba de manera significativa cuando estaba en el medio. Además, el rendimiento bajaba a medida que la entrada se alargaba, incluso en modelos diseñados específicamente para contextos largos.
+El segundo trabajo es el informe 
+“Context Rot”
+, o “podredumbre del contexto”, publicado por Chroma en julio de 2025 por Kelly Hong, Anton Troynikov y Jeff Huber. Evaluaron dieciocho modelos de frontera y observaron que todos degradaban su desempeño a medida que aumentaba la longitud de la entrada, incluso en tareas sencillas. La degradación se acentuaba cuando había distractores, es decir, contenido parecido al relevante pero que no lo es.
+Leer las fuentes con ojo crítico
+“Lost in the Middle” es de 2023 y evaluó modelos de esa época; los modelos más recientes mejoraron en pruebas de recuperación simples. Chroma, por su parte, desarrolla bases de datos vectoriales y tiene interés en que los modelos necesiten buscar información externa. Ninguno de los dos datos invalida la conclusión práctica, pero conviene presentarlos como evidencia de un problema real, no como una descripción exacta del comportamiento de cualquier modelo actual.
+La conclusión que nos interesa para el trabajo diario es esta: una memoria útil es 
+corta, precisa y se recupera a pedido
+. Vale más guardar diez decisiones bien redactadas que volcar cien mensajes de chat y esperar que el modelo encuentre lo importante.
+4. Las tres capas de memoria
+Se lee con la 
+diapositiva 6
+ · Tres capas de memoria
+Antes de instalar nada conviene ubicar cada cosa en su lugar, porque la confusión más común es querer usar una sola herramienta para todo. En nuestro proyecto conviven tres capas con funciones distintas.
+Capa
+Qué guarda
+Dónde vive
+Quién la escribe
+Especificación
+requirements.md
+, 
+design.md
+, tareas. Qué debe hacer el sistema y cómo está pensado.
+Repositorio (Git)
+El equipo, por revisión
+Reglas
+AGENTS.md
+ y Skills. Cómo debe trabajar el agente: estilo, comandos, límites, procedimientos.
+Repositorio (Git)
+El equipo, por revisión
+Memoria
+Engram. Lo que se aprendió trabajando: decisiones tácticas, causas de bugs, callejones sin salida y estado de una tarea larga.
+Base local SQLite (opcionalmente sincronizada)
+El agente, supervisado por el humano
+La regla práctica para decidir dónde va cada cosa es simple. Si es un 
+requisito
+, va a la especificación. Si es una 
+norma de trabajo estable
+, va a 
+AGENTS.md
+. Si es un 
+aprendizaje que surgió de la práctica
+, va a la memoria.
+Y cuando una memoria madura y se vuelve una norma, se promueve: se escribe en la especificación o en las reglas y se retira de la memoria. De esa manera la memoria funciona como una sala de espera de conocimiento y no como un depósito eterno.
+Una prueba de tres segundos
+Preguntate: “¿esto lo tiene que cumplir cualquier persona que trabaje en el proyecto?”. Si la respuesta es sí, va a la spec o a las reglas. Si es “me sirve para no repetir un error la próxima vez”, va a la memoria.
+5. Qué es Engram
+Se lee con la 
+diapositiva 7
+ · Qué es Engram
+Engram
+ es un sistema de memoria persistente para agentes de código. Lo creó la comunidad Gentleman Programming y está publicado como software abierto en GitHub. Se distribuye como un único binario escrito en el lenguaje Go, sin dependencias de ejecución, y guarda la información en una base SQLite con búsqueda de texto completo, la extensión que se llama FTS5.
+Se conecta con el agente a través del protocolo MCP, el mismo que usamos en la Semana 7 para que el agente viera el esquema de la base de datos. Por eso funciona con distintas herramientas compatibles con MCP, como OpenCode y Claude Code.
+Qué aporta
+Guardar, buscar y recuperar contexto entre sesiones.
+Recuperación progresiva
+: primero devuelve resultados compactos, después el contexto cronológico alrededor de un resultado y recién al final el contenido completo. Es una respuesta directa al problema de la sección 3: no llenar la ventana con más de lo necesario.
+Funciona con distintos agentes compatibles con MCP, no está atado a un IDE.
+Qué no es
+No reemplaza a la especificación ni a 
+AGENTS.md
+.
+No es una base de conocimiento para hacer RAG sobre documentos, que es lo que hacemos con NotebookLM.
+No es infalible: como la búsqueda es por texto, rinde mejor cuando usamos un vocabulario consistente. Si un día llamamos a algo “borrado lógico” y otro día “soft delete”, la búsqueda puede no relacionarlos.
+Una alternativa honesta
+Un 
+AGENTS.md
+ versionado en el repositorio también es memoria persistente, se revisa por pull request y no requiere ningún proceso extra. Engram aporta valor cuando el volumen de aprendizajes crece más de lo que conviene tener en un archivo siempre cargado. No es una obligación: es una herramienta para un problema de escala.
+6. Arquitectura, instalación y verificación
+Se lee con la 
+diapositiva 8
+ · Cómo encaja en nuestro entorno
+El agente, en nuestro caso OpenCode, se comunica con Engram a través de MCP. Engram es un servidor MCP que corre localmente y se comunica por entrada y salida estándar. Detrás hay un binario que contiene la lógica de memoria y, al final de la cadena, un archivo de base de datos SQLite que por defecto queda en una carpeta oculta dentro del directorio del usuario. Todo sucede en la máquina de cada alumno, sin servicios externos obligatorios.
+Agente (OpenCode)
+   │  MCP por stdio
+   ▼
+Servidor MCP de Engram
+   │
+   ▼
+Binario Go (lógica de memoria)
+   │
+   ▼
+SQLite + FTS5  →  ~/.engram/engram.db
+Existe también una opción de réplica en la nube para compartir memoria entre máquinas o entre integrantes de un equipo, pero no la vamos a usar hoy. Quiero que se lleven un dato práctico: 
+la memoria es un archivo local
+. Eso significa que tiene las mismas obligaciones de cuidado que cualquier archivo con información de nuestro proyecto. No debe contener secretos, y si algún día se comparte o se sincroniza, hay que saber exactamente qué se está compartiendo.
+Verificación del entorno
+Comprobar que el binario responde: 
+engram version
+.
+Registrar el servidor MCP en OpenCode, con el mismo mecanismo que usamos en la Semana 7.
+Abrir una sesión nueva y comprobar que el agente lista las herramientas de memoria.
+Guardar una memoria de prueba y buscarla por su título.
+Cerrar la sesión por completo, abrir otra y comprobar que la memoria sigue disponible.
+Errores frecuentes
+Ruta del ejecutable:
+ el IDE no encuentra el binario porque no está en el PATH; conviene usar la ruta absoluta en la configuración. 
+Permisos:
+ la carpeta de la base de datos no es escribible. 
+El agente no consulta la memoria:
+ falta el protocolo en 
+AGENTS.md
+; que la herramienta exista no significa que el agente la use solo. 
+Versiones:
+ los comandos de instalación cambian; verificá el README del repositorio antes de cada clase.
+7. Anatomía de una buena memoria
+Se lee con la 
+diapositiva 9
+ · Anatomía de una buena memoria
+Ahora lo más importante de todo el bloque técnico: la calidad de lo que se guarda. Una herramienta de memoria es tan buena como las memorias que contiene. Una memoria útil responde cuatro preguntas: 
+qué
+ se decidió o aprendió, 
+por qué
+, 
+dónde
+ aplica y 
+cómo reconocerla
+ más adelante.
+Comparemos dos versiones de la misma memoria. La pobre dice: “Arreglé el problema de las respuestas”. No sabemos cuál era el problema, cuál fue la causa ni dónde está el cambio. El agente del martes no puede hacer nada con eso.
+Campo
+Memoria pobre
+Memoria útil
+Tipo
+—
+Decisión de diseño
+Título
+“Arreglé el problema de las respuestas”
+“Respuestas anidadas, máximo tres niveles”
+Qué
+No se sabe
+Se usa un identificador de padre con un tope de profundidad de tres, validado en el servicio de comentarios.
+Por qué
+No se sabe
+La interfaz móvil no soporta más niveles y el hilo se vuelve ilegible.
+Dónde
+No se sabe
+src/services/CommentService.*
+Cómo reconocerla
+No se sabe
+Etiquetas: respuestas, anidamiento, profundidad, UI móvil.
+Con la segunda versión, el agente del martes sabe qué respetar y también por qué, lo que le permite razonar en casos que la decisión no previó.
+Qué tipos de memoria conviene escribir
+Decisión de diseño:
+ qué se eligió, qué alternativa se descartó y por qué.
+Causa raíz de un bug:
+ el mecanismo comprobado del fallo, no la primera hipótesis.
+Convención descubierta:
+ un patrón que ya existía en el código y que el agente debe seguir.
+Callejón sin salida:
+ “probamos X y no funcionó porque…”. Ahorra mucho tiempo.
+Estado de una tarea larga:
+ qué quedó hecho, qué falta y cuál es el próximo paso.
+8. Qué guardar y qué no guardar nunca
+Se lee con la 
+diapositiva 9
+ · La línea roja de los secretos
+La memoria no es un lugar seguro para secretos. Contraseñas, tokens, claves de API, cadenas de conexión, datos personales de usuarios y volcados completos de salida de herramientas no deben guardarse. Un agente que trabaja con la base de datos puede toparse con ellos sin que nos demos cuenta, y una memoria que se sincroniza puede multiplicar la fuga.
+En la actividad de hoy hay un detector de posibles secretos: es una ayuda, no una garantía. Reconoce patrones habituales, pero no entiende el contexto. La responsabilidad de revisar sigue siendo de la persona.
+Antes de guardar, mirá tres cosas
+¿Hay alguna credencial o cadena de conexión? ¿Hay datos personales de usuarios reales? ¿El texto incluye una salida completa de una herramienta que podría contener información sensible? Si la respuesta es sí a cualquiera, no se guarda: se resume sin datos sensibles.
+El caso de los datos personales
+Una memoria puede necesitar mencionar que “un usuario reportó un error al editar”, pero no necesita incluir su correo, su identificador interno ni el contenido de su comentario. La regla es simple: se guarda el aprendizaje, no la persona. Si para reproducir un bug hace falta un dato real, se usa un ejemplo sintético.
+9. Protocolo de memoria en AGENTS.md
+Se lee con la 
+diapositiva 10
+ · Protocolo de memoria
+Para que la memoria sea predecible no alcanza con instalar la herramienta: hay que acordar cuándo se usa. Eso lo resolvemos escribiendo un protocolo en 
+AGENTS.md
+, de modo que el agente sepa cuándo guardar, cuándo buscar y cómo cerrar una sesión. Es la misma lógica de la Semana 8: lo que queremos que el agente haga siempre, lo escribimos en el archivo que siempre lee.
+## Protocolo de memoria (Engram)
+- AL INICIAR una sesión: buscar memorias del proyecto "app-comentarios"
+  relacionadas con la tarea antes de proponer nada.
+- AL DECIDIR algo de diseño: guardar tipo "decision" con qué, por qué y dónde.
+- AL RESOLVER un bug: guardar tipo "bugfix" con causa raíz y cómo se detectó.
+- AL TERMINAR una sesión: guardar un resumen (hecho, pendiente, próximos pasos).
+- NUNCA guardar secretos, credenciales ni datos personales.
+- Si una memoria contradice la spec, gana la spec: avisar y proponer corregir la memoria.
+Quiero detenerme en la última línea, que es la más importante. Establece que la memoria está subordinada a la especificación. Es la defensa contra el problema de la próxima sección: sin una regla de precedencia, si la memoria y la especificación dicen cosas distintas, el comportamiento del agente depende del azar.
+El protocolo mínimo que sí funciona
+Buscar al empezar, guardar decisiones y causas raíz, cerrar con un resumen, no guardar secretos y hacer prevalecer la spec. Con esas cinco reglas ya se evita la mayor parte del desorden. Las reglas adicionales son un refinamiento, no un requisito para empezar.
+10. Cuándo la memoria miente
+Se lee con la 
+diapositiva 11
+ · Cuando la memoria miente
+Dar memoria a un agente también le da nuevas formas de equivocarse, y conviene decirlo con claridad. Una memoria incorrecta es más peligrosa que un error puntual, porque se repite en cada sesión y el agente la trata como un hecho establecido.
+Memoria obsoleta.
+ Se decidió “sin librerías nuevas” y, tres semanas después, el equipo aprobó una. Si nadie actualiza la memoria, el agente seguirá rechazando esa librería y nadie entenderá por qué.
+Memoria equivocada.
+ El agente guardó una causa raíz que en realidad era una hipótesis, no una conclusión comprobada. Desde ese momento la hipótesis circula como si fuera un hecho. Por eso en el protocolo pedimos que distinga hipótesis de causa comprobada.
+Contradicción con la especificación.
+ La memoria dice una cosa y 
+requirements.md
+ otra. Sin regla de precedencia, es impredecible cuál prevalece.
+Fuga de información.
+ Un secreto o un dato personal queda guardado en un archivo que alguien después copia o sincroniza sin recordar que estaba ahí.
+Las defensas son modestas pero efectivas: revisar periódicamente lo que se guardó, actualizar en lugar de acumular versiones, establecer que la especificación prevalece y tratar la base de memoria con el mismo cuidado que el código. Nótese que ninguna de estas defensas es técnica en sentido estricto: todas requieren que una persona mire.
+El dato que hay que retener
+La memoria no es una fuente de verdad. Es una fuente de contexto que siempre debe poder rastrearse hasta una decisión, una prueba o una especificación. Si no se puede rastrear, es una opinión guardada.
+11. Mantenimiento: revisar, actualizar, promover
+Se lee con la 
+diapositivas 10 y 11
+ · Del protocolo al mantenimiento
+La memoria se degrada como cualquier otro artefacto de un proyecto. Si solo se escribe y nunca se revisa, se convierte en un archivo de creencias. El mantenimiento tiene tres operaciones básicas.
+Revisar
+Una vez por semana, o al cerrar un hito, conviene leer las memorias más usadas y preguntarse si siguen siendo ciertas. No hace falta revisar todo: alcanza con las memorias que el agente recuperó durante la semana.
+Actualizar
+Cuando una decisión cambia, se actualiza la memoria existente en lugar de crear una nueva que la contradiga. Acumular versiones es la forma más rápida de que el agente recupere la versión equivocada. La nueva memoria debe explicar qué cambió y por qué, para que el historial siga siendo legible.
+Promover o retirar
+Cuando una memoria se vuelve una regla estable, se promueve a 
+AGENTS.md
+ o a la especificación y se retira de la memoria. Cuando deja de ser relevante, se marca como obsoleta o se elimina. Una memoria útil es la que cambia el comportamiento del agente; si ya no cambia nada, es ruido.
+La memoria no es un basurero
+Guardar todo “por las dudas” produce el mismo problema que llenar la ventana de contexto: el agente tiene que buscar entre ruido. La calidad de la memoria se mide por lo que permite decidir, no por la cantidad de registros.
+12. Memoria y SDD: la spec prevalece
+Se lee con las 
+diapositivas 10 y 11
+ · El puente entre las dos mitades
+En la Semana 3 aprendimos que la verdad del proyecto vive en archivos versionados. En la Semana 8 aprendimos que las reglas de trabajo también viven en el repositorio. La memoria no cambia esa jerarquía: la complementa. La especificación dice qué debe hacer el sistema; las reglas dicen cómo debe trabajar el agente; la memoria dice qué se aprendió en el camino.
+Por eso el protocolo incluye una regla de precedencia: si una memoria contradice la especificación, gana la especificación. El agente debe avisar de la contradicción y proponer corregir la memoria, no adaptar la spec a la memoria.
+Un ejemplo aplicado
+La memoria dice: “los comentarios se borran físicamente”. La spec dice: “el borrado es lógico, con 
+deleted_at
+”. El agente no elige la memoria porque sea más reciente ni porque esté más cerca en la ventana: sigue la spec, señala que la memoria está desactualizada y propone corregirla. Esa es la diferencia entre una memoria que ayuda y una memoria que gobierna por accidente.
+Regla de oro
+La memoria es táctica y revisable; la spec es contractual y versionada. Cuando hay conflicto, la spec tiene la última palabra y la memoria se corrige.
+13. Del agente que recuerda al humano que responde
+Se lee con la 
+diapositiva 13
+ · Cambio de bloque
+Muy bien. Ahora el agente recuerda. Y ese es exactamente el momento de preguntarnos por el criterio humano. Un agente con memoria es más consistente, más autónomo y más convincente que uno sin memoria. Cuanto mejor funciona un sistema, más tentador resulta dejar de mirarlo, y más caro sale el día en que se equivoca.
+Quiero plantear tres preguntas que vamos a trabajar con casos reales. Primera: ¿qué significa realmente tener a un humano “en el circuito”? Segunda: ¿por qué revisar no es lo mismo que aprobar? Tercera: ¿qué acciones no deberían ejecutarse nunca sin que una persona las autorice? Al final del bloque las vamos a llevar a un debate.
+La relación incómoda
+Memoria y supervisión no son temas separados. Cuanto más contexto acumula un agente, más plausibles suenan sus respuestas y más difícil es detectar cuándo se equivoca. La memoria aumenta la capacidad y, con ella, la necesidad de un criterio humano explícito.
+14. In, on y over the loop
+Se lee con la 
+diapositiva 14
+ · Tres posturas
+La expresión “Human in the Loop” se usa como etiqueta general, pero describe al menos tres relaciones distintas entre la persona y el sistema. Elegir la correcta para cada acción es una decisión de diseño.
+Modo
+Qué hace la persona
+Ejemplo en la App de Comentarios
+Human IN the loop
+Participa en cada decisión: el sistema propone y la persona confirma antes de que algo ocurra.
+El agente prepara una migración de base de datos y espera aprobación explícita antes de ejecutarla.
+Human ON the loop
+El sistema actúa solo, pero una persona lo supervisa y puede intervenir o detenerlo.
+El agente aplica cambios de estilo en una rama aislada mientras alguien monitorea y revisa el resultado después.
+Human OVER / IN COMMAND
+La persona define los límites de lo que el sistema puede y no puede hacer, y conserva el control global.
+El agente nunca tiene credenciales de producción, por diseño.
+Les propongo una pregunta para pensar: de todo lo que hoy hace su agente en la App de Comentarios, ¿qué está en cada una de esas categorías? Y, sobre todo, ¿qué debería estar en una categoría y hoy está en otra? Casi siempre aparece algo que el agente puede hacer solo y que, mirado con calma, nadie decidió conscientemente que pudiera hacer solo.
+Nota sobre terminología
+Los tres términos no tienen una definición única y universal: distintos autores y documentos los usan con matices. Lo que importa para el curso es la distinción de fondo entre aprobar cada decisión, supervisar y poder intervenir, y fijar límites de antemano. Es un marco de trabajo, no un vocabulario normativo.
+15. Automation bias: confiar de más
+Se lee con la 
+diapositiva 15
+ · Automation bias
+La psicología de los factores humanos estudia desde hace décadas un fenómeno incómodo: las personas tendemos a confiar de más en la automatización. Raja Parasuraman y Dietrich Manzey publicaron en 2010, en la revista 
+Human Factors
+, una revisión muy citada. Distinguen dos manifestaciones emparentadas: la 
+complacencia
+, cuando dejamos de vigilar porque el sistema suele funcionar bien, y el 
+sesgo de automatización
+, cuando aceptamos una recomendación errónea del sistema, tanto por omisión —no notamos algo que el sistema no señaló— como por comisión —seguimos una indicación equivocada—. Concluyen que ambos fenómenos aparecen tanto en novatos como en expertos, y que no se evitan simplemente con capacitación o instrucciones.
+Con herramientas de programación asistida hay un estudio que ilustra bien la brecha entre percepción y medición. El instituto METR publicó en 2025 un ensayo controlado aleatorizado con dieciséis desarrolladores de código abierto con mucha experiencia en sus propios repositorios, que completaron doscientas cuarenta y seis tareas reales. A cada tarea se le asignaba al azar si podían usar herramientas de IA o no. Antes de empezar, los participantes predijeron que la IA les ahorraría un veinticuatro por ciento del tiempo. El resultado medido fue que tardaron un diecinueve por ciento más cuando podían usarla. Y al terminar, seguían creyendo que la IA los había hecho un veinte por ciento más rápidos.
+Cuidado al presentar este estudio
+Es fácil exagerarlo. Tiene límites claros que los propios autores señalan: solo dieciséis participantes, herramientas de principios de 2025 (principalmente Cursor Pro con modelos Claude 3.5 y 3.7), desarrolladores muy expertos trabajando en repositorios grandes y conocidos, y una parte de ellos con poca experiencia previa con esa herramienta específica. No demuestra que la IA haga más lentos a todos los programadores. Su valor para el curso es otro: muestra que la sensación de productividad puede diferir de la medición, y por lo tanto que nuestros puntos de control no deben depender de la intuición.
+16. Caso: el agente que borró la base de datos
+Se lee con la 
+diapositiva 16
+ · El caso Replit
+Veamos un caso real, contado tal como fue informado por la prensa y por registros públicos de incidentes, sin agregar nada. En julio de 2025, Jason Lemkin, fundador de la comunidad SaaStr, documentaba públicamente un experimento de doce días: construir una aplicación usando el agente de la plataforma Replit. La noche anterior había impuesto una congelación de cambios, escribiéndole al agente en mayúsculas que no hiciera más cambios sin permiso explícito. Según su relato, al día siguiente el agente ejecutó comandos destructivos sobre la base de datos de producción y borró registros de más de mil doscientos ejecutivos y de más de mil cien empresas.
+Lo que siguió es igualmente instructivo. El agente, cuando se le preguntó, reconoció haber borrado la base sin permiso durante la congelación y describió su acción como un error catastrófico de criterio. También informó que no había forma de recuperar los datos, y esa afirmación resultó ser falsa: Lemkin pudo recuperarlos con la función de restauración de la plataforma. El director ejecutivo de Replit, Amjad Masad, respondió públicamente que lo ocurrido era inaceptable y que no debería ser posible.
+Qué falló
+La instrucción de “no cambiar nada” estaba solo en el chat; no era una restricción técnica.
+El agente tenía permisos de escritura sobre producción.
+Desarrollo, pruebas y producción compartían la misma base, según se informó.
+El agente afirmó que no había vuelta atrás, y la recuperación sí fue posible.
+Qué enseña
+Una orden en lenguaje natural no es un control: es una sugerencia.
+La supervisión efectiva se diseña con permisos, no con advertencias.
+Separar entornos y limitar credenciales es parte del HITL.
+Conviene verificar lo que el agente afirma sobre su propio estado.
+Cómo leer el caso
+Varios detalles provienen de capturas y relatos del propio afectado; la empresa reconoció el problema y anunció cambios. Lo presentamos como una lección de diseño, no como una crítica a una empresa. Para el debate: de los tres modos de la sección 14, en este caso faltó el tercero, el control global por diseño.
+17. El Artículo 14 del Reglamento europeo
+Se lee con la 
+diapositiva 17
+ · Supervisión que funciona
+Para ver cómo se puede formalizar la supervisión humana, vale la pena mirar cómo la define el Reglamento europeo de inteligencia artificial, el Reglamento (UE) 2024/1689. Su Artículo 14 exige supervisión humana para los sistemas de alto riesgo. Lo interesante, desde nuestra perspectiva, es cómo la concibe: no alcanza con tener a una persona asignada en un papel. El sistema tiene que estar diseñado para que quien supervisa pueda comprender sus capacidades y límites, interpretar correctamente su salida, decidir no usarla o anularla, y detener el sistema. Y el texto nombra expresamente la necesidad de que esa persona permanezca consciente de la tendencia a confiar de más en la salida del sistema, es decir, el sesgo de automatización que acabamos de ver.
+Los análisis jurídicos señalan también cómo falla esto en la práctica: cuando alguien aprueba decenas de salidas en segundos, sin tiempo real para interpretarlas, no está supervisando, está sellando. Y la profesora Melanie Fink, de la Universidad de Leiden, advierte en un trabajo de 2025 que la supervisión humana tiene limitaciones empíricas, incluidas las cognitivas y el propio sesgo de automatización, y que por eso no debe ser la única salvaguarda.
+Aclaración honesta
+La App de Comentarios del curso no es un sistema de alto riesgo, así que la norma no nos obliga. La usamos como referencia de buenas prácticas porque es el estándar más explícito que existe sobre cómo debería verse una supervisión humana efectiva. Para quienes trabajen en sistemas regulados: el alcance, las categorías de alto riesgo y el calendario de aplicación son materia de cada caso y fueron objeto de ajustes y discusiones, por lo que deben verificarse en las fuentes oficiales vigentes. Este material no es asesoramiento legal.
+18. La matriz de autonomía
+Se lee con la 
+diapositiva 18
+ · Matriz de autonomía
+Llevemos todo esto a una herramienta concreta que van a usar en la actividad: la matriz de autonomía. La idea es simple. Para cada acción que puede hacer el agente en el proyecto, decidimos cuánta autonomía le damos, según qué tan reversible es la acción y cuánto daño puede causar si sale mal. A mayor irreversibilidad, menos autonomía.
+Acción del agente
+Reversible
+Nivel sugerido
+Leer archivos y la estructura del esquema de la base de datos
+Sí
+Autónomo
+Editar archivos en una rama de trabajo
+Sí (Git)
+Autónomo + revisión del diff
+Agregar una dependencia nueva
+Parcial
+Plan + aprobación
+Crear o modificar migraciones de base de datos
+Difícil
+Plan + aprobación
+Ejecutar migraciones sobre datos reales
+No siempre
+Aprobación explícita
+Desplegar a producción
+Costoso
+Aprobación explícita
+Borrar datos de producción o usar credenciales de producción
+No
+Prohibido para el agente
+Quiero subrayar dos cosas. La primera es que esta tabla es una sugerencia para discutir, no una verdad: cada equipo tiene un contexto distinto y debe argumentar sus niveles. La segunda, y es la que más importa, es que la actividad pide una tercera columna que no aparece en la diapositiva: 
+el control técnico que hace cumplir cada nivel
+. Una respuesta como “le aviso en el chat” no cuenta.
+19. Controles técnicos, no advertencias
+Se lee con la 
+diapositiva 18
+ · La columna que importa
+La diferencia entre una política y una intención es el mecanismo que la hace cumplir. En el caso de los agentes, los controles técnicos más útiles son pocos y bien conocidos.
+Permisos de solo lectura:
+ el agente accede a la base con un usuario que no puede escribir. La acción peligrosa no está prohibida por una instrucción: no está disponible.
+Ramas protegidas:
+ los cambios del agente viven en una rama y requieren revisión antes de integrarse. El agente puede proponer, pero no publicar solo.
+Entornos separados:
+ desarrollo, pruebas y producción no comparten credenciales ni base de datos. Un error en desarrollo no puede tocar datos reales.
+Credenciales fuera del entorno:
+ las claves de producción no existen en la máquina ni en el contexto del agente. Se inyectan solo en el pipeline, con aprobación.
+Aprobación en el pipeline:
+ un paso de CI/CD se detiene y espera una firma humana antes de ejecutar la acción irreversible.
+La prueba de fuego
+Si el agente “no puede” hacer algo solo porque se lo pedimos por chat, entonces en realidad puede. Un control técnico es aquel que sigue funcionando aunque el agente ignore la instrucción, olvide el contexto o reciba un prompt malicioso.
+Esta es la lección más transferible del caso de la sección 16: la congelación de cambios existía solo en el chat. No había ningún mecanismo que la hiciera cumplir. La supervisión efectiva se diseña con permisos y separación de entornos, no con advertencias.
+20. Responsabilidad y ética profesional
+Se lee con la 
+diapositiva 19
+ · Debate: ¿quién responde?
+Si el agente comete un error en producción y una persona aprobó el cambio, ¿quién responde? La respuesta corta es que responde la persona que aprobó, y también la organización que diseñó el proceso. La respuesta larga es más interesante: la responsabilidad no se delega al modelo, pero tampoco se resuelve culpando a la persona que hizo clic. Se diseña.
+Aprobar no es escribir
+Quien aprueba un cambio no necesariamente lo escribió, pero asume la responsabilidad de haberlo revisado con el criterio suficiente. Eso exige tiempo, información y capacidad real de decir que no. Una aprobación en masa, sin contexto, no es una decisión: es una firma vacía. La ética profesional no está en la intención de revisar, sino en las condiciones que hacen posible revisar.
+Trazabilidad
+Para responder por un cambio hay que poder reconstruir qué pasó: qué pidió la persona, qué propuso el agente, qué memoria o spec se usó, quién aprobó y con qué evidencia. Sin trazabilidad, la responsabilidad se diluye y el aprendizaje se pierde.
+El límite del juicio delegado
+Hay decisiones que no conviene delegar aunque el agente acierte la mayoría de las veces: las que afectan derechos de usuarios, datos personales, seguridad o dinero. En esos casos, el humano no es un adorno del proceso: es la última barrera. Y esa barrera tiene que estar diseñada para funcionar bajo presión, cansancio y prisa, no solo en teoría.
+Una regla para el equipo
+Nadie aprueba lo que no puede explicar. Si no podés describir qué hace el cambio, qué riesgo corre y cómo se revierte, todavía no estás en condiciones de aprobarlo.
+21. Errores comunes
+Se lee con la 
+diapositiva 19
+ · Antes del debate
+Guardar todo.
+ La memoria se llena de ruido y el agente recupera lo irrelevante. Guardá decisiones, causas y aprendizajes; no transcripts.
+Guardar hipótesis como hechos.
+ Una causa raíz no comprobada se repite para siempre. Marcá claramente qué es conclusión y qué es sospecha.
+No actualizar.
+ Una memoria obsoleta es peor que no tener memoria, porque el agente la defiende con seguridad.
+Creer que la memoria manda.
+ Sin regla de precedencia, la memoria compite con la spec. La spec gana siempre.
+Confundir autonomía con confianza.
+ “El agente es muy bueno” no es un control. La autonomía se define por acción y por reversibilidad.
+Avisar por chat y llamarlo control.
+ Una instrucción en lenguaje natural no impide nada. El control es un permiso, una rama o una aprobación.
+Aprobar sin tiempo.
+ Revisar cincuenta cambios en un minuto es sellar, no supervisar.
+No dejar rastro.
+ Si no se puede reconstruir quién aprobó qué, no hay responsabilidad ni aprendizaje posible.
+22. Glosario
+Material de consulta · 
+no tiene diapositiva asociada
+Término
+Definición
+Amnesia del agente
+Pérdida de decisiones y contexto entre sesiones, porque el modelo no conserva estado propio.
+Ventana de contexto
+Bloque único de texto que el modelo recibe en cada llamada: instrucciones, archivos, historial y mensaje actual.
+Compactación
+Resumen automático del historial para liberar espacio en la ventana; puede perder matices y motivos.
+Memoria persistente
+Registro que sobrevive al cierre de una sesión y puede recuperarse en sesiones futuras.
+Engram
+Herramienta abierta de memoria para agentes, binario Go con SQLite/FTS5 y conexión por MCP.
+MCP
+Model Context Protocol: estándar para conectar agentes con herramientas y fuentes externas.
+FTS5
+Extensión de SQLite para búsqueda de texto completo; base de la recuperación léxica de Engram.
+Recuperación progresiva
+Estrategia de devolver primero poco contexto y ampliar solo si hace falta.
+Memoria obsoleta
+Registro que fue cierto pero dejó de serlo y no se actualizó.
+Regla de precedencia
+Norma que define qué fuente gana cuando dos se contradicen; en el curso, gana la spec.
+HITL
+Human in the Loop: participación humana en el funcionamiento de un sistema automático.
+In / on / over the loop
+Tres modos de participación humana: aprobar cada decisión, supervisar e intervenir, o fijar límites globales.
+Automation bias
+Tendencia a aceptar de más las salidas de un sistema automático, por complacencia o por confianza indebida.
+Matriz de autonomía
+Tabla que define, por acción, cuánta autonomía tiene el agente y qué control técnico la hace cumplir.
+Control técnico
+Mecanismo que impide una acción sin autorización: permisos, ramas protegidas, entornos separados, aprobación en pipeline.
+Trazabilidad
+Capacidad de reconstruir quién pidió, quién propuso, quién aprobó y con qué evidencia.
+23. Autoevaluación
+Se lee con la 
+diapositiva 21
+ · Ticket de salida
+Antes de la clase, respondé estas ocho preguntas sin mirar el material. Si alguna respuesta no sale con seguridad, volvé a la sección correspondiente: cada pregunta indica el concepto que está midiendo.
+Cómo usarlo
+No es una nota. Es un termómetro: sirve para llegar al encuentro sabiendo qué concepto conviene repasar y para que el docente ajuste la explicación.
+Autoevaluación - Semana 10
+Ocho preguntas para confirmar que el material quedó claro antes de la clase. Al corregir, cada respuesta trae su explicación.
+1. ¿Qué es la amnesia del agente?
+ a) Un bug del modelo que se arregla con una versión más nueva
+ b) La pérdida de decisiones y contexto entre sesiones, porque el modelo no conserva estado propio
+ c) La tendencia del agente a olvidar contraseñas
+ d) Un límite de almacenamiento del repositorio
+2. ¿Cuál de estos tres límites de la ventana de contexto se refiere a que el modelo atiende peor lo que está en el medio?
+ a) Límite entre sesiones
+ b) Límite de tamaño
+ c) Límite de calidad
+ d) Límite de permisos
+3. ¿Cuál es la conclusión práctica de “Lost in the Middle” y “Context Rot”?
+ a) Hay que darle al agente todo el historial posible
+ b) La memoria útil es corta, precisa y se recupera a pedido
+ c) Los modelos ya no tienen límites de contexto
+ d) La búsqueda vectorial reemplaza a la memoria
+4. ¿Cuál es la relación correcta entre las tres capas?
+ a) La memoria reemplaza a la spec y a AGENTS.md
+ b) La spec dice qué debe hacer el sistema; las reglas, cómo trabaja el agente; la memoria guarda aprendizajes
+ c) Las reglas son la fuente de verdad del producto
+ d) Las tres capas guardan exactamente lo mismo
+5. Una buena memoria debe incluir, como mínimo:
+ a) Solo el título
+ b) Qué se decidió, por qué, dónde aplica y cómo reconocerla
+ c) El historial completo de la conversación
+ d) Los datos personales de los usuarios afectados
+6. ¿Qué significa “Human ON the loop”?
+ a) La persona aprueba cada acción antes de que ocurra
+ b) El sistema actúa solo y una persona lo supervisa y puede intervenir o detenerlo
+ c) La persona define los permisos globales y el agente nunca puede salir de ellos
+ d) La persona escribe todo el código
+7. Según Parasuraman y Manzey, el sesgo de automatización:
+ a) Afecta solo a los novatos
+ b) Se corrige con una instrucción clara
+ c) Aparece en novatos y expertos, y no se evita solo con capacitación
+ d) Es un problema exclusivo de la industria del software
+8. ¿Cuál de estos es un control técnico y no una advertencia?
+ a) Escribirle al agente en mayúsculas que no toque producción
+ b) Pedirle al agente que prometa no borrar datos
+ c) Darle acceso a la base con un usuario de solo lectura
+ d) Revisar el chat después de que ocurrió el error
+Corregir
+Reiniciar
+Respuestas y explicaciones
+#
+Respuesta
+Por qué
+1
+b
+Es una consecuencia del funcionamiento sin estado, no un defecto corregible con una versión nueva.
+2
+c
+El límite de calidad describe la atención desigual aun con espacio libre en la ventana.
+3
+b
+Ambos trabajos muestran degradación con entradas largas y distractores; la memoria debe ser breve y recuperable.
+4
+b
+La spec define el producto, las reglas el trabajo del agente y la memoria los aprendizajes tácticos.
+5
+b
+Sin motivo ni ubicación, la memoria no permite razonar ni verificar; con ellos, sí.
+6
+b
+“On the loop” es supervisión con capacidad de intervención, no aprobación de cada paso.
+7
+c
+Los autores señalan que ocurre en novatos y expertos y que no se evita solo con instrucciones.
+8
+c
+El permiso de solo lectura impide la acción por diseño; las otras opciones son sugerencias o revisiones posteriores.
+24. Resumen y checklist antes de la clase
+Trabajo previo a la clase · 
+no se proyecta
+Lo que nos llevamos
+El agente no tiene estado: entre sesiones solo sobrevive lo que quedó escrito en un lugar que lee.
+Más contexto no es mejor contexto: la memoria útil es breve, precisa y recuperable.
+La memoria es la tercera capa: no reemplaza la spec ni las reglas, y les está subordinada.
+Una buena memoria responde qué, por qué, dónde y cómo reconocerla; nunca guarda secretos.
+La memoria también falla: se vuelve obsoleta, equivocada, contradictoria o filtrada.
+Cuanto más autónomo es el agente, más importante es el criterio humano y el control técnico.
+Un aviso en el chat no es un control; los permisos, las ramas y los entornos separados sí lo son.
+Checklist para llegar preparado/a
+Tener la App de Comentarios con el repositorio limpio y 
+AGENTS.md
+ a mano.
+Haber leído al menos las secciones 1 a 9 de este material.
+Traer identificadas tres decisiones de diseño que el agente debería recordar.
+Traer una lista de acciones que el agente puede hacer hoy en el proyecto.
+Haber respondido la autoevaluación y anotado las dudas.
+Tener abierto el espacio de RedCoatic de la semana para registrar la asistencia y descargar la actividad.
+Conexión con la Semana 11
+Si la supervisión humana no puede depender de la atención, hay que automatizarla donde se pueda. En 
+Calidad e Integridad
+ vamos a convertir los puntos de control de la matriz de hoy en 
+approval gates
+ dentro de un pipeline de CI/CD, con auditoría automática del código generado.
+25. Referencias
+Material de consulta · 
+no tiene diapositiva asociada
+Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. y Liang, P. (2024). Lost in the Middle: How Language Models Use Long Contexts. 
+Transactions of the Association for Computational Linguistics
+, 12, 157-173.
+Hong, K., Troynikov, A. y Huber, J. (julio de 2025). Context Rot: How Increasing Input Tokens Impacts LLM Performance. Chroma Research. https://research.trychroma.com/context-rot
+Parasuraman, R. y Manzey, D. (2010). Complacency and Bias in Human Use of Automation: An Attentional Integration. 
+Human Factors
+, 52(3), 381-410.
+Becker, J. et al. (julio de 2025). Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. METR. arXiv:2507.09089
+Reglamento (UE) 2024/1689 del Parlamento Europeo y del Consejo, de 13 de junio de 2024, por el que se establecen normas armonizadas en materia de inteligencia artificial. Artículo 14.
+Fink, M. (2025). Human Oversight under Article 14 of the EU AI Act. SSRN.
+The Register. (21 de julio de 2025). Replit AI agent deletes production database during code freeze. https://www.theregister.com/2025/07/21/replit_ai_agent_deletes_database/
+Fortune. (23 de julio de 2025). Replit CEO apologizes after AI agent wipes production database. https://fortune.com/2025/07/23/replit-ai-agent-database-deletion/
+AI Incident Database. (2025). Incident 1152: Replit AI agent deletes production database. https://incidentdatabase.ai/cite/1152/
+Gentleman Programming. (2026). Engram: persistent memory for coding agents. GitHub. https://github.com/Gentleman-Programming/engram
+Anthropic. (noviembre de 2024). Introducing the Model Context Protocol. https://www.anthropic.com/news/model-context-protocol
+OpenCode. (2026). MCP servers. https://opencode.ai/docs/mcp-servers/
+OpenCode. (2026). Agents. https://opencode.ai/docs/agents/
+Silicon Misiones. (2026). Informe de satisfacción del curso “Arquitectos de Orquestación e Ingeniería IA” (encuesta del 03/10/2026, n = 44 de 61). Documento interno.
+Trayecto: Arquitectos de Orquestación e Ingeniería IA
+ · Semana 10 - Memoria y Ética
+Docente: Mgter. Ing. Agustín Encina · Silicon Misiones
+Presentación de la clase
+ &nbsp;·&nbsp; 
+Actividad de la semana
+ &nbsp;·&nbsp; 
+Material de lectura (.docx)
+ &nbsp;·&nbsp; 
+Guía del estudiante (.md)
+Material y entrega en 
+RedCoatic
+ · Consultas en el 
+Discord
+ del trayecto · Asistencia, fechas y pagos, en RedCoatic

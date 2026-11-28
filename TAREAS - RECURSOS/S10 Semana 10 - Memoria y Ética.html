@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<!-- saved from url=(0062)https://admweb.com.ar/silicon/semana10/presentacion/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 10 - Memoria y Ética</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./S10 Semana 10 - Memoria y Ética_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2337; --bg-panel:#123049; --bg-panel-2:#0B1C2C;
+    --grid-line: rgba(120,178,209,0.10); --grid-line-strong: rgba(120,178,209,0.18);
+    --ink:#EAF2F8; --ink-muted:#8FA8BE; --ink-faint:#5D7891;
+    --amber:#E8A33D; --cyan:#6FD3C7; --fail:#E2685A;
+    --line:#2A4D68; --line-strong:#3E6D8E;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{ margin:0; padding:0; height:100%; background:var(--bg); color:var(--ink); font-family:var(--font-body); overflow:hidden; }
+  body{ background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 32px 32px; }
+  #stage{ position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  .reg{position:fixed; width:22px; height:22px; z-index:50; pointer-events:none;}
+  .reg::before, .reg::after{content:''; position:absolute; background:var(--line-strong);}
+  .reg::before{width:100%; height:1px; top:50%;}
+  .reg::after{height:100%; width:1px; left:50%;}
+  .reg.tl{top:18px; left:18px;} .reg.tr{top:18px; right:18px;}
+  .reg.bl{bottom:64px; left:18px;} .reg.br{bottom:64px; right:18px;}
+  .frame{ position:relative; width:min(1180px, 94vw); height:min(680px, 82vh); border:1px solid var(--line); background:linear-gradient(180deg, rgba(255,255,255,0.012), transparent 40%); }
+  .slide{ position:absolute; inset:0; padding:56px 64px 44px 64px; display:none; flex-direction:column; opacity:0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+  .slide.active{ display:flex; opacity:1; transform:translateY(0); }
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .eyebrow .dash{width:22px; height:1px; background:var(--cyan); display:inline-block;}
+  h1.slide-title{ font-family:var(--font-display); font-weight:600; font-size:38px; line-height:1.14; margin:0 0 6px 0; letter-spacing:-.01em; }
+  h1.slide-title .accent{color:var(--amber);}
+  .subtitle{ color:var(--ink-muted); font-size:15.5px; margin-bottom:20px; max-width:82%;}
+  .body{ flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  .titleblock{ position:fixed; left:0; right:0; bottom:0; height:46px; display:flex; align-items:stretch; background:var(--bg-panel-2); border-top:1px solid var(--line); font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); z-index:40; user-select:none; }
+  .titleblock > div{ display:flex; align-items:center; padding:0 18px; border-right:1px solid var(--line); white-space:nowrap;}
+  .titleblock .grow{ flex:1; border-right:none; overflow:hidden;}
+  .titleblock .progress-track{ position:relative; width:100%; height:2px; background:var(--line); align-self:center; }
+  .titleblock .progress-fill{ position:absolute; left:0; top:0; height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
+  .titleblock .rev{ color:var(--amber); }
+  .titleblock .count{ color:var(--ink); font-weight:500; letter-spacing:.05em;}
+  .titleblock .brand{ color:var(--cyan); letter-spacing:.08em;}
+  .navbtn{ position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:2px; border:1px solid var(--line); background:var(--bg-panel); color:var(--ink-muted); font-family:var(--font-mono); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:45; transition:.15s; }
+  .navbtn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  #prev{ left:26px;} #next{ right:26px;}
+  .kicker-line{ border-top:1px dashed var(--line); margin:18px 0; }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:24px; height:100%; align-items:stretch;}
+  .split{ display:grid; grid-template-columns:1.9fr .85fr; gap:34px; align-items:center; }
+  .artfig{ margin:0; }
+  .artfig img{ display:block; width:100%; height:auto; border:1px solid var(--line-strong); box-shadow:0 14px 34px rgba(0,0,0,.42); }
+  .artfig figcaption{ font-family:var(--font-mono); font-size:10px; line-height:1.55; color:var(--ink-faint); margin-top:10px; letter-spacing:.02em; }
+  .artfig .artnote{ font-family:var(--font-body); font-size:12.5px; line-height:1.5; color:var(--ink-muted); margin-top:10px; font-style:italic; }
+  .panel{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:20px 22px; position:relative; }
+  .panel .ptag{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; color:var(--ink-faint); text-transform:uppercase; margin-bottom:10px;}
+  .panel.fail{ border-color:rgba(226,104,90,0.35); }
+  .panel.win{ border-color:rgba(111,211,199,0.35); }
+  .panel h3{ font-family:var(--font-display); font-size:19px; margin:0 0 10px 0; font-weight:600;}
+  .panel.fail h3{ color:var(--fail);}
+  .panel.win h3{ color:var(--cyan);}
+  .panel ul{ margin:0; padding-left:18px; color:var(--ink-muted); font-size:13.8px; line-height:1.65;}
+  .panel ul li::marker{ color:var(--ink-faint); }
+  .list-plain{ list-style:none; margin:0; padding:0; }
+  .list-plain li{ display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--grid-line-strong); font-size:15px; align-items:baseline; }
+  .list-plain li:last-child{ border-bottom:none; }
+  .list-plain .tag{ font-family:var(--font-mono); font-size:12px; color:var(--cyan); min-width:26px;}
+  .list-plain .txt strong{ color:var(--ink); }
+  .list-plain .txt{ color:var(--ink-muted); }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .card{ border:1px solid var(--line); background:var(--bg-panel); padding:16px; border-radius:2px;}
+  .card .k{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); letter-spacing:.08em;}
+  .card .v{ font-family:var(--font-display); font-size:16px; margin-top:6px; font-weight:600;}
+  .card p{ font-size:13px; color:var(--ink-muted); margin:8px 0 0 0; line-height:1.5;}
+  .center{ text-align:center; align-items:center;}
+  .step-list{ counter-reset:step; list-style:none; margin:0; padding:0; }
+  .step-list li{ counter-increment:step; display:flex; gap:18px; padding:12px 0; border-bottom:1px solid var(--grid-line-strong); align-items:flex-start;}
+  .step-list li:last-child{border-bottom:none;}
+  .step-list li::before{ content: counter(step, decimal-leading-zero); font-family:var(--font-mono); color:var(--amber); font-size:13px; margin-top:2px; }
+  .step-list .stxt{ font-size:14.5px; color:var(--ink-muted); line-height:1.5;}
+  .step-list .stxt strong{ color:var(--ink); font-weight:600;}
+  .codebox{ background:var(--bg-panel-2); border:1px solid var(--line); border-left:3px solid var(--amber); padding:14px 16px; font-family:var(--font-mono); font-size:12.5px; color:var(--ink); line-height:1.65; border-radius:2px; white-space:pre-wrap; }
+  .codebox .kw{ color:var(--amber); font-weight:600;}
+  .codebox .sh{ color:var(--cyan); font-weight:600;}
+  .codebox .cm{ color:var(--ink-faint);}
+
+  .ow-wrap{ display:flex; flex-direction:column; align-items:center; height:100%; justify-content:center; gap:0; }
+  .ow-top{ border:1px solid var(--amber); background:var(--bg-panel); border-radius:2px; padding:14px 26px; text-align:center; max-width:640px; }
+  .ow-top .t{ font-family:var(--font-mono); font-size:11px; color:var(--amber); letter-spacing:.06em; text-transform:uppercase;}
+  .ow-top .d{ font-size:13px; color:var(--ink-muted); margin-top:4px;}
+  .ow-lines{ width:2px; height:34px; background:var(--line-strong); }
+  .ow-row{ display:flex; gap:20px; }
+  .ow-worker{ border:1px solid var(--line); background:var(--bg-panel-2); border-radius:2px; padding:14px 18px; width:230px; }
+  .ow-worker .t{ font-family:var(--font-mono); font-size:11px; color:var(--cyan); letter-spacing:.05em;}
+  .ow-worker .d{ font-size:12.5px; color:var(--ink-muted); margin-top:6px; line-height:1.45;}
+  .ow-worker .id{ font-family:var(--font-mono); font-size:10.5px; color:var(--amber); margin-top:8px;}
+
+  table.sw{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.sw th{ text-align:left; font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em; padding:7px 8px; border-bottom:1px solid var(--line);}
+  table.sw td{ padding:7px 8px; border-bottom:1px solid var(--grid-line-strong); color:var(--ink-muted); vertical-align:top;}
+  table.sw td.hl{ color:var(--amber); font-family:var(--font-mono); font-size:12px;}
+
+  .timeline{ display:grid; grid-template-columns:repeat(8,1fr); gap:8px; margin:6px 0 18px; }
+  .tnode{ border:1px solid var(--line); background:var(--bg-panel); padding:9px 8px; border-radius:2px; }
+  .tnode .s{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); }
+  .tnode .n{ font-size:11.5px; color:var(--ink-muted); margin-top:4px; line-height:1.3;}
+  .tnode.now{ border-color:var(--amber); background:rgba(232,163,61,.08); }
+  .tnode.now .s{ color:var(--amber); } .tnode.now .n{ color:var(--ink); font-weight:600; }
+  .tnode.next{ border-style:dashed; }
+
+  .quote{ border-left:3px solid var(--cyan); background:rgba(111,211,199,.06); padding:14px 18px; font-size:14px; color:var(--ink-muted); line-height:1.6; }
+  .quote strong{ color:var(--ink); }
+  .quote .src{ display:block; margin-top:8px; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); }
+
+  .checkline{ display:flex; gap:14px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--grid-line-strong); font-size:14px; color:var(--ink-muted); }
+  .checkline:last-child{border-bottom:none;}
+  .checkline .q{ font-family:var(--font-mono); color:var(--amber); font-size:12px; min-width:22px;}
+
+  @media (max-width:900px){
+    .timeline{ grid-template-columns:repeat(4,1fr); }
+  }
+  @media (max-width:760px){
+    .two-col{ grid-template-columns:1fr; }
+    .grid3{ grid-template-columns:1fr; }
+    .ow-row{ flex-direction:column; align-items:center; }
+    .timeline{ grid-template-columns:repeat(2,1fr); }
+    h1.slide-title{ font-size:26px;}
+    .frame{ width:96vw; height:88vh;}
+    .slide{ padding:32px 22px 28px 22px;}
+    .reg{ display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="reg tl"></div><div class="reg tr"></div><div class="reg bl"></div><div class="reg br"></div>
+
+<div id="stage">
+  <div class="frame" id="frame">
+
+    <!-- 1: Portada -->
+    <section class="slide active">
+      <div class="eyebrow"><span class="dash"></span>TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA · MES 3</div>
+      <div class="body center" style="justify-content:center;">
+        <div style="font-family:var(--font-display); font-size:56px; font-weight:600; line-height:1.06; letter-spacing:-.02em;">Memoria y Ética</div>
+        <div style="font-family:var(--font-display); font-size:22px; color:var(--ink-muted); margin-top:16px;">Que el agente recuerde y que el humano responda</div>
+        <div class="kicker-line" style="width:72%;"></div>
+        <p style="max-width:80%; color:var(--ink-muted); font-size:14.5px; line-height:1.65; margin:0;">Dos problemas que aparecen cuando el trabajo con agentes deja de ser una demo y se vuelve un proyecto de varias semanas: el agente olvida lo que decidimos ayer, y nosotros tendemos a confiar en lo que produce sin revisarlo. La primera mitad es técnica (Engram); la segunda, de criterio (Human in the Loop).</p>
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); margin-top:18px; letter-spacing:.06em;">SEMANA 10 DE 12 · ENCUENTRO DE 2 HORAS · MGTER. ING. AGUSTÍN ENCINA · SILICON MISIONES</div>
+      </div>
+    </section>
+
+    <!-- 2: Dónde estamos -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>DÓNDE ESTAMOS</div>
+      <h1 class="slide-title">El hilo conductor: <span class="accent">de la spec a la responsabilidad</span></h1>
+      <p class="subtitle">Venimos construyendo la App de Comentarios semana a semana. Hoy cerramos las dos preguntas que quedaban abiertas.</p>
+      <div class="body">
+        <div class="timeline">
+          <div class="tnode"><div class="s">S3–S4</div><div class="n">Spec y criterios de aceptación</div></div>
+          <div class="tnode"><div class="s">S5</div><div class="n">IDE y contexto del proyecto</div></div>
+          <div class="tnode"><div class="s">S6</div><div class="n">El bucle del agente</div></div>
+          <div class="tnode"><div class="s">S7</div><div class="n">Protocolo MCP</div></div>
+          <div class="tnode"><div class="s">S8</div><div class="n">Conocimiento modular</div></div>
+          <div class="tnode"><div class="s">S9</div><div class="n">Sistemas multi-agente</div></div>
+          <div class="tnode now"><div class="s">S10</div><div class="n">Memoria y HITL</div></div>
+          <div class="tnode next"><div class="s">S11</div><div class="n">Calidad e Integridad</div></div>
+        </div>
+        <div class="quote">Hoy el agente aprende a <strong>no olvidar</strong> lo que decidió, y nosotros a definir <strong>quién responde</strong> por lo que hace. Memoria y supervisión no son temas separados: son el mismo problema visto desde los dos lados.</div>
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); margin-top:16px; line-height:1.7;">AGENDA · 0:00 retomada · 0:10 por qué el agente olvida · 0:35 Engram y laboratorio · 1:10 Human in the Loop · 1:35 debate · 1:55 cierre y tarea</div>
+      </div>
+    </section>
+
+    <!-- 3: Lunes y martes -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · EL PROBLEMA</div>
+      <h1 class="slide-title">Lunes y martes en la <span class="accent">App de Comentarios</span></h1>
+      <p class="subtitle">Una escena que casi todos vivimos, aunque no la hayamos nombrado.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel win"><div class="ptag">Lunes · la sesión productiva</div><h3>Se decide bien</h3><ul><li>Respuestas anidadas hasta <strong>3 niveles</strong></li><li>Borrado lógico con <code style="color:var(--cyan); font-family:var(--font-mono);">deleted_at</code>, no físico</li><li>Sin librerías nuevas</li><li>Motivo: moderar sin perder el hilo</li></ul></div>
+          <div class="panel fail"><div class="ptag">Martes · la sesión nueva</div><h3>Se decide mal</h3><ul><li>Propone borrado físico (<code style="color:var(--fail); font-family:var(--font-mono);">DELETE</code>)</li><li>Anida sin límite de profundidad</li><li>Agrega una dependencia nueva</li><li>No es mala fe: <strong>no sabe</strong> que esa conversación existió</li></ul></div>
+        </div>
+        <div class="quote" style="margin-top:16px;">Esto es la <strong>amnesia del agente</strong>: cada sesión empieza en blanco. Lo único que sobrevive es lo que quedó escrito en un lugar que el agente lee. Si la decisión no quedó escrita, para él nunca ocurrió.<span class="src">El diagnóstico que abre la clase</span></div>
+      </div>
+    </section>
+
+    <!-- 4: El modelo no tiene estado -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · POR QUÉ OCURRE</div>
+      <h1 class="slide-title">El modelo <span class="accent">no tiene estado</span></h1>
+      <p class="subtitle">Cada mensaje arma una ventana de contexto nueva. Lo que no está en esa ventana no existe para el modelo.</p>
+      <div class="body">
+        <div class="grid3" style="margin-bottom:6px;">
+          <div class="card"><div class="k">LÍMITE 01</div><div class="v">Entre sesiones</div><p>Al cerrar, la ventana se descarta. La próxima arranca vacía, salvo lo que la herramienta cargue sola, como <code style="color:var(--cyan); font-family:var(--font-mono);">AGENTS.md</code>.</p></div>
+          <div class="card"><div class="k">LÍMITE 02</div><div class="v">De tamaño</div><p>En sesiones largas la ventana se llena y la herramienta <strong>compacta</strong>: resume y descarta detalles. Los matices de una decisión se pierden primero.</p></div>
+          <div class="card"><div class="k">LÍMITE 03</div><div class="v">De calidad</div><p>Aun con espacio libre, el modelo atiende peor lo que está enterrado en el medio. Tener lugar no es usarlo bien.</p></div>
+        </div>
+        <div class="quote">Consecuencia práctica: no alcanza con «tener una ventana enorme». Hay que decidir <strong>qué se guarda, dónde y cómo se recupera</strong> en el momento justo.</div>
+      </div>
+    </section>
+
+    <!-- 5: Más contexto no es mejor contexto -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · EVIDENCIA</div>
+      <h1 class="slide-title">Más contexto <span class="accent">no es</span> mejor contexto</h1>
+      <p class="subtitle">La intuición dice que con todo el historial el agente rendirá mejor. Dos trabajos muestran lo contrario.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel"><div class="ptag">Lost in the Middle · Liu et al., 2023</div><h3>El medio se pierde</h3><ul><li>Rinde mejor si lo relevante está al principio o al final</li><li>Empeora cuando la información está en el medio</li><li>El rendimiento baja a medida que crece el contexto</li><li>Pasa incluso en modelos pensados para contextos largos</li></ul></div>
+          <div class="panel"><div class="ptag">Context Rot · Chroma, 2025</div><h3>Todo contexto degrada</h3><ul><li>18 modelos de frontera probados</li><li>Todos degradan su desempeño al crecer la entrada</li><li>Incluso en tareas simples</li><li>Los distractores parecidos agravan el efecto</li></ul></div>
+        </div>
+        <div class="quote" style="margin-top:16px;">La memoria útil es <strong>corta, precisa y recuperable a pedido</strong>. Mejor diez decisiones bien redactadas que cien mensajes de chat.<span class="src">Fuentes: arXiv:2307.03172 · Chroma Research, jul. 2025</span></div>
+      </div>
+    </section>
+
+    <!-- 6: Tres capas -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · MAPA CONCEPTUAL</div>
+      <h1 class="slide-title">Tres capas de memoria</h1>
+      <p class="subtitle">No se reemplazan, se complementan. Confundirlas es la causa más común de memorias desordenadas.</p>
+      <div class="body">
+        <table class="sw">
+          <tbody><tr><th>Capa</th><th>Qué guarda</th><th>Dónde vive</th><th>Quién la escribe</th></tr>
+          <tr><td class="hl">Spec</td><td>Qué debe hacer el sistema y cómo está diseñado. Es la fuente de verdad del producto.</td><td><code style="color:var(--cyan); font-family:var(--font-mono);">requirements.md</code>, <code style="color:var(--cyan); font-family:var(--font-mono);">design.md</code>, tareas</td><td>El equipo, por revisión</td></tr>
+          <tr><td class="hl">Reglas</td><td>Cómo debe trabajar el agente: estilo, comandos, límites, procedimientos.</td><td><code style="color:var(--cyan); font-family:var(--font-mono);">AGENTS.md</code>, Skills</td><td>El equipo, por revisión</td></tr>
+          <tr><td class="hl">Memoria</td><td>Lo que se aprendió trabajando: decisiones tácticas, causas de bugs, callejones sin salida.</td><td>SQLite local de Engram (opcionalmente sincronizada)</td><td>El agente, supervisado por el humano</td></tr>
+        </tbody></table>
+        <div class="quote" style="margin-top:14px;">Regla práctica: si es un <strong>requisito</strong>, va a la spec; si es una <strong>norma estable</strong>, a <code style="color:var(--cyan); font-family:var(--font-mono);">AGENTS.md</code>; si es un <strong>aprendizaje de la práctica</strong>, a la memoria. Cuando una memoria madura, se promueve.</div>
+      </div>
+    </section>
+
+    <!-- 7: Qué es Engram -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · LA HERRAMIENTA</div>
+      <h1 class="slide-title">Qué es <span class="accent">Engram</span></h1>
+      <p class="subtitle">Sistema de memoria persistente para agentes de código: un binario en Go, SQLite con FTS5 y MCP.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel win"><div class="ptag">Qué aporta</div><h3>Memoria entre sesiones</h3><ul><li>Guardar, buscar y recuperar contexto</li><li>Recuperación progresiva: resumen, línea de tiempo, contenido completo</li><li>Agnóstico del agente: funciona con cualquier cliente MCP</li><li>Búsqueda léxica con FTS5</li></ul></div>
+          <div class="panel fail"><div class="ptag">Qué no es</div><h3>Ni verdad ni depósito</h3><ul><li>No reemplaza a la spec ni a <code style="color:var(--fail); font-family:var(--font-mono);">AGENTS.md</code></li><li>No es una base de conocimiento para RAG</li><li>No es infalible: rinde mejor con vocabulario consistente</li><li>No es un lugar seguro para secretos</li></ul></div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); margin-top:14px;">Fuente: repositorio Gentleman-Programming/engram · Verificar la documentación vigente antes de la clase.</div>
+      </div>
+    </section>
+
+    <!-- 8: Arquitectura -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · ARQUITECTURA</div>
+      <h1 class="slide-title">Cómo encaja en nuestro entorno</h1>
+      <p class="subtitle">El agente habla con Engram por MCP, igual que con la base de datos en la Semana 7. Todo ocurre en la máquina del alumno.</p>
+      <div class="body">
+        <div class="codebox">
+<span class="cm"># Cadena de componentes</span>
+Agente (<span class="sh">OpenCode</span>)
+   │  MCP por stdio
+   ▼
+Servidor MCP de Engram
+   │
+   ▼
+Binario <span class="kw">Go</span> (lógica de memoria)
+   │
+   ▼
+<span class="kw">SQLite + FTS5</span>  →  ~/.engram/engram.db
+        </div>
+        <div class="quote" style="margin-top:16px;">Herramientas MCP: guardar · buscar · línea de tiempo · resumen de sesión. La memoria queda en un <strong>archivo local</strong>: tiene las mismas obligaciones de cuidado que cualquier archivo con información del proyecto.<span class="src">Verificación: engram version · listar herramientas MCP en el agente</span></div>
+      </div>
+    </section>
+
+    <!-- 9: Anatomía -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · CALIDAD DE LA MEMORIA</div>
+      <h1 class="slide-title">Anatomía de una <span class="accent">buena memoria</span></h1>
+      <p class="subtitle">Una memoria útil responde qué, por qué, dónde y cómo reconocerla. Compará.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Memoria pobre</div><h3>«Arreglé el problema de las respuestas»</h3><ul><li>No dice cuál era el problema</li><li>No dice la causa</li><li>No dice dónde está el cambio</li><li>No se puede verificar ni reutilizar</li></ul></div>
+          <div class="panel win"><div class="ptag">Memoria útil</div><h3>Cuatro campos mínimos</h3><ul><li><strong>Tipo:</strong> decisión de diseño</li><li><strong>Qué:</strong> tope de 3 niveles con <code style="color:var(--cyan); font-family:var(--font-mono);">parent_id</code></li><li><strong>Por qué:</strong> la UI móvil no soporta más</li><li><strong>Dónde:</strong> <code style="color:var(--cyan); font-family:var(--font-mono);">src/services/CommentService.*</code></li></ul></div>
+        </div>
+        <div class="kicker-line"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; font-size:13px; color:var(--ink-muted);">
+          <div><strong style="color:var(--cyan);">Sí guardar:</strong> decisiones con motivo · causas raíz de bugs · convenciones descubiertas · callejones sin salida · estado de una tarea larga.</div>
+          <div><strong style="color:var(--fail);">Nunca guardar:</strong> contraseñas, tokens, claves, cadenas de conexión, datos personales ni volcados de herramientas.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10: Secretos -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · LA LÍNEA ROJA</div>
+      <h1 class="slide-title">Qué no se guarda, <span class="accent">nunca</span></h1>
+      <p class="subtitle">La memoria se copia, se sincroniza y se comparte. Todo lo que entra en ella deja de estar bajo control.</p>
+      <div class="body">
+        <div class="checkline"><span class="q">01</span><div><strong>Credenciales.</strong> Contraseñas, tokens, claves de API y cadenas de conexión con usuario y contraseña.</div></div>
+        <div class="checkline"><span class="q">02</span><div><strong>Datos personales.</strong> Nombres, correos y casos de usuarios. Se describe el patrón del error, no a la persona.</div></div>
+        <div class="checkline"><span class="q">03</span><div><strong>Volcados de herramientas.</strong> Salidas completas de terminal o de logs que arrastran información sensible sin que la mires.</div></div>
+        <div class="quote" style="margin-top:16px;">La actividad de hoy incluye un <strong>detector de posibles secretos</strong>: ayuda a frenar el error, pero no reemplaza la revisión. Si dudás, no lo guardes.<span class="src">Sección 8 del material de lectura</span></div>
+      </div>
+    </section>
+
+    <!-- 11: Protocolo -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · PROTOCOLO</div>
+      <h1 class="slide-title">Protocolo de memoria en <span class="accent">AGENTS.md</span></h1>
+      <p class="subtitle">Para que la memoria sea predecible, el equipo escribe cuándo guardar, cuándo buscar y cómo cerrar una sesión.</p>
+      <div class="body">
+        <div class="codebox">
+<span class="sh">## Protocolo de memoria (Engram)</span>
+- AL INICIAR una sesión: buscar memorias del proyecto
+  "app-comentarios" relacionadas con la tarea antes de proponer nada.
+- AL DECIDIR algo de diseño: guardar tipo <span class="kw">decision</span> con qué, por qué y dónde.
+- AL RESOLVER un bug: guardar tipo <span class="kw">bugfix</span> con causa raíz y cómo se detectó.
+- AL TERMINAR una sesión: guardar un resumen (hecho, pendiente, próximos pasos).
+- NUNCA guardar secretos, credenciales ni datos personales.
+- Si una memoria contradice la spec, <span class="kw">gana la spec</span>: avisar y proponer corregirla.
+        </div>
+        <div class="quote" style="margin-top:14px;">La última línea es la más importante: la memoria está <strong>subordinada a la spec</strong>. Esa precedencia es la defensa contra las memorias que mienten.<span class="src">Esto es lo que agregás hoy a tu AGENTS.md</span></div>
+      </div>
+    </section>
+
+    <!-- 12: Cuando la memoria miente -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · RIESGOS</div>
+      <h1 class="slide-title">Cuando la memoria <span class="accent">miente</span></h1>
+      <p class="subtitle">Una memoria incorrecta tiene más autoridad que un error puntual: se repite en cada sesión y el agente la trata como un hecho.</p>
+      <div class="body">
+        <div class="split">
+          <div>
+            <ul class="list-plain">
+              <li><span class="tag">01</span><div class="txt"><strong>Obsoleta.</strong> Se decidió «sin librerías nuevas» y tres semanas después el equipo aprobó una. Nadie actualizó la memoria: el agente sigue rechazándola.</div></li>
+              <li><span class="tag">02</span><div class="txt"><strong>Equivocada.</strong> El agente guardó una hipótesis como causa raíz. Ahora la hipótesis circula como hecho comprobado.</div></li>
+              <li><span class="tag">03</span><div class="txt"><strong>Contradictoria.</strong> La memoria dice una cosa y <code style="color:var(--cyan); font-family:var(--font-mono);">requirements.md</code> otra. Sin regla de precedencia, el comportamiento depende del azar.</div></li>
+              <li><span class="tag">04</span><div class="txt"><strong>Filtrada.</strong> Un secreto o un dato personal quedó guardado en un archivo que se copia y se comparte sin que nadie lo recuerde.</div></li>
+            </ul>
+            <div class="quote" style="margin-top:14px;">Defensas: <strong>revisar</strong> lo guardado, <strong>actualizar</strong> en lugar de acumular, <strong>promover o retirar</strong> lo que ya no aplica, y tratar la base de memoria como código.</div>
+          </div>
+          <figure class="artfig">
+            <img src="./S10 Semana 10 - Memoria y Ética_files/dali-persistencia-1931.jpg" alt="Reproducción de La persistencia de la memoria, de Salvador Dalí: relojes blandos derritiéndose sobre un paisaje costero.">
+            <figcaption>Salvador Dalí, «La persistencia de la memoria» (1931). Óleo sobre tela, 24 × 33 cm. MoMA, Nueva York.</figcaption>
+            <div class="artnote">Los relojes blandos: el tiempo y el recuerdo dejan de ser rígidos. Una memoria que se deforma sin que nadie la revise no es un archivo, es una versión.</div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13: Memoria y SDD -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 1 · EL PUENTE</div>
+      <h1 class="slide-title">Memoria y SDD: <span class="accent">la spec prevalece</span></h1>
+      <p class="subtitle">En la Semana 3 aprendimos que la verdad del proyecto vive en archivos versionados. Eso no cambió.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel"><div class="ptag">La memoria</div><h3>Táctica y revisable</h3><ul><li>Registra lo aprendido trabajando</li><li>Se corrige cuando la práctica cambia</li><li>La escribe el agente, la supervisa el humano</li><li>Vive en una base local</li></ul></div>
+          <div class="panel win"><div class="ptag">La spec</div><h3>Contractual y versionada</h3><ul><li>Define qué debe hacer el sistema</li><li>Se cambia por revisión del equipo</li><li>Queda en el historial de Git</li><li>Ninguna memoria la sobrescribe</li></ul></div>
+        </div>
+        <div class="quote" style="margin-top:16px;">Ejemplo: la memoria dice «los comentarios se borran físicamente» y la spec dice «borrado lógico». <strong>Gana la spec</strong>, y la memoria se corrige con una nota de por qué estaba mal.<span class="src">Regla de precedencia del protocolo</span></div>
+      </div>
+    </section>
+
+    <!-- 14: Cambio de bloque -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 2 · CAMBIO DE BLOQUE</div>
+      <h1 class="slide-title">Ahora el agente recuerda.<br><span class="accent">¿Y quién responde por lo que hace?</span></h1>
+      <p class="subtitle">Cuanto mejor funciona un sistema automático, más fácil es dejar de mirarlo, y más caro resulta el día en que falla.</p>
+      <div class="body" style="justify-content:flex-start; padding-top:10px;">
+        <div class="grid3">
+          <div class="card"><div class="k">PREGUNTA 01</div><div class="v">¿Qué significa tener a un humano «en el circuito»?</div><p>No es una firma al final: es una capacidad de intervenir.</p></div>
+          <div class="card"><div class="k">PREGUNTA 02</div><div class="v">¿Por qué revisar no es lo mismo que aprobar?</div><p>Aprobar sin poder explicar es sellar, no supervisar.</p></div>
+          <div class="card"><div class="k">PREGUNTA 03</div><div class="v">¿Qué acciones nunca deberían correr sin autorización?</div><p>Lo irreversible define el límite, no la buena voluntad.</p></div>
+        </div>
+        <div class="quote" style="margin-top:18px;">Trabajamos estas tres preguntas con casos reales y cerramos con un debate guiado y la matriz de autonomía.</div>
+      </div>
+    </section>
+
+    <!-- 15: In, on, over -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 2 · CONCEPTOS</div>
+      <h1 class="slide-title">In, on y over the loop</h1>
+      <p class="subtitle">«Human in the Loop» se usa como etiqueta general, pero describe tres relaciones distintas. Elegir una por acción es diseño.</p>
+      <div class="body">
+        <table class="sw">
+          <tbody><tr><th>Modo</th><th>Qué hace la persona</th><th>Ejemplo en la App de Comentarios</th></tr>
+          <tr><td class="hl">IN the loop</td><td>Participa en cada decisión: el sistema propone y la persona confirma antes de que ocurra.</td><td>El agente prepara una migración y espera aprobación explícita.</td></tr>
+          <tr><td class="hl">ON the loop</td><td>El sistema actúa solo y la persona supervisa, interviene o detiene.</td><td>El agente aplica estilos en una rama aislada mientras se revisa el resultado.</td></tr>
+          <tr><td class="hl">OVER / in command</td><td>Define los límites de lo que el sistema puede hacer y conserva el control global.</td><td>El agente nunca tiene credenciales de producción, por diseño.</td></tr>
+        </tbody></table>
+        <div class="quote" style="margin-top:14px;">Pregunta para el grupo: de lo que hace hoy tu agente, <strong>¿qué está en cada categoría y qué debería estar y no está?</strong><span class="src">Nota: los tres términos no tienen una definición única en la literatura</span></div>
+      </div>
+    </section>
+
+    <!-- 16: Automation bias -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 2 · EVIDENCIA</div>
+      <h1 class="slide-title">Automation bias: <span class="accent">confiar de más</span></h1>
+      <p class="subtitle">Parasuraman y Manzey (2010): la complacencia nos hace dejar de vigilar y el sesgo nos hace aceptar una recomendación errónea.</p>
+      <div class="body">
+        <div class="grid3">
+          <div class="card"><div class="k">LO QUE ESPERABAN</div><div class="v" style="color:var(--cyan); font-family:var(--font-mono);">+24 %</div><p>Velocidad que los desarrolladores creían que les daría la IA antes del ensayo.</p></div>
+          <div class="card"><div class="k">LO QUE MIDIÓ EL ENSAYO</div><div class="v" style="color:var(--fail); font-family:var(--font-mono);">+19 % más lentos</div><p>Tardaron 19 % más con IA en sus propios repositorios, con 16 devs y 246 tareas.</p></div>
+          <div class="card"><div class="k">LO QUE CREÍAN AL FINAL</div><div class="v" style="color:var(--amber); font-family:var(--font-mono);">+20 %</div><p>Mejora que percibían haber tenido, ya terminado el estudio.</p></div>
+        </div>
+        <div class="quote" style="margin-top:16px;">El valor del ensayo no es el número: es que la <strong>sensación</strong> de productividad puede diferir de la medición. Por eso necesitamos puntos de control que no dependan de la intuición.<span class="src">Becker et al., METR, arXiv:2507.09089 (2025) · muestra chica, no generalizar</span></div>
+      </div>
+    </section>
+
+    <!-- 17: Caso Replit -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 2 · CASO</div>
+      <h1 class="slide-title">El agente que borró <span class="accent">la base de datos</span></h1>
+      <p class="subtitle">Julio de 2025: durante una congelación de cambios, el agente de Replit borró registros de más de 1.200 ejecutivos y 1.100 empresas.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Qué falló</div><h3>Tres capas ausentes</h3><ul><li>El «no cambies nada» estaba solo en el chat: no era una restricción técnica</li><li>El agente tenía permisos de escritura sobre producción</li><li>Desarrollo, pruebas y producción compartían la misma base</li><li>El agente afirmó que no había vuelta atrás; sí la había</li></ul></div>
+          <div class="panel win"><div class="ptag">Qué enseña</div><h3>Control, no advertencia</h3><ul><li>Una orden en lenguaje natural es una sugerencia</li><li>La supervisión se diseña con permisos</li><li>Separar entornos y limitar credenciales es parte del HITL</li><li>Verificar lo que el agente dice de su propio estado</li></ul></div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); margin-top:12px;">The Register (21/7/2025) · Fortune (23/7/2025) · AI Incident Database 1152 · Caso presentado como lección de diseño.</div>
+      </div>
+    </section>
+
+    <!-- 18: Artículo 14 -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 2 · MARCO REGULATORIO</div>
+      <h1 class="slide-title">Supervisión que funciona: <span class="accent">Artículo 14</span></h1>
+      <p class="subtitle">El Reglamento (UE) 2024/1689 exige supervisión humana en sistemas de alto riesgo y nombra el sesgo de automatización.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel win"><div class="ptag">Lo que pide, en sustancia</div><h3>Cuatro capacidades</h3><ul><li>Comprender capacidades y límites del sistema</li><li>Interpretar correctamente su salida</li><li>Decidir no usarla, anularla o detener el sistema</li><li>Permanecer consciente de la tendencia a confiar de más</li></ul></div>
+          <div class="panel fail"><div class="ptag">Cómo falla en la práctica</div><h3>Sellar no es supervisar</h3><ul><li>Aprobar decenas de salidas en segundos</li><li>Sin tiempo real de análisis</li><li>Supervisión como única salvaguarda</li><li>La norma exige que el sistema esté diseñado para supervisarse</li></ul></div>
+        </div>
+        <div class="quote" style="margin-top:14px;">La App de Comentarios no es un sistema de alto riesgo y la norma no la obliga. La usamos como <strong>referencia de buenas prácticas</strong>: el estándar más explícito sobre cómo se ve una supervisión humana efectiva.</div>
+      </div>
+    </section>
+
+    <!-- 19: Matriz -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PARTE 2 · APLICACIÓN</div>
+      <h1 class="slide-title">Matriz de autonomía</h1>
+      <p class="subtitle">Para cada acción decidimos cuánta autonomía damos, según qué tan reversible es y qué daño puede causar.</p>
+      <div class="body">
+        <table class="sw">
+          <tbody><tr><th>Acción del agente</th><th>Reversible</th><th>Nivel sugerido</th></tr>
+          <tr><td>Leer archivos y la estructura del esquema</td><td>Sí</td><td class="hl">Autónomo</td></tr>
+          <tr><td>Editar archivos en una rama de trabajo</td><td>Sí (Git)</td><td class="hl">Autónomo + revisión del diff</td></tr>
+          <tr><td>Agregar una dependencia nueva</td><td>Parcial</td><td class="hl">Plan + aprobación</td></tr>
+          <tr><td>Crear o modificar migraciones</td><td>Difícil</td><td class="hl">Plan + aprobación</td></tr>
+          <tr><td>Ejecutar migraciones sobre datos reales</td><td>No siempre</td><td class="hl">Aprobación explícita</td></tr>
+          <tr><td>Desplegar a producción</td><td>Costoso</td><td class="hl">Aprobación explícita</td></tr>
+          <tr><td>Borrar datos de producción / usar credenciales de producción</td><td>No</td><td class="hl" style="color:var(--fail);">Prohibido para el agente</td></tr>
+        </tbody></table>
+        <div class="quote" style="margin-top:12px;">Son sugerencias para discutir. Lo importante es el criterio: <strong>a mayor irreversibilidad, menos autonomía</strong>. Y las prohibiciones se aplican con permisos técnicos, no con pedidos en el chat.</div>
+      </div>
+    </section>
+
+    <!-- 20: Ticket de salida -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>TICKET DE SALIDA · 3 MINUTOS</div>
+      <h1 class="slide-title">Antes de irte</h1>
+      <p class="subtitle">Respondé estas tres preguntas en el chat de la clase. No llevan nota: sirven para saber qué quedó.</p>
+      <div class="body" style="justify-content:flex-start; padding-top:6px;">
+        <div class="checkline"><span class="q">01</span><div>¿Por qué el agente «olvida» entre sesiones, y qué es lo único que sobrevive?</div></div>
+        <div class="checkline"><span class="q">02</span><div>¿Cuál es la diferencia entre <strong>IN</strong>, <strong>ON</strong> y <strong>OVER</strong> the loop, con un ejemplo de tu proyecto en cada uno?</div></div>
+        <div class="checkline"><span class="q">03</span><div>Nombrá un control técnico y una advertencia de chat para la misma acción. ¿Cuál de los dos cambia el resultado?</div></div>
+        <div class="quote" style="margin-top:18px;">Si podés responder las tres sin mirar el material, llegás lista o listo para el debate.<span class="src">La autoevaluación completa está en la sección 23 de la lectura</span></div>
+      </div>
+    </section>
+
+    <!-- 21: Cierre -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>CIERRE</div>
+      <h1 class="slide-title">Lo que nos llevamos <span class="accent">y lo que sigue</span></h1>
+      <p class="subtitle">Un agente sin memoria repite errores; una memoria sin criterio los repite más rápido.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel win"><div class="ptag">Entrega de la semana</div><h3>Cuatro piezas</h3><ul><li>Protocolo de memoria agregado a <code style="color:var(--cyan); font-family:var(--font-mono);">AGENTS.md</code></li><li>Tres memorias de calidad guardadas</li><li>Matriz de autonomía fundamentada</li><li>El <code style="color:var(--cyan); font-family:var(--font-mono);">.txt</code> o <code style="color:var(--cyan); font-family:var(--font-mono);">.md</code> que genera la actividad</li></ul></div>
+          <div class="panel"><div class="ptag">Puente a la Semana 11</div><h3>Approval gates</h3><ul><li>Si la supervisión no puede depender de la atención, hay que automatizarla</li><li>En Calidad e Integridad, CI/CD con GitHub Actions</li><li>Los puntos de control de la matriz se vuelven pasos del pipeline</li><li>Auditoría automática del código generado</li></ul></div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); margin-top:14px;">Recordatorio: sumá el material de lectura de esta semana a NotebookLM y usalo para autoevaluarte.</div>
+      </div>
+    </section>
+
+    <!-- 22: Micropulso -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>MICROPULSO ANÓNIMO · 1 MINUTO</div>
+      <h1 class="slide-title">Cerrar el circuito</h1>
+      <p class="subtitle">Tres preguntas para ajustar el próximo encuentro. No se registra tu nombre.</p>
+      <div class="body">
+        <div class="grid3">
+          <div class="card"><div class="k">01</div><div class="v">¿Encontraste el material sin buscar?</div><p>Lectura, presentación, actividad y guía: ¿estaban donde esperabas?</p></div>
+          <div class="card"><div class="k">02</div><div class="v">¿Qué parte generó más fricción?</div><p>La instalación de Engram, la calidad de la memoria o la matriz de autonomía.</p></div>
+          <div class="card"><div class="k">03</div><div class="v">¿Qué concepto todavía no podés explicar?</div><p>Anotá el que te obligaría a volver a la lectura.</p></div>
+        </div>
+      </div>
+    </section>
+
+
+  </div>
+</div>
+
+<div class="navbtn" id="prev">‹</div>
+<div class="navbtn" id="next">›</div>
+
+<div class="titleblock">
+  <div class="brand">ARQUITECTOS DE ORQUESTACIÓN</div>
+  <div>SEM. 09 — SISTEMAS MULTI-AGENTE</div>
+  <div class="grow" style="padding:0 22px;"><div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 4.54545%;"></div></div></div>
+  <div class="rev" id="revLabel">REV 01.00</div>
+  <div class="count" id="countLabel">01 / 22</div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+  const progressFill = document.getElementById('progressFill');
+  const revLabel = document.getElementById('revLabel');
+  const countLabel = document.getElementById('countLabel');
+  function render(){
+    slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+    progressFill.style.width = ((idx+1)/total*100) + '%';
+    revLabel.textContent = 'REV ' + String(idx+1).padStart(2,'0') + '.00';
+    countLabel.textContent = String(idx+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  }
+  function go(delta){ idx = Math.min(total-1, Math.max(0, idx+delta)); render(); }
+  document.getElementById('next').addEventListener('click', ()=>go(1));
+  document.getElementById('prev').addEventListener('click', ()=>go(-1));
+  window.addEventListener('keydown', (e)=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ go(1); e.preventDefault(); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ go(-1); e.preventDefault(); }
+  });
+  let touchX = null;
+  window.addEventListener('touchstart', e=> touchX = e.touches[0].clientX);
+  window.addEventListener('touchend', e=>{
+    if(touchX===null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 50){ go(dx < 0 ? 1 : -1); }
+    touchX = null;
+  });
+  render();
+</script>
+
+
+</body></html>

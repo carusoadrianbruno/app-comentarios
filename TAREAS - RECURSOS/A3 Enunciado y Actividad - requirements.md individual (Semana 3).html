@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)https://admweb.com.ar/silicon/semana3/actividad/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enunciado y Actividad - requirements.md individual (Semana 3)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #6C3CE1; --bg: #FAFAFA; --bg-card: #FFFFFF; --text: #1F2937; --text-muted: #6B7280; --border: #E5E7EB; --danger: #EF4444; --success: #10B981; --accent: #F59E0B; --info: #3B82F6; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 40px 20px; }
+        .container { max-width: 860px; margin: 0 auto; }
+        .hero { background: linear-gradient(135deg, #1A1A2E, #2D1B69); color: white; padding: 50px 40px; border-radius: 16px; text-align: center; margin-bottom: 40px; }
+        .hero .badge { display: inline-block; background: var(--danger); padding: 4px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 600; margin-bottom: 14px; }
+        .hero h1 { font-size: 2rem; margin-bottom: 8px; }
+        .hero .subtitle { opacity: 0.8; font-size: 1rem; }
+        h2 { font-size: 1.5rem; margin: 40px 0 16px; color: var(--primary); }
+        h3 { font-size: 1.15rem; margin: 24px 0 10px; }
+        p { margin-bottom: 14px; }
+        .callout { padding: 20px 24px; border-radius: 10px; margin: 20px 0; font-size: 0.95rem; line-height: 1.7; }
+        .callout.info { background: #EFF6FF; border-left: 4px solid var(--info); }
+        .callout.warning { background: #FEF3C7; border-left: 4px solid var(--accent); }
+        .callout.danger { background: #FEF2F2; border-left: 4px solid var(--danger); }
+        .callout.success { background: #ECFDF5; border-left: 4px solid var(--success); }
+        .timer-box { background: linear-gradient(135deg, var(--danger), #B91C1C); color: white; padding: 24px 32px; border-radius: 14px; text-align: center; margin: 24px 0; }
+        .timer-box .time { font-size: 2.8rem; font-weight: 800; display: block; margin-bottom: 4px; }
+        .timer-box .label { font-size: 0.95rem; opacity: 0.9; }
+        .step-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 16px 0; }
+        .step-box.danger { border-color: var(--danger); background: #FEF2F2; }
+        .step-box.success { border-color: var(--success); background: #ECFDF5; }
+        .step-box.accent { border-color: var(--accent); background: #FFFBEB; }
+        .step-box.info { border-color: var(--info); background: #EFF6FF; }
+        ol, ul { padding-left: 24px; margin-bottom: 14px; }
+        li { margin-bottom: 8px; }
+        .checklist { list-style: none; padding-left: 0; }
+        .checklist li { padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; transition: border-color 0.2s; }
+        .checklist li:hover { border-color: var(--primary); }
+        .checklist li::before { content: "\2610"; font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+        .checklist li.checked::before { content: "\2611"; color: var(--success); }
+        .checklist li.checked { background: #ECFDF5; border-color: var(--success); }
+        .code-block { background: #1E1E2E; color: #CDD6F4; padding: 44px 20px 16px; border-radius: 8px; font-family: 'Cascadia Code', monospace; font-size: 0.88rem; line-height: 1.6; margin: 12px 0; overflow-x: auto; position: relative; }
+        .code-block pre.code { margin: 0; padding: 0; background: none; font: inherit; white-space: pre-wrap; word-break: break-word; }
+        .btn-copiar { position: absolute; top: 8px; right: 8px; background: #2A2A50; color: #CDD6F4; border: 1px solid #4C4E8F; border-radius: 6px; padding: 4px 12px; font-size: 0.76rem; cursor: pointer; font-family: system-ui, sans-serif; transition: background 0.2s; z-index: 2; }
+        .btn-copiar:hover { background: #3B3D75; }
+        .code-block .comment { color: #6C7086; }
+        .code-block .string { color: #A6E3A1; }
+        .code-block .cmd { color: #89B4FA; }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+        th, td { padding: 12px 16px; border: 1px solid var(--border); text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) td { background: #F9FAFB; }
+        td input { width: 100%; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 0.95rem; outline: none; padding: 4px; }
+        td input::placeholder { color: var(--text-muted); }
+        .phase { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; }
+        .phase-time { font-family: monospace; font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.9rem; }
+        .phase-desc { color: var(--text-muted); font-size: 0.95rem; }
+        .footer { margin-top: 48px; padding-top: 20px; border-top: 2px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+        .field-group { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 16px 0; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px; }
+        .field-row-1 { grid-template-columns: 1fr; }
+        label.field { display: block; margin-bottom: 16px; }
+        label.field:last-child { margin-bottom: 0; }
+        label.field .lbl { display: block; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        label.field input[type="text"], label.field textarea {
+            width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            padding: 10px 14px; border-radius: 8px; font-family: inherit; font-size: 0.95rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        label.field input:focus, label.field textarea:focus { border-color: var(--primary); }
+        label.field textarea { min-height: 80px; resize: vertical; }
+        .question { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+        .question .q-num { background: var(--accent); color: white; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+        .question .qt { color: var(--text); font-size: 0.95rem; line-height: 1.6; padding-top: 2px; }
+        .resumen { font-family: monospace; font-weight: 700; color: var(--primary); margin: 10px 0; font-size: 1rem; }
+        .btn-export {
+            display: block; width: 100%; background: var(--primary); color: white; border: none;
+            padding: 18px 24px; border-radius: 10px; cursor: pointer;
+            font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn-export:hover { background: #5A2DC5; }
+        .btn-export:active { transform: translateY(1px); }
+        .btn-desc { text-align: center; margin-top: 12px; font-size: 0.82rem; color: var(--text-muted); }
+        .nota-descarga { margin-top: 16px; padding: 14px 18px; border: 1px dashed var(--success); border-radius: 8px; font-size: 0.88rem; color: var(--success); display: none; }
+        .nota-descarga.visible { display: block; }
+        .divider { border: none; border-top: 3px dashed var(--border); margin: 56px 0; }
+        @media print { .hero { background: #333 !important; -webkit-print-color-adjust: exact; } .timer-box { background: #333 !important; -webkit-print-color-adjust: exact; } .code-block { background: #1E1E2E !important; -webkit-print-color-adjust: exact; padding-top: 16px; } .btn-copiar { display: none; } .step-box, .phase { break-inside: avoid; } }
+        @media (max-width: 640px) { .field-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<nav class="nav-cruzada" style="position: fixed; top: 0; left: 0; right: 0; background: #1A1A2E; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; z-index: 1000; font-family: system-ui, sans-serif; font-size: 0.85rem;">
+    <div><a href="https://admweb.com.ar/silicon/semana3/lectura/index.html" style="color: #8B5CF6; text-decoration: none; padding: 6px 14px; border-radius: 6px;">📖 Material de lectura</a></div>
+    <div style="color: white; font-weight: 600;">📝 Enunciado y Actividad — Semana 3</div>
+    <div><a href="https://admweb.com.ar/silicon/semana3/presentacion/index.html" style="color: #8B5CF6; text-decoration: none; padding: 6px 14px; border-radius: 6px;">Presentación →</a></div>
+</nav>
+
+<div class="hero" style="margin-top: 50px;">
+    <span class="badge">Tarea — Semana 3</span>
+    <h1>📝 requirements.md individual</h1>
+    <p class="subtitle">Escribir y entregar tu propia versión del requirements.md de la App de Comentarios, sin código</p>
+    <p style="margin-top: 16px; opacity: 0.7; font-size: 0.85rem;">Para hacer en casa — 45-60 min — en Markdown (.md)</p>
+</div>
+
+<!-- ===== ENUNCIADO: QUÉ VAS A HACER ===== -->
+<h2>🎯 Qué vas a hacer</h2>
+<p>En clase redactamos el requirements.md de forma <strong>colaborativa</strong>: cada equipo aportó features de su dominio y el docente consolidó el documento único proyectado. Ahora vas a hacerlo <strong>individual</strong>:</p>
+
+<p>Vas a escribir <strong>tu propia versión completa del requirements.md</strong> de la App de Comentarios como archivo Markdown. Tu versión puede (y debe) incorporar las correcciones de la puesta en común, pero es <strong>tuya</strong>: se nota cuándo alguien copió el modelo y cuándo entendió el proceso.</p>
+
+<div class="callout warning">
+    <strong>Regla de oro del entregable:</strong> el requirements.md <strong>NO contiene código</strong>. Si necesitás describir cómo se guarda algo... no lo describas: eso es architect.md (Semana 4). Si mientras escribís sentís la tentación de armar la tabla SQL, escribí una nota en la sección 7 "Pendientes para Semana 4" y seguí de largo.
+</div>
+
+<!-- ===== ENUNCIADO: QUÉ ENTREGAR ===== -->
+<h2>📦 Qué entregar</h2>
+<div class="step-box success">
+    <ul>
+        <li>Tu <strong>requirements.md</strong> (archivo .md, no .docx, no PDF) de la App de Comentarios, completo.</li>
+        <li>Las <strong>3 features</strong>: F-COM-001 (comentario), F-COM-002 (listado) y F-RES-001 (respuesta), cada una con sus criterios de aceptación.</li>
+        <li>Al menos <strong>4 reglas de negocio</strong> (RN-001 a RN-004) consistentes con tus features.</li>
+        <li>Tu sección de <strong>alcance</strong> con DENTRO y FUERA de la v1.</li>
+        <li>Al menos <strong>2 "correctivos" de la puesta en común</strong> incorporados y marcados con un comentario <code>&lt;!-- corregido por: ... --&gt;</code> o una nota en el documento. Esto demuestra que prestaste atención en clase.</li>
+    </ul>
+    <p style="margin-bottom: 0;">Traé el archivo en un pendrive o en la nube a la <strong>próxima clase</strong>: lo revisaremos en el arranque y lo usaremos como materia prima del architect.md.</p>
+</div>
+
+<div class="callout danger">
+    <strong>⚠️ Importante:</strong> la entrega es <strong>presencial</strong>. No hay que subir nada a la plataforma: alcanza con traer tu archivo a la clase. No dejes para último momento: la redacción de criterios bien hecha lleva tiempo.
+</div>
+
+<!-- ===== ENUNCIADO: TUTORIAL PASO A PASO ===== -->
+<h2>🧭 Tutorial paso a paso</h2>
+
+<div class="callout info">
+    <strong>💡 Cómo usar este tutorial:</strong> seguí los pasos <strong>en orden</strong>. Cada paso termina con una <strong>✓ Verificación</strong>: si la cumplís, avanzá tranquilo. Si algo falla, releé el paso o consultá la lectura de la semana.
+</div>
+
+<div class="step-box">
+    <h3>Paso 1 — Prepará tu espacio de trabajo (5 min)</h3>
+    <p>Creá una carpeta <code>requisitos/</code> dentro de tu proyecto de la App de Comentarios (o en tu carpeta de alumno). Dentro, un archivo vacío llamado <code>requirements.md</code>.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> tenés el archivo <code>requirements.md</code> creado.</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 2 — Copiá la estructura base (5 min)</h3>
+    <p>Copiá al archivo la plantilla de estructura que vimos en clase (la tenés en la <a href="https://admweb.com.ar/silicon/semana3/lectura/index.html">lectura</a>, sección "Estructura del requirements.md", y en <a href="https://admweb.com.ar/silicon/semana3/actividad/requirements.md">requirements.md</a> en esta misma carpeta): 1. Contexto, 2. Glosario, 3. Entidades, 4. Reglas, 5. Features, 6. Alcance, 7. Pendientes.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> tu archivo tiene las 7 secciones como encabezados (## 1. hasta ## 7.).</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 3 — Escribí el contexto y el glosario (5 min)</h3>
+    <p>En la sección 1, describí la app en 2-3 oraciones (¿qué es? ¿quién la usa? ¿para qué?). En la sección 2, definí los términos: comentario, respuesta, autor. Recordá: el glosario hace que el agente hable tu idioma.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> un compañero puede leer tu contexto y entender qué hace la app en menos de 30 segundos.</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 4 — Listá las entidades (10 min)</h3>
+    <p>En la sección 3, definí las entidades <strong>Comentario</strong> y <strong>Respuesta</strong> con sus atributos y la relación entre ellas. Antes de escribir, preguntate: ¿qué características de un comentario importan para el negocio? (autor, contenido, fecha...). Si un atributo no tiene uso de negocio, no lo listes.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> tu sección 3 tiene 2 entidades con sus atributos y, al menos, la relación "un comentario puede tener muchas respuestas".</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 5 — Definí las reglas de negocio (10 min)</h3>
+    <p>En la sección 4, escribí al menos <strong>4 reglas</strong> con identificación <code>RN-00x</code>. Tip: pensá en los "sí o no" invariantes de tu app. Nada de "el sistema debería". Recordá que una regla gobierna varias features: por eso va separada.</p>
+    <div class="callout warning">
+        <strong>Los tres tipos que no te pueden faltar:</strong>
+        <ul>
+            <li>Una de <strong>límite</strong> (longitud máxima de texto)</li>
+            <li>Una de <strong>validez</strong> (no se puede guardar vacío)</li>
+            <li>Una de <strong>estructura</strong> (las respuestas son de 1 nivel)</li>
+        </ul>
+    </div>
+    <div class="callout success"><strong>✓ Verificación:</strong> tenés 4+ reglas, todas numeradas RN-00x y todas son proposiciones verificables (se puede decir "se cumple / no se cumple").</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 6 — Redactá las 3 features (el plato principal, 15 min)</h3>
+    <p>En la sección 5, escribí las features <strong>F-COM-001</strong> (crear comentario), <strong>F-COM-002</strong> (listar comentarios) y <strong>F-RES-001</strong> (responder a comentario). Cada feature tiene:</p>
+    <div class="code-block">
+        <button class="btn-copiar" onclick="copiarPrompt(this)">📋 Copiar</button>
+        <pre class="code"><span class="comment">### F-COM-001: Crear un comentario</span>
+
+<span class="string">Como lector, quiero escribir un comentario, para compartir mi opinión.</span>
+
+<span class="comment">Criterios de aceptación:</span>
+- <span class="cmd">CA-1.</span> <span class="string">Dado que ... , cuando ... , entonces ...</span>
+- <span class="cmd">CA-2.</span> <span class="string">Dado que ... , cuando ... , entonces ...</span>
+- <span class="cmd">CA-3.</span> <span class="string">Dado que ... , cuando ... , entonces ...</span></pre>
+    </div>
+    <p><strong>Requisitos por feature:</strong> 1 historia (Como/quiere/para), al menos <strong>3 criterios de aceptación</strong>, y una línea "Fuera de alcance de esta feature".</p>
+    <div class="callout warning">
+        <strong>Control de calidad GWT:</strong> repasá cada criterio y verificate con la checklist: ¿tiene precondición (dado), acción (cuando) y resultado verificable (entonces)? ¿Cubrí camino feliz + límite + vacío? ¿Evité "debería", "rápido", "fácil"?
+    </div>
+    <div class="callout success"><strong>✓ Verificación:</strong> cada feature tiene ID, historia completa, 3+ criterios GWT y su línea de fuera de alcance.</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 7 — Redactá el alcance (5 min)</h3>
+    <p>En la sección 6, escribí qué está DENTRO del alcance (v1) y qué queda FUERA (mínimo: autenticación, edición/borrado, moderación, likes). Este es el paso más corto y el más olvidado — no lo saltees.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> la sección 6 tiene ambos sublistados (DENTRO / FUERA) con al menos 3 ítems cada uno.</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 8 — La prueba del colega (10 min, la parte más importante)</h3>
+    <p>Pasale tu <code>requirements.md</code> a un compañero (por chat o mostrándole el archivo) y pedile que escriba <strong>el comportamiento de la app sin ver tu implementación</strong>. Cada duda que tenga ("¿y si el texto supera el límite?", "¿de dónde sale el nombre del autor?") es una ambigüedad en tu spec.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> tu compañero describió el comportamiento de las 3 features sin ambigüedades, tal como vos lo pensaste.</div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 9 — Checklist final y envío (5 min)</h3>
+    <p>Antes de considerarla lista, pasá tu spec por la <strong>checklist SDD de 8 puntos</strong> (sección 10 de la lectura). Si todo pasa, guardá el archivo y traelo a la próxima clase.</p>
+    <div class="callout success"><strong>✓ Verificación:</strong> la checklist completa está marcada en tu copia y el archivo <code>requirements.md</code> está guardado.</div>
+</div>
+
+<!-- ===== ENUNCIADO: DESAFÍO EXTRA ===== -->
+<h2>🚀 Desafío extra (opcional)</h2>
+<div class="step-box accent">
+    <p>Completá la feature <strong>F-MOD-001: Borrar un comentario ofensivo</strong> (moderación). Es la más difícil porque te obliga a definir un <strong>rol moderador</strong> sin construir autenticación en la v1. ¿Cómo lo resolvés?</p>
+    <div class="callout warning">Pista: podés definir la regla de negocio <code>RN-005</code> "solo un moderador puede borrar" y aclarar en "fuera de alcance" que la verificación del rol se resuelve en Semana 4 (architect.md). La v1 no necesita el login: basta con la regla declarada.</div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== PARTE PRÁCTICA DE LA CLASE ===== -->
+<h2>📋 Parte práctica de la clase <small style="font-size:0.9rem; color:var(--text-muted); font-weight:400;">(actividad en aula — quedará registrada en el servidor)</small></h2>
+
+<!-- ===== DATOS DEL ESTUDIANTE ===== -->
+<h3>Tus datos</h3>
+<div class="field-group">
+    <div class="field-row field-row-1">
+        <label class="field"><span class="lbl">Nombre y apellido</span>
+            <input type="text" id="nombre" placeholder="Ej: Juan Pérez">
+        </label>
+    </div>
+    <div class="field-row">
+        <label class="field"><span class="lbl">Fecha</span>
+            <input type="text" id="fecha" placeholder="Ej: 18/09/2026">
+        </label>
+        <label class="field"><span class="lbl">Grupo / Equipo</span>
+            <input type="text" id="grupo" placeholder="Ej: Grupo A — Comentarios">
+        </label>
+    </div>
+</div>
+
+<!-- ===== CRONOGRAMA ===== -->
+<h3>Cronograma de la actividad en clase</h3>
+<p>Esta actividad se ejecuta en la segunda parte de la clase (minutos 1:05 a 1:50):</p>
+
+<div class="phase"><div class="phase-time">1:05 - 1:10</div><div class="phase-desc">Armado de equipos y asignación de dominios (Comentarios / Respuestas / Moderación)</div></div>
+<div class="phase"><div class="phase-time">1:10 - 1:25</div><div class="phase-desc"><strong>Redacción de features</strong> (15 min) — cada equipo escribe 2 features completas de su dominio</div></div>
+<div class="phase"><div class="phase-time">1:25 - 1:40</div><div class="phase-desc">Puesta en común: revisión con la checklist SDD y detección de ambigüedades</div></div>
+<div class="phase"><div class="phase-time">1:40 - 1:45</div><div class="phase-desc">Consolidación del requirements.md único de la clase (proyectado por el docente)</div></div>
+<div class="phase"><div class="phase-time">1:45 - 1:50</div><div class="phase-desc">Guardado individual del trabajo y preparación del enunciado para casa</div></div>
+
+<!-- ===== OBJETIVO ===== -->
+<h3>Objetivo de la actividad</h3>
+<div class="step-box danger">
+    <p><strong>Experimentar el proceso completo de especificación</strong> sobre un proyecto real: convertir un pedido vago ("una app de comentarios") en un requirements.md con features, criterios de aceptación, entidades, reglas de negocio y alcance.</p>
+    <p style="margin-bottom: 0;">Trabajamos en equipo y con la clase entera porque <strong>escribir specs es un deporte colectivo</strong>: la ambigüedad se ve cuando otro la lee. La regla de oro: <strong>nadie escribe código</strong> durante toda la actividad.</p>
+</div>
+
+<div class="timer-box">
+    <span class="time">⏱ 45 min</span>
+    <span class="label">Duración total de la actividad — desde el armado de equipos hasta el guardado</span>
+</div>
+
+<!-- ===== PREREQUISITOS ===== -->
+<h3>Prerequisitos</h3>
+<div class="step-box info">
+    <p>Antes de empezar, verificá que tengas:</p>
+    <ul>
+        <li>La <strong>lectura de la Semana 3</strong> leída (en especial las secciones de anatomía de feature, GWT, entidades y checklist)</li>
+        <li>El esqueleto de <code>requirements.md</code> visto en el material (sección 11) a mano o guardado</li>
+        <li>Una <strong>hoja de trabajo</strong> (papel) para redactar el borrador de las features antes de pasarlas al formulario</li>
+        <li>Acceso a la <a href="https://admweb.com.ar/silicon/app-comentarios/index.php" target="_blank">App de Comentarios</a> local con XAMPP encendido, para tener el contexto visual (opcional pero recomendado)</li>
+    </ul>
+</div>
+
+<!-- ===== INSTRUCCIONES ===== -->
+<h3>Instrucciones paso a paso</h3>
+
+<div class="step-box">
+    <h3>Paso 1 — Armado de equipos y dominios (5 min)</h3>
+    <p>El docente forma equipos de 2 o 3 personas. Cada equipo recibe un <strong>dominio</strong> del que es responsable en el requirements.md:</p>
+    <table>
+        <thead>
+            <tr><th>Dominio</th><th>Ejemplos de features a cargo</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Comentarios</strong></td><td>Crear comentario, listar comentarios, validaciones de contenido (F-COM-000)</td></tr>
+            <tr><td><strong>Respuestas</strong></td><td>Responder a un comentario, anidamiento de 1 nivel, validaciones (F-RES-000)</td></tr>
+            <tr><td><strong>Moderación</strong> <small>(extension)</small></td><td>Borrado de comentarios ofensivos, rol moderador, reportes (F-MOD-000)</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="step-box">
+    <h3>Paso 2 — Redactá 2 features completas (15 min)</h3>
+    <p>Cada equipo redacta en su hoja de trabajo <strong>al menos 2 features</strong> de su dominio. Cada feature tiene las tres partes obligatorias:</p>
+    <div class="code-block"><span class="comment"># Plantilla por feature</span>
+
+<span class="string">### F-XXX-000: &lt;título corto&gt;
+Como &lt;rol&gt;, quiero &lt;acción&gt;, para &lt;beneficio&gt;.
+
+Criterios de aceptación
+- CA-1. Dado que &lt;precondición&gt;, cuando &lt;acción&gt;, entonces &lt;resultado verificable&gt;.</span></div>
+    <div class="callout warning">
+        <strong>Recordatorio anti-alucinación:</strong> cada criterio tiene que ser verificable mirando la pantalla o la base de datos. Si un criterio contiene "rápido", "fácil" o "debería", reescribilo. Y NO escribas tablas de base de datos ni código: eso es architect.md (Semana 4).
+    </div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 3 — Cada equipo carga sus features en la tabla de abajo</h3>
+    <p>Completá la tabla con las features del dominio de tu equipo. El docente las proyectará una por una en la puesta en común.</p>
+    <div class="callout info">
+        <strong>Dinámica de revisión:</strong> cuando se proyecte tu feature, el resto de la clase la "ataca" con la checklist SDD. Escuchá los aportes sin defender tu redacción: cada corrección en la puesta en común es una ambigüedad menos para la app.
+    </div>
+</div>
+
+<div class="step-box">
+    <h3>Paso 4 — Puesta en común: revisión con la checklist (15 min)</h3>
+    <p>El docente proyecta cada feature y la clase entera la revisa contra la <strong>checklist SDD de 8 puntos</strong>:</p>
+    <ul class="checklist" id="checklist">
+        <li onclick="toggle(this)">¿Tiene ID único (F-XXX-000)?</li>
+        <li onclick="toggle(this)">¿Tiene historia de usuario completa (Como / quiero / para)?</li>
+        <li onclick="toggle(this)">¿Tiene criterios de aceptación en formato Given/When/Then? (no un "debería...")</li>
+        <li onclick="toggle(this)">¿Los criterios son verificables en pantalla o base de datos? (no "rápido", "fácil")</li>
+        <li onclick="toggle(this)">¿Cubre casos límite (vacío, máximo, inválido)? ¿o solo el camino feliz?</li>
+        <li onclick="toggle(this)">¿No incluye código, tablas SQL ni decisiones técnicas? (eso es architect.md)</li>
+        <li onclick="toggle(this)">¿Respetan las reglas de negocio del documento (RN-001 a RN-00x)?</li>
+        <li onclick="toggle(this)">¿Un colega podría leerla y reproducir el comportamiento sin preguntar?</li>
+    </ul>
+    <p class="resumen">Puntos aprobados en la revisión: <span id="cont1">0</span> / 8</p>
+</div>
+
+<div class="step-box">
+    <h3>Paso 5 — Consolidación del requirements.md de la clase (5 min)</h3>
+    <p>El docente arma <strong>en vivo</strong>, proyectado, el requirements.md único de la clase fusionando los aportes de todos los equipos. Los conflictos entre dominios se resuelven con las reglas de negocio — si dos equipos describen la misma regla distinto, se discute y se unifica. Ese documento es el <strong>punto de partida de tu entregable individual</strong>.</p>
+</div>
+
+<!-- ===== TABLA DE FEATURES DEL DOMINIO ===== -->
+<h2>Features del dominio de mi equipo</h2>
+<p>Completá una fila por feature. Agregá tantas filas como features tenga tu dominio (<code data-k="rowcount">2</code> por defecto; 3 para Moderación).</p>
+
+<table id="tabla-features">
+    <thead>
+        <tr><th style="width:100px;">ID</th><th>Historia de usuario</th><th>Alcance (fuera de alcance de la feature)</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><input data-k="id1" placeholder="F-COM-001"></td>
+            <td><input data-k="historia1" placeholder="Como ..., quiero ..., para ..."></td>
+            <td><input data-k="fuera1" placeholder="Ej: borrado NO es parte de esta feature (F-MOD)"></td>
+        </tr>
+        <tr>
+            <td><input data-k="id2" placeholder="F-COM-002"></td>
+            <td><input data-k="historia2" placeholder="Como ..., quiero ..., para ..."></td>
+            <td><input data-k="fuera2" placeholder="Ej: paginación NO es parte de esta feature"></td>
+        </tr>
+        <tr>
+            <td><input data-k="id3" placeholder="(opcional) F-MOD-001"></td>
+            <td><input data-k="historia3" placeholder="Solo si tu dominio es Moderación"></td>
+            <td><input data-k="fuera3" placeholder="..."></td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout info">
+    <strong>💡 Tip:</strong> la historia con el formato <em>"Como … quiero … para …"</em> es la que le da contexto al agente para tomar decisiones de sentido común. No la saltees: sin el "para", la IA falta contexto y completa con su promedio.
+</div>
+
+<!-- ===== CRITERIOS DE ACEPTACIÓN ===== -->
+<h2>Criterios de aceptación (Given / When / Then)</h2>
+<p>Para la feature principal de tu dominio, redactá los criterios de aceptación. Uno por línea, en el formato:</p>
+<label class="field"><span class="lbl">Criterios de la Feature 1 (uno por línea)</span>
+    <textarea id="criterios1" style="min-height:130px;" placeholder="CA-1. Dado que ... , cuando ... , entonces ...
+CA-2. Dado que ... , cuando ... , entonces ...
+CA-3. Dado que ... , cuando ... , entonces ..."></textarea>
+</label>
+<label class="field"><span class="lbl">Criterios de la Feature 2 (uno por línea)</span>
+    <textarea id="criterios2" style="min-height:130px;" placeholder="CA-1. Dado que ... , cuando ... , entonces ...
+CA-2. Dado que ... , cuando ... , entonces ...
+CA-3. Dado que ... , cuando ... , entonces ..."></textarea>
+</label>
+
+<div class="callout warning">
+    <strong>Recordatorio de la revisión:</strong> 3 tipos de criterios mínimos por feature: <strong>camino feliz</strong> (todo sale bien), <strong>límite/validación</strong> (máx. 500 caracteres, vacío) y <strong>estado vacío</strong> (¿qué veo cuando no hay comentarios?).
+</div>
+
+<!-- ===== REGLAS DE NEGOCIO DEL DOMINIO ===== -->
+<h2>Reglas de negocio del dominio</h2>
+<p>Escribí las reglas de negocio que gobiernan tu dominio. Recordá: <strong>una regla vive afuera de las features</strong> porque aplica a varias a la vez. Formato: <code>RN-00x texto</code>.</p>
+<label class="field"><span class="lbl">Reglas de negocio (una por línea)</span>
+    <textarea id="reglas" style="min-height:110px;" placeholder="RN-001 El contenido de un comentario o respuesta nunca supera los 500 caracteres.
+RN-002 Un comentario o respuesta vacío (solo espacios) nunca se guarda.
+RN-003 ..."></textarea>
+</label>
+
+<div class="callout info">
+    <strong>Tip del curso:</strong> fijate que la RN-001 la manejan tanto el dominio Comentarios como Respuestas. Por eso va como regla global, no adentro de una feature: cuando cambie el límite, se cambia una sola vez.
+</div>
+
+<!-- ===== ALCANCE DEL DOMINIO ===== -->
+<h2>Alcance de mi dominio</h2>
+<label class="field"><span class="lbl">DENTRO del alcance de mi dominio (v1)</span>
+    <textarea id="dentro" style="min-height:60px;" placeholder="Ej: creación de comentarios, listado, respuestas de 1 nivel"></textarea>
+</label>
+<label class="field"><span class="lbl">FUERA del alcance de mi dominio (futuras versiones)</span>
+    <textarea id="afuera" style="min-height:60px;" placeholder="Ej: edición/borrado, likes, moderación, paginación, login"></textarea>
+</label>
+
+<!-- ===== REFLEXIÓN ===== -->
+<h2>Reflexión al cierre de la actividad</h2>
+<div class="step-box accent">
+    <div class="question"><span class="q-num">Q1</span><div class="qt"><strong>¿Qué ambigüedad detectó en tu feature la puesta en común que no habías visto? ¿Cómo la fraseamos al final?</strong></div></div>
+    <label class="field"><textarea id="reflex1" placeholder="Escribí tu respuesta..."></textarea></label>
+
+    <div class="question"><span class="q-num">Q2</span><div class="qt"><strong>¿Qué fue lo más difícil de escribir los criterios de aceptación?</strong> ¿Por qué creés que cuesta pasar de "debería poder…" a "dado que… cuando… entonces…"?</div></div>
+    <label class="field"><textarea id="reflex2" placeholder="Escribí tu respuesta..."></textarea></label>
+
+    <div class="question"><span class="q-num">Q3</span><div class="qt"><strong>Si esta spec se la diéramos ahora a una IA (OpenCode, por ejemplo), ¿en qué puntos creés que se "tomaría licencias"?</strong> ¿En cuáles puntos de tu dominio la spec sigue dejando espacio para la interpretación?</div></div>
+    <label class="field"><textarea id="reflex3" placeholder="Escribí tu respuesta..."></textarea></label>
+
+    <div class="question"><span class="q-num">Q4</span><div class="qt"><strong>¿Qué aprendiste sobre el trabajo colaborativo de escribir specs?</strong> ¿Por qué el otro (compañero/clase) ve la ambigüedad que uno no ve?</div></div>
+    <label class="field"><textarea id="reflex4" placeholder="Escribí tu respuesta..."></textarea></label>
+</div>
+
+<!-- ===== EXPORTAR ===== -->
+<h2>Exportar mi trabajo</h2>
+<div class="field-group">
+    <p>Guardá un archivo <strong>.txt</strong> con todas tus respuestas en el servidor para entregar al docente. Este archivo es tu <strong>registro de la actividad</strong>; el requirements.md final consolidado se entrega como tarea (ver enunciado).</p>
+    <button class="btn-export" onclick="exportarTxt()">💾 Guardar respuestas en el servidor</button>
+    <div class="btn-desc">El archivo se guardará en la carpeta entregas/ del servidor.</div>
+    <div class="nota-descarga" id="nota">✓. Archivo guardado correctamente.</div>
+</div>
+
+<!-- ===== CROSS-LINKS ===== -->
+<h2>Relación con el material de la clase</h2>
+<div class="callout info">
+    <strong>📚 Secciones del material de lectura relacionadas:</strong>
+    <ul style="margin-top: 8px; margin-bottom: 0;">
+        <li><strong>Anatomía de una feature</strong> — las 3 partes obligatorias de toda feature (ID + historia + criterios).</li>
+        <li><strong>Criterios con Given/When/Then</strong> — el formato de los criterios de aceptación y los tipos a cubrir.</li>
+        <li><strong>Entidades y reglas de negocio</strong> — qué es una regla (RN-xxx) y por qué va afuera de las features.</li>
+        <li><strong>Checklist SDD de 8 puntos</strong> — la herramienta de la puesta en común.</li>
+        <li><strong>Caso de estudio</strong> — el esqueleto del requirements.md de la App de Comentarios.</li>
+    </ul>
+</div>
+
+<!-- ===== CIERRE ===== -->
+<h2>🎓 Creditos y cierre</h2>
+<div class="step-box success">
+    <ul>
+        <li>El requirements.md es tu <strong>primer artefacto de SDD</strong>: un contrato que la IA (y tus compañeros) puede respetar.</li>
+        <li>En la próxima clase lo usamos como entrada del <strong>architect.md</strong> (Semana 4): el documento no se tira, se transforma.</li>
+        <li>Recordá: la calidad de tu spec determina la calidad del código que va a generar tu agente. Es el mejor fruto del árbol de esta semana.</li>
+    </ul>
+    <p style="margin-bottom: 0;">¡Buen trabajo! 👏</p>
+</div>
+
+<div class="footer">
+    <p><strong>Trayecto: Arquitectos de Orquestación e Ingeniería IA</strong></p>
+    <p>Mgter. Ing. Agustín Encina · Semana 3 · 2026</p>
+</div>
+
+</div>
+
+<script>
+function toggle(el) {
+    el.classList.toggle('checked');
+    actualizarContadores();
+}
+
+function actualizarContadores() {
+    var total = document.getElementById('checklist').children.length;
+    var marcados = document.querySelectorAll('#checklist li.checked').length;
+    document.getElementById('cont1').textContent = marcados;
+}
+
+function valor(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+}
+
+function copiarPrompt(boton) {
+    var pre = boton.parentElement.querySelector('pre.code');
+    var texto = pre ? pre.innerText : '';
+    var ok = function() {
+        boton.textContent = '✓ Copiado';
+        setTimeout(function() { boton.textContent = '📋 Copiar'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(ok, function() { copiarPromptLegacy(texto, ok); });
+    } else {
+        copiarPromptLegacy(texto, ok);
+    }
+}
+
+function copiarPromptLegacy(texto, ok) {
+    var ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    ok();
+}
+
+function exportarTxt() {
+    var ahora = new Date();
+
+    var nombre = valor('nombre').replace(/\s+/g, '_') || 'estudiante';
+
+    var total = document.getElementById('checklist').children.length;
+    var marcados = document.querySelectorAll('#checklist li.checked').length;
+
+    var checklist = [];
+    document.querySelectorAll('#checklist li').forEach(function(li, i) {
+        var estado = li.classList.contains('checked') ? '[X]' : '[ ]';
+        checklist.push(estado + ' ' + (i+1) + '. ' + li.textContent.trim());
+    });
+
+    var features = [];
+    for (var i = 1; i <= 3; i++) {
+        var id = document.querySelector('[data-k="id' + i + '"]').value.trim();
+        var historia = document.querySelector('[data-k="historia' + i + '"]').value.trim();
+        var fuera = document.querySelector('[data-k="fuera' + i + '"]').value.trim();
+        if (id || historia || fuera) {
+            features.push('  Feature ' + i + ':');
+            features.push('    ID:      ' + (id || '-'));
+            features.push('    Historia: ' + (historia || '-'));
+            features.push('    Fuera de alcance: ' + (fuera || '-'));
+        }
+    }
+
+    var lineas = [];
+    lineas.push('============================================================');
+    lineas.push(' ACTIVIDAD - REDACCION COLABORATIVA DEL REQUIREMENTS.MD (Semana 3)');
+    lineas.push(' Trayecto: Arquitectos de Orquestacion e Ingenieria IA');
+    lineas.push('============================================================');
+    lineas.push('');
+    lineas.push('DATOS DEL ESTUDIANTE');
+    lineas.push('  Nombre y apellido : ' + (valor('nombre') || '-'));
+    lineas.push('  Fecha             : ' + (valor('fecha') || '-'));
+    lineas.push('  Grupo / Equipo    : ' + (valor('grupo') || '-'));
+    lineas.push('');
+    lineas.push('FEATURES DEL DOMINIO');
+    if (features.length) { features.forEach(function(f) { lineas.push(f); }); }
+    else { lineas.push('  (sin features completadas)'); }
+    lineas.push('');
+    lineas.push('CRITERIOS DE ACEPTACION (Given/When/Then)');
+    lineas.push('  Feature 1:');
+    lineas.push('  ' + (valor('criterios1').replace(/\r?\n/g, '\n  ') || '-'));
+    lineas.push('  Feature 2:');
+    lineas.push('  ' + (valor('criterios2').replace(/\r?\n/g, '\n  ') || '-'));
+    lineas.push('');
+    lineas.push('REGLAS DE NEGOCIO DEL DOMINIO');
+    lineas.push('  ' + (valor('reglas').replace(/\r?\n/g, '\n  ') || '-'));
+    lineas.push('');
+    lineas.push('ALCANCE DE MI DOMINIO');
+    lineas.push('  DENTRO del alcance:');
+    lineas.push('  ' + (valor('dentro').replace(/\r?\n/g, '\n  ') || '-'));
+    lineas.push('  FUERA del alcance:');
+    lineas.push('  ' + (valor('afuera').replace(/\r?\n/g, '\n  ') || '-'));
+    lineas.push('');
+    lineas.push('CHECKLIST SDD DE LA REVISION (' + marcados + ' de ' + total + ')');
+    checklist.forEach(function(s) { lineas.push('  ' + s); });
+    lineas.push('');
+    lineas.push('REFLEXION');
+    lineas.push('  Q1: ' + (valor('reflex1') || '-'));
+    lineas.push('  Q2: ' + (valor('reflex2') || '-'));
+    lineas.push('  Q3: ' + (valor('reflex3') || '-'));
+    lineas.push('  Q4: ' + (valor('reflex4') || '-'));
+    lineas.push('');
+    lineas.push('============================================================');
+    lineas.push(' Generado: ' + ahora.toLocaleString('es-AR'));
+    lineas.push('============================================================');
+
+    var contenido = lineas.join('\n');
+
+    var formData = new FormData();
+    formData.append('contenido', contenido);
+    formData.append('nombre', valor('nombre'));
+    formData.append('prefijo', 'lab_requirements');
+    formData.append('actividad', 'Redaccion colaborativa del requirements.md (Semana 3)');
+
+    fetch('guardar.php', { method: 'POST', body: formData })
+        .then(function(resp) { return resp.json(); })
+        .then(function(data) {
+            var nota = document.getElementById('nota');
+            nota.classList.add('visible');
+            if (data.ok) {
+                nota.textContent = '✓. Respuestas guardadas en el servidor como: ' + data.archivo;
+            } else {
+                nota.textContent = '❌ Error: ' + (data.error || 'no se pudo guardar');
+            }
+        })
+        .catch(function(err) {
+            var nota = document.getElementById('nota');
+            nota.classList.add('visible');
+            nota.textContent = '❌ Error de conexión con el servidor: ' + err.message;
+        });
+}
+
+actualizarContadores();
+</script>
+
+</body></html>

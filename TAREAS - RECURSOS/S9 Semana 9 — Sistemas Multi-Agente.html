@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<!-- saved from url=(0061)https://admweb.com.ar/silicon/semana9/presentacion/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 9 — Sistemas Multi-Agente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./S9 Semana 9 — Sistemas Multi-Agente_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2337; --bg-panel:#123049; --bg-panel-2:#0B1C2C;
+    --grid-line: rgba(120,178,209,0.10); --grid-line-strong: rgba(120,178,209,0.18);
+    --ink:#EAF2F8; --ink-muted:#8FA8BE; --ink-faint:#5D7891;
+    --amber:#E8A33D; --cyan:#6FD3C7; --fail:#E2685A;
+    --line:#2A4D68; --line-strong:#3E6D8E;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{ margin:0; padding:0; height:100%; background:var(--bg); color:var(--ink); font-family:var(--font-body); overflow:hidden; }
+  body{ background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 32px 32px; }
+  #stage{ position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  .reg{position:fixed; width:22px; height:22px; z-index:50; pointer-events:none;}
+  .reg::before, .reg::after{content:''; position:absolute; background:var(--line-strong);}
+  .reg::before{width:100%; height:1px; top:50%;}
+  .reg::after{height:100%; width:1px; left:50%;}
+  .reg.tl{top:18px; left:18px;} .reg.tr{top:18px; right:18px;}
+  .reg.bl{bottom:64px; left:18px;} .reg.br{bottom:64px; right:18px;}
+  .frame{ position:relative; width:min(1180px, 94vw); height:min(680px, 82vh); border:1px solid var(--line); background:linear-gradient(180deg, rgba(255,255,255,0.012), transparent 40%); }
+  .slide{ position:absolute; inset:0; padding:56px 64px 44px 64px; display:none; flex-direction:column; opacity:0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+  .slide.active{ display:flex; opacity:1; transform:translateY(0); }
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .eyebrow .dash{width:22px; height:1px; background:var(--cyan); display:inline-block;}
+  h1.slide-title{ font-family:var(--font-display); font-weight:600; font-size:38px; line-height:1.14; margin:0 0 6px 0; letter-spacing:-.01em; }
+  h1.slide-title .accent{color:var(--amber);}
+  .subtitle{ color:var(--ink-muted); font-size:15.5px; margin-bottom:20px; max-width:82%;}
+  .body{ flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  .titleblock{ position:fixed; left:0; right:0; bottom:0; height:46px; display:flex; align-items:stretch; background:var(--bg-panel-2); border-top:1px solid var(--line); font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); z-index:40; user-select:none; }
+  .titleblock > div{ display:flex; align-items:center; padding:0 18px; border-right:1px solid var(--line); white-space:nowrap;}
+  .titleblock .grow{ flex:1; border-right:none; overflow:hidden;}
+  .titleblock .progress-track{ position:relative; width:100%; height:2px; background:var(--line); align-self:center; }
+  .titleblock .progress-fill{ position:absolute; left:0; top:0; height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
+  .titleblock .rev{ color:var(--amber); }
+  .titleblock .count{ color:var(--ink); font-weight:500; letter-spacing:.05em;}
+  .titleblock .brand{ color:var(--cyan); letter-spacing:.08em;}
+  .navbtn{ position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:2px; border:1px solid var(--line); background:var(--bg-panel); color:var(--ink-muted); font-family:var(--font-mono); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:45; transition:.15s; }
+  .navbtn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  #prev{ left:26px;} #next{ right:26px;}
+  .kicker-line{ border-top:1px dashed var(--line); margin:18px 0; }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:24px; height:100%; align-items:stretch;}
+  .panel{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:20px 22px; position:relative; }
+  .panel .ptag{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; color:var(--ink-faint); text-transform:uppercase; margin-bottom:10px;}
+  .panel.fail{ border-color:rgba(226,104,90,0.35); }
+  .panel.win{ border-color:rgba(111,211,199,0.35); }
+  .panel h3{ font-family:var(--font-display); font-size:19px; margin:0 0 10px 0; font-weight:600;}
+  .panel.fail h3{ color:var(--fail);}
+  .panel.win h3{ color:var(--cyan);}
+  .panel ul{ margin:0; padding-left:18px; color:var(--ink-muted); font-size:13.8px; line-height:1.65;}
+  .panel ul li::marker{ color:var(--ink-faint); }
+  .list-plain{ list-style:none; margin:0; padding:0; }
+  .list-plain li{ display:flex; gap:16px; padding:10px 0; border-bottom:1px solid var(--grid-line-strong); font-size:15px; align-items:baseline; }
+  .list-plain li:last-child{ border-bottom:none; }
+  .list-plain .tag{ font-family:var(--font-mono); font-size:12px; color:var(--cyan); min-width:26px;}
+  .list-plain .txt strong{ color:var(--ink); }
+  .list-plain .txt{ color:var(--ink-muted); }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .card{ border:1px solid var(--line); background:var(--bg-panel); padding:16px; border-radius:2px;}
+  .card .k{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); letter-spacing:.08em;}
+  .card .v{ font-family:var(--font-display); font-size:16px; margin-top:6px; font-weight:600;}
+  .card p{ font-size:13px; color:var(--ink-muted); margin:8px 0 0 0; line-height:1.5;}
+  .center{ text-align:center; align-items:center;}
+  .step-list{ counter-reset:step; list-style:none; margin:0; padding:0; }
+  .step-list li{ counter-increment:step; display:flex; gap:18px; padding:12px 0; border-bottom:1px solid var(--grid-line-strong); align-items:flex-start;}
+  .step-list li:last-child{border-bottom:none;}
+  .step-list li::before{ content: counter(step, decimal-leading-zero); font-family:var(--font-mono); color:var(--amber); font-size:13px; margin-top:2px; }
+  .step-list .stxt{ font-size:14.5px; color:var(--ink-muted); line-height:1.5;}
+  .step-list .stxt strong{ color:var(--ink); font-weight:600;}
+  .codebox{ background:var(--bg-panel-2); border:1px solid var(--line); border-left:3px solid var(--amber); padding:14px 16px; font-family:var(--font-mono); font-size:12.5px; color:var(--ink); line-height:1.65; border-radius:2px; white-space:pre-wrap; }
+  .codebox .kw{ color:var(--amber); font-weight:600;}
+  .codebox .sh{ color:var(--cyan); font-weight:600;}
+  .codebox .cm{ color:var(--ink-faint);}
+
+  .ow-wrap{ display:flex; flex-direction:column; align-items:center; height:100%; justify-content:center; gap:0; }
+  .ow-top{ border:1px solid var(--amber); background:var(--bg-panel); border-radius:2px; padding:14px 26px; text-align:center; max-width:640px; }
+  .ow-top .t{ font-family:var(--font-mono); font-size:11px; color:var(--amber); letter-spacing:.06em; text-transform:uppercase;}
+  .ow-top .d{ font-size:13px; color:var(--ink-muted); margin-top:4px;}
+  .ow-lines{ width:2px; height:34px; background:var(--line-strong); }
+  .ow-row{ display:flex; gap:20px; }
+  .ow-worker{ border:1px solid var(--line); background:var(--bg-panel-2); border-radius:2px; padding:14px 18px; width:230px; }
+  .ow-worker .t{ font-family:var(--font-mono); font-size:11px; color:var(--cyan); letter-spacing:.05em;}
+  .ow-worker .d{ font-size:12.5px; color:var(--ink-muted); margin-top:6px; line-height:1.45;}
+  .ow-worker .id{ font-family:var(--font-mono); font-size:10.5px; color:var(--amber); margin-top:8px;}
+
+  table.sw{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.sw th{ text-align:left; font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em; padding:7px 8px; border-bottom:1px solid var(--line);}
+  table.sw td{ padding:7px 8px; border-bottom:1px solid var(--grid-line-strong); color:var(--ink-muted); vertical-align:top;}
+  table.sw td.hl{ color:var(--amber); font-family:var(--font-mono); font-size:12px;}
+
+  .timeline{ display:grid; grid-template-columns:repeat(8,1fr); gap:8px; margin:6px 0 18px; }
+  .tnode{ border:1px solid var(--line); background:var(--bg-panel); padding:9px 8px; border-radius:2px; }
+  .tnode .s{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); }
+  .tnode .n{ font-size:11.5px; color:var(--ink-muted); margin-top:4px; line-height:1.3;}
+  .tnode.now{ border-color:var(--amber); background:rgba(232,163,61,.08); }
+  .tnode.now .s{ color:var(--amber); } .tnode.now .n{ color:var(--ink); font-weight:600; }
+  .tnode.next{ border-style:dashed; }
+
+  .quote{ border-left:3px solid var(--cyan); background:rgba(111,211,199,.06); padding:14px 18px; font-size:14px; color:var(--ink-muted); line-height:1.6; }
+  .quote strong{ color:var(--ink); }
+  .quote .src{ display:block; margin-top:8px; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); }
+
+  .checkline{ display:flex; gap:14px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--grid-line-strong); font-size:14px; color:var(--ink-muted); }
+  .checkline:last-child{border-bottom:none;}
+  .checkline .q{ font-family:var(--font-mono); color:var(--amber); font-size:12px; min-width:22px;}
+
+  @media (max-width:900px){
+    .timeline{ grid-template-columns:repeat(4,1fr); }
+  }
+  @media (max-width:760px){
+    .two-col{ grid-template-columns:1fr; }
+    .grid3{ grid-template-columns:1fr; }
+    .ow-row{ flex-direction:column; align-items:center; }
+    .timeline{ grid-template-columns:repeat(2,1fr); }
+    h1.slide-title{ font-size:26px;}
+    .frame{ width:96vw; height:88vh;}
+    .slide{ padding:32px 22px 28px 22px;}
+    .reg{ display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="reg tl"></div><div class="reg tr"></div><div class="reg bl"></div><div class="reg br"></div>
+
+<div id="stage">
+  <div class="frame" id="frame">
+
+    <!-- 1: Portada -->
+    <section class="slide active">
+      <div class="eyebrow"><span class="dash"></span>TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA</div>
+      <div class="body center" style="align-items:flex-start; justify-content:center;">
+        <div style="font-family:var(--font-mono); font-size:14px; color:var(--cyan); margin-bottom:14px;">SEMANA 09 / 12 — MES 3: ORQUESTACIÓN AVANZADA Y PROYECTO FINAL</div>
+        <h1 class="slide-title" style="font-size:52px;">Sistemas<br><span class="accent">Multi-Agente</span></h1>
+        <p class="subtitle" style="max-width:92%; font-size:17px;">Un solo agente ya no alcanza. Hoy aprendemos a coordinar varios sin que se pisen los archivos ni los criterios.</p>
+        <div class="kicker-line" style="width:100%;"></div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint);">Docente: Mgter. Ing. Agustín Encina &nbsp;·&nbsp; Silicon Misiones &nbsp;·&nbsp; Modalidad virtual</div>
+      </div>
+    </section>
+
+    <!-- 2: Hilo conductor -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>DÓNDE ESTAMOS</div>
+      <h1 class="slide-title">De la spec al <span class="accent">equipo de agentes</span></h1>
+      <p class="subtitle">La App de Comentarios ya tiene especificación, arquitectura, AGENTS.md, acceso a datos y Skills. Hoy aparece la primera pieza del Mes 3.</p>
+      <div class="body">
+        <div class="timeline">
+          <div class="tnode"><div class="s">S03</div><div class="n">requirements.md</div></div>
+          <div class="tnode"><div class="s">S04</div><div class="n">design.md</div></div>
+          <div class="tnode"><div class="s">S05</div><div class="n">Boilerplate + AGENTS.md</div></div>
+          <div class="tnode"><div class="s">S06</div><div class="n">Bucle del agente</div></div>
+          <div class="tnode"><div class="s">S07</div><div class="n">MCP / datos</div></div>
+          <div class="tnode"><div class="s">S08</div><div class="n">Skills Registry</div></div>
+          <div class="tnode now"><div class="s">S09</div><div class="n">Multi-agente · hoy</div></div>
+          <div class="tnode next"><div class="s">S10</div><div class="n">Memoria y ética</div></div>
+        </div>
+        <div class="two-col" style="height:auto;">
+          <div class="panel win"><div class="ptag">Lo que traemos</div><h3>Base SDD</h3><ul><li>IDs y criterios de aceptación (F-COM, F-RES, RN)</li><li>Reglas de arquitectura en AGENTS.md</li><li>Capacidades bajo demanda vía Skills</li></ul></div>
+          <div class="panel"><div class="ptag">Lo que habilita hoy</div><h3>Paralelismo real</h3><ul><li>Dos frentes de trabajo simultáneos</li><li>Aislamiento con Git Worktrees</li><li>Integración con quality gates</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3: Experiencia inicial -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>EXPERIENCIA · 3 MINUTOS</div>
+      <h1 class="slide-title">Dos agentes, una carpeta</h1>
+      <p class="subtitle">Le pedís a dos agentes que trabajen "en paralelo" sobre el mismo repositorio. Esto es lo que suele pasar.</p>
+      <div class="body">
+        <div class="codebox">
+<span class="cm"># Agente A, en la misma carpeta:</span>
+edita <span class="sh">src/components/ComentarioCard.tsx</span> y ejecuta <span class="kw">git add -A &amp;&amp; git commit -m "UI respuestas"</span>
+<span class="cm"># Agente B, al mismo tiempo:</span>
+edita <span class="sh">src/validarComentario.ts</span> y ejecuta <span class="kw">git add -A &amp;&amp; git commit -m "seguridad"</span><br>
+<span class="cm"># Resultado:</span> el commit de A incluye cambios de B. La historia mezcla dos intenciones
+y el estado intermedio no compila. Nadie puede reconstruir qué hizo cada agente.
+        </div>
+        <div class="quote" style="margin-top:18px;">El problema no es el modelo: es el <strong>entorno de trabajo compartido</strong>. Dos intenciones distintas sobre un mismo índice de Git producen un estado imposible de auditar.<span class="src">Diagnóstico que abre la clase de hoy</span></div>
+      </div>
+    </section>
+
+    <!-- 4: Qué es y qué no es -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>DEFINICIÓN</div>
+      <h1 class="slide-title">Qué es (y qué no es) un sistema multi-agente</h1>
+      <p class="subtitle">No es "un agente con más herramientas" ni "varios chats abiertos". La diferencia es estructural.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">No es</div><h3>Un agente más grande</h3><ul><li>Más herramientas en el mismo contexto</li><li>Un prompt más largo con muchos roles</li><li>Varias pestañas del mismo chat</li><li>Más tokens esperando que aparezca coordinación</li></ul></div>
+          <div class="panel win"><div class="ptag">Sí es</div><h3>Un sistema diseñado</h3><ul><li>Agentes con <strong>contextos separados</strong></li><li>Roles y permisos explícitos</li><li>Un mecanismo de coordinación</li><li>Un punto de integración verificable</li></ul></div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin-top:16px;">La unidad de diseño deja de ser el prompt y pasa a ser el sistema.</div>
+      </div>
+    </section>
+
+    <!-- 5: Tres niveles -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>ESCALA DE ORQUESTACIÓN</div>
+      <h1 class="slide-title">Tres niveles, tres costos</h1>
+      <p class="subtitle">No hace falta saltar al nivel más alto. Cada nivel agrega capacidad y también coordinación.</p>
+      <div class="body">
+        <div class="grid3">
+          <div class="card"><div class="k">NIVEL 0</div><div class="v">Un agente + tools</div><p>Un solo contexto. Sirve para tareas acotadas y secuenciales. Es el punto de partida de las semanas anteriores.</p></div>
+          <div class="card"><div class="k">NIVEL 1</div><div class="v">Orquestador + subagentes</div><p>El agente principal delega sub-tareas con la herramienta Task. Cada subagente tiene su propio contexto y permisos.</p></div>
+          <div class="card"><div class="k">NIVEL 2</div><div class="v">Equipo de agentes</div><p>Varios compañeros sobre una lista de tareas compartida. Aparece en herramientas de 2026 para trabajos de mayor volumen.</p></div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin-top:18px;">Subir de nivel se justifica por <span style="color:var(--amber);">independencia y volumen</span>, no por moda.</div>
+      </div>
+    </section>
+
+    <!-- 6: Patrón orquestador-trabajador -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>EL PATRÓN ESTÁNDAR</div>
+      <h1 class="slide-title">Orquestador — Trabajador</h1>
+      <p class="subtitle">El patrón que documentan Anthropic y las herramientas de 2026, aplicado a la App de Comentarios.</p>
+      <div class="body">
+        <div class="ow-wrap">
+          <div class="ow-top"><div class="t">Orquestador</div><div class="d">Planifica, divide la tarea en sub-tareas independientes, revisa y combina los resultados</div></div>
+          <div class="ow-lines"></div>
+          <div class="ow-row">
+            <div class="ow-worker"><div class="t">Worker A · Frontend</div><div class="d">Respuestas anidadas: UI y estado de la conversación</div><div class="id">F-RES-001</div></div>
+            <div class="ow-worker"><div class="t">Worker B · Backend</div><div class="d">Seguridad y validación de entrada</div><div class="id">RN-001 · RN-002</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: Dos colisiones -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>EL PROBLEMA DE FONDO</div>
+      <h1 class="slide-title">Dos colisiones distintas</h1>
+      <p class="subtitle">Git resuelve una. La otra se resuelve con diseño, contratos y revisión.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Colisión de archivos</div><h3>Dos escrituras, un índice</h3><ul><li>Se detecta con Git</li><li>Se resuelve aislando la copia de trabajo</li><li>Los worktrees la eliminan de raíz</li></ul></div>
+          <div class="panel fail"><div class="ptag">Colisión de supuestos</div><h3>Dos criterios, un producto</h3><ul><li>Git no la ve</li><li>Aparece en la integración: estilos, nombres, manejo de errores</li><li>Se resuelve con contrato de tarea y quality gates</li></ul></div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--amber); margin-top:16px;">Aislar archivos no alcanza si los agentes no comparten las mismas decisiones.</div>
+      </div>
+    </section>
+
+    <!-- 8: Git worktrees -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>LA SOLUCIÓN ESTRUCTURAL</div>
+      <h1 class="slide-title">Git Worktrees</h1>
+      <p class="subtitle">Cada agente trabaja en su propia carpeta y su propia rama, compartiendo el mismo historial de Git.</p>
+      <div class="body">
+        <div class="codebox">
+<span class="cm"># Desde el repositorio principal</span>
+git worktree add -b <span class="sh">feature/respuestas-anidadas</span> ../frontend-worker main
+git worktree add -b <span class="sh">feature/seguridad-validacion</span> ../backend-worker main<br>
+<span class="cm"># Ver los worktrees activos</span>
+git worktree list<br>
+<span class="cm"># Al terminar, limpiar</span>
+git worktree remove ../frontend-worker
+git worktree prune
+        </div>
+        <div class="grid3" style="margin-top:16px;">
+          <div class="card"><div class="k">COMPARTEN</div><div class="v">Base de objetos</div><p>Commits, ramas y configuración del repositorio.</p></div>
+          <div class="card"><div class="k">NO COMPARTEN</div><div class="v">Carpeta y HEAD</div><p>Cada worktree tiene su índice, sus archivos y su rama activa.</p></div>
+          <div class="card"><div class="k">NO RESUELVEN</div><div class="v">Decisiones</div><p>Los supuestos incompatibles siguen siendo un riesgo de integración.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9: Ciclo de vida -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>OPERACIÓN</div>
+      <h1 class="slide-title">Ciclo de vida de un worktree</h1>
+      <p class="subtitle">Crear no es lo único que importa: hay que saber integrar y limpiar.</p>
+      <div class="body">
+        <ol class="step-list">
+          <li><span class="stxt"><strong>Crear</strong> con una rama nueva desde el punto de integración acordado: <code style="font-family:var(--font-mono); color:var(--cyan);">git worktree add -b rama ../worker main</code>.</span></li>
+          <li><span class="stxt"><strong>Trabajar y commitear</strong> dentro de esa carpeta. Los commits quedan en la rama del worker, no en <code style="font-family:var(--font-mono); color:var(--cyan);">main</code>.</span></li>
+          <li><span class="stxt"><strong>Integrar</strong> la rama al punto de integración (merge o pull request) después de pasar los gates.</span></li>
+          <li><span class="stxt"><strong>Limpiar</strong> con <code style="font-family:var(--font-mono); color:var(--cyan);">git worktree remove</code> y <code style="font-family:var(--font-mono); color:var(--cyan);">git worktree prune</code>. Un worktree huérfano confunde a cualquier agente.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 10: Prueba de independencia -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>CRITERIO, NO COSTUMBRE</div>
+      <h1 class="slide-title">La prueba de independencia</h1>
+      <p class="subtitle">Tres preguntas antes de paralelizar. Si alguna falla, el trabajo se secuencia.</p>
+      <div class="body">
+        <div class="checkline"><span class="q">01</span><span><strong style="color:var(--ink);">¿B necesita leer el resultado a medio hacer de A?</strong> Si sí, hay dependencia secuencial: no son frentes paralelos.</span></div>
+        <div class="checkline"><span class="q">02</span><span><strong style="color:var(--ink);">¿Comparten un contrato o un archivo crítico?</strong> Si ambos tocan la misma interfaz o el mismo archivo central, la división está mal hecha.</span></div>
+        <div class="checkline"><span class="q">03</span><span><strong style="color:var(--ink);">¿Cada worker tiene una salida verificable por separado?</strong> Si no podés definir un "listo" propio para cada uno, el gate de integración será una adivinanza.</span></div>
+        <div class="quote" style="margin-top:16px;">Paralelizar no es "más rápido siempre". Es más rápido cuando los frentes son genuinamente independientes y verificables.</div>
+      </div>
+    </section>
+
+    <!-- 11: Cuántos y costo -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>RENDIMIENTOS DECRECIENTES</div>
+      <h1 class="slide-title">¿Cuántos workers y a qué costo?</h1>
+      <p class="subtitle">Anthropic midió su sistema de investigación: más agentes rinden más, pero consumen mucho más.</p>
+      <div class="body">
+        <table class="sw">
+          <tbody><tr><th>Cantidad</th><th>Qué pasa</th></tr>
+          <tr><td class="hl">1</td><td>Trabajo secuencial, sin ganancia de paralelismo</td></tr>
+          <tr><td class="hl">2–3</td><td>Frentes claros, coordinación todavía barata</td></tr>
+          <tr><td class="hl">3–5</td><td>Rango que aparece con más frecuencia en la práctica; no es una regla universal</td></tr>
+          <tr><td class="hl">10+</td><td>El costo de coordinar suele superar la ganancia de velocidad</td></tr>
+        </tbody></table>
+        <div class="quote" style="margin-top:16px;">Los agentes usaron cerca de <strong>4× tokens</strong> y los sistemas multi-agente cerca de <strong>15×</strong> respecto de un chat. El uso de tokens explicó ~80% de la varianza de rendimiento.<span class="src">Anthropic, «How we built our multi-agent research system» (13/06/2025)</span></div>
+      </div>
+    </section>
+
+    <!-- 12: Skills -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>CONECTA CON LA SEMANA 8</div>
+      <h1 class="slide-title">El orquestador delega, no reimplementa</h1>
+      <p class="subtitle">Cada worker recibe el subconjunto del Skills Registry que corresponde a su rol.</p>
+      <div class="body">
+        <table class="sw">
+          <tbody><tr><th>Worker</th><th>Skills que recibe</th><th>Qué NO recibe</th></tr>
+          <tr><td class="hl">Frontend</td><td>Componentes, accesibilidad, convenciones de UI</td><td>Reglas de validación de backend</td></tr>
+          <tr><td class="hl">Backend</td><td><code style="color:var(--cyan); font-family:var(--font-mono);">validacion-datos</code>, seguridad, rate limiting</td><td>Detalles de estilo del frontend</td></tr>
+        </tbody></table>
+        <div class="codebox" style="margin-top:16px;">
+<span class="cm">Orquestador:</span> "Worker B, tenés cargado <span class="sh">validacion-datos</span>.
+Encargate de RN-001 y RN-002. No toques componentes de UI."<br>
+<span class="kw">↳</span> El orquestador no necesita conocer cada regla: necesita saber qué capacidad resuelve qué parte.
+        </div>
+      </div>
+    </section>
+
+    <!-- 13: Contrato de tarea -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>INGENIERÍA DE LA DELEGACIÓN</div>
+      <h1 class="slide-title">El contrato de tarea del worker</h1>
+      <p class="subtitle">Sin contrato, el worker improvisa. Con contrato, el resultado se puede verificar.</p>
+      <div class="body">
+        <div class="codebox">
+<span class="kw">Worker:</span> backend-seguridad
+<span class="kw">Objetivo:</span> implementar RN-001 y RN-002 en el alta de comentarios
+<span class="kw">Alcance:</span> src/validarComentario.ts y la ruta POST /comentarios
+<span class="kw">Salida:</span> código + tests que demuestren los criterios de aceptación
+<span class="kw">Criterio de listo:</span> tests verdes y revisión del orquestador
+<span class="kw">Detenerse si:</span> hay que cambiar el modelo de datos o tocar UI
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin-top:16px;">El contrato no microgestiona: define <span style="color:var(--amber);">qué</span> se espera, <span style="color:var(--amber);">dónde</span> termina y <span style="color:var(--amber);">cómo</span> se comprueba.</div>
+      </div>
+    </section>
+
+    <!-- 14: Quality gates -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>NUNCA CONFIAR SIN VERIFICAR</div>
+      <h1 class="slide-title">Quality gates y punto de integración</h1>
+      <div class="body">
+        <ol class="step-list">
+          <li><span class="stxt"><strong>Gate del worker:</strong> corre sus tests y verifica su criterio de listo antes de reportar.</span></li>
+          <li><span class="stxt"><strong>Gate del contrato:</strong> el orquestador compara la salida con el alcance acordado, no con "parece que anda".</span></li>
+          <li><span class="stxt"><strong>Gate de integración:</strong> se mergean las ramas y se corre una prueba de humo sobre el resultado combinado.</span></li>
+          <li><span class="stxt"><strong>Gate humano:</strong> alguien revisa el diff final. La automatización plena de estos gates llega en la Semana 11.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 15: Decisiones implícitas -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>EL LÍMITE DEL PARALELISMO</div>
+      <h1 class="slide-title">Decisiones implícitas</h1>
+      <p class="subtitle">Dos workers pueden escribir archivos distintos y, aun así, tomar decisiones incompatibles.</p>
+      <div class="body">
+        <div class="two-col">
+          <div class="panel fail"><div class="ptag">Lo que advierte Cognition (2025)</div><h3>Falta de contexto compartido</h3><ul><li>Cada acción lleva decisiones implícitas</li><li>Si B no ve la traza de A, decide distinto</li><li>El conflicto aparece recién al integrar</li></ul></div>
+          <div class="panel win"><div class="ptag">Lo que reporta Cognition (2026)</div><h3>Qué está funcionando</h3><ul><li>Paralelizar lectura, búsqueda y revisión</li><li>Mantener las escrituras acopladas en un solo hilo</li><li>Usar agentes extra para aportar inteligencia, no acciones</li></ul></div>
+        </div>
+        <div class="quote" style="margin-top:16px;">Los worktrees aíslan archivos. <strong>No aíslan criterios.</strong> Si dos workers deben decidir lo mismo, no son independientes.<span class="src">Cognition, «Don't Build Multi-Agents» (12/06/2025) y «Multi-Agents: What's Actually Working» (22/04/2026)</span></div>
+      </div>
+    </section>
+
+    <!-- 16: Aplicado al proyecto -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>APLICADO A LA APP DE COMENTARIOS</div>
+      <h1 class="slide-title">Frontend y seguridad, en paralelo</h1>
+      <div class="body">
+        <table class="sw">
+          <tbody><tr><th>Worker</th><th>Rama / worktree</th><th>IDs</th><th>Criterio de listo</th></tr>
+          <tr><td class="hl">A · Frontend</td><td><code style="color:var(--cyan); font-family:var(--font-mono);">feature/respuestas-anidadas</code><br><code style="color:var(--ink-faint); font-family:var(--font-mono);">../frontend-worker</code></td><td>F-RES-001</td><td>Se puede responder a un comentario y la respuesta se ve anidada; tests de UI verdes.</td></tr>
+          <tr><td class="hl">B · Backend</td><td><code style="color:var(--cyan); font-family:var(--font-mono);">feature/seguridad-validacion</code><br><code style="color:var(--ink-faint); font-family:var(--font-mono);">../backend-worker</code></td><td>RN-001<br>RN-002</td><td>Entradas inválidas rechazadas con error claro; tests de validación verdes.</td></tr>
+        </tbody></table>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin-top:16px;">Tocan archivos distintos: componentes de UI vs. validación y ruta de alta. Esa es la condición para paralelizar.</div>
+      </div>
+    </section>
+
+    <!-- 17: Actividad -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>LA ACTIVIDAD DE HOY · 50 MIN</div>
+      <h1 class="slide-title">Diseñá tu plan de orquestación</h1>
+      <div class="body">
+        <ol class="step-list">
+          <li><span class="stxt"><strong>Objetivo:</strong> convertir una tarea de la App de Comentarios en dos frentes independientes y verificables.</span></li>
+          <li><span class="stxt"><strong>Pasos:</strong> elegí la tarea → aplicá la prueba de independencia → definí dos workers y sus worktrees → escribí los contratos → planificá la integración.</span></li>
+          <li><span class="stxt"><strong>Evidencia:</strong> plan en Markdown con ramas, worktrees, IDs, criterios de listo y punto de integración.</span></li>
+          <li><span class="stxt"><strong>Entrega:</strong> individual, desde la actividad interactiva: enviás para corrección y descargás tu copia.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 18: Errores -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>ANTES DE EMPEZAR</div>
+      <h1 class="slide-title">Errores comunes al orquestar</h1>
+      <div class="body">
+        <ul class="list-plain">
+          <li><span class="tag">A</span><span class="txt">Paralelizar sub-tareas que dependen una de la otra: la coordinación termina costando más que lo que se ahorra.</span></li>
+          <li><span class="tag">B</span><span class="txt">Dos workers editando el mismo archivo central sin worktrees: la colisión es cuestión de tiempo.</span></li>
+          <li><span class="tag">C</span><span class="txt">Escalar a diez agentes sin necesidad real, cuando dos frentes bien definidos alcanzaban.</span></li>
+          <li><span class="tag">D</span><span class="txt">Integrar porque "el worker reportó éxito", sin correr el gate ni revisar el diff.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 19: Síntesis -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>SÍNTESIS</div>
+      <h1 class="slide-title">Tres ideas para llevarse hoy</h1>
+      <div class="body">
+        <ul class="list-plain">
+          <li><span class="tag">A</span><span class="txt">Un sistema multi-agente es <strong>contextos separados + coordinación explícita</strong>, no un agente con más herramientas.</span></li>
+          <li><span class="tag">B</span><span class="txt">Git Worktrees eliminan la colisión de archivos; los <strong>contratos y gates</strong> reducen la colisión de criterios.</span></li>
+          <li><span class="tag">C</span><span class="txt">La prueba de independencia decide si paralelizás o secuenciás. Sin ella, más agentes solo agregan costo.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 20: Ticket de salida -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>TICKET DE SALIDA · 5 PREGUNTAS</div>
+      <h1 class="slide-title">Antes de irte</h1>
+      <p class="subtitle">Formato apto para Wayground. Respondé sin mirar el material.</p>
+      <div class="body">
+        <div class="checkline"><span class="q">01</span><span>¿Qué diferencia a un sistema multi-agente de un agente con muchas herramientas?</span></div>
+        <div class="checkline"><span class="q">02</span><span>¿Qué problema resuelve un git worktree y qué problema NO resuelve?</span></div>
+        <div class="checkline"><span class="q">03</span><span>Mencioná las tres preguntas de la prueba de independencia.</span></div>
+        <div class="checkline"><span class="q">04</span><span>¿Qué debe incluir el contrato de tarea de un worker?</span></div>
+        <div class="checkline"><span class="q">05</span><span>¿Por qué conviene mantener las escrituras acopladas en un solo hilo?</span></div>
+      </div>
+    </section>
+
+    <!-- 21: Puente -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>PRÓXIMO ENCUENTRO</div>
+      <div class="body center" style="align-items:flex-start; justify-content:center;">
+        <div style="font-family:var(--font-mono); font-size:14px; color:var(--cyan); margin-bottom:10px;">SEMANA 10</div>
+        <h1 class="slide-title" style="font-size:42px;">Memoria y Ética</h1>
+        <p class="subtitle" style="max-width:85%;">Implementación de Engram para resolver la amnesia del modelo en sesiones largas, y debate sobre la responsabilidad del humano en el bucle (HITL).</p>
+        <div class="kicker-line" style="width:100%;"></div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint);">Antes de la próxima clase: guardá tu plan de orquestación y la evidencia de tus worktrees. La revisión humana de la integración de hoy es el primer HITL del tramo final.</div>
+      </div>
+    </section>
+
+    <!-- 22: Micropulso -->
+    <section class="slide">
+      <div class="eyebrow"><span class="dash"></span>MICROPULSO ANÓNIMO · 1 MINUTO</div>
+      <h1 class="slide-title">Cerrar el circuito</h1>
+      <p class="subtitle">Tres preguntas para ajustar el próximo encuentro. No se registra tu nombre.</p>
+      <div class="body">
+        <div class="grid3">
+          <div class="card"><div class="k">01</div><div class="v">¿Encontraste el material sin buscar?</div><p>Lectura, presentación, actividad y guía: ¿estaban donde esperabas?</p></div>
+          <div class="card"><div class="k">02</div><div class="v">¿Qué actividad generó más fricción?</div><p>La prueba de independencia, los worktrees o el contrato de tarea.</p></div>
+          <div class="card"><div class="k">03</div><div class="v">¿Qué concepto todavía no podés explicar?</div><p>Anotá el que te obligaría a volver a la lectura.</p></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="navbtn" id="prev">‹</div>
+<div class="navbtn" id="next">›</div>
+
+<div class="titleblock">
+  <div class="brand">ARQUITECTOS DE ORQUESTACIÓN</div>
+  <div>SEM. 09 — SISTEMAS MULTI-AGENTE</div>
+  <div class="grow" style="padding:0 22px;"><div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 4.54545%;"></div></div></div>
+  <div class="rev" id="revLabel">REV 01.00</div>
+  <div class="count" id="countLabel">01 / 22</div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+  const progressFill = document.getElementById('progressFill');
+  const revLabel = document.getElementById('revLabel');
+  const countLabel = document.getElementById('countLabel');
+  function render(){
+    slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+    progressFill.style.width = ((idx+1)/total*100) + '%';
+    revLabel.textContent = 'REV ' + String(idx+1).padStart(2,'0') + '.00';
+    countLabel.textContent = String(idx+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  }
+  function go(delta){ idx = Math.min(total-1, Math.max(0, idx+delta)); render(); }
+  document.getElementById('next').addEventListener('click', ()=>go(1));
+  document.getElementById('prev').addEventListener('click', ()=>go(-1));
+  window.addEventListener('keydown', (e)=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ go(1); e.preventDefault(); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ go(-1); e.preventDefault(); }
+  });
+  let touchX = null;
+  window.addEventListener('touchstart', e=> touchX = e.touches[0].clientX);
+  window.addEventListener('touchend', e=>{
+    if(touchX===null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 50){ go(dx < 0 ? 1 : -1); }
+    touchX = null;
+  });
+  render();
+</script>
+
+
+</body></html>

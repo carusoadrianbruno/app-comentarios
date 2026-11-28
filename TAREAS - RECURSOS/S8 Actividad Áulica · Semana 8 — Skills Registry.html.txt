@@ -1,0 +1,77 @@
+
+Actividad Áulica · Semana 8 — Skills Registry
+📖 Lectura
+📝 Actividad · Skills Registry — Semana 8
+▶ Presentación
+TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA
+ACTIVIDAD ÁULICA · SEMANA 8
+Skills Registry de la 
+App de Comentarios
+Diseñá el catálogo de capacidades especializadas del proyecto y redactá el primer SKILL.md completo. Al final vas a poder descargar todo en un archivo de texto.
+Duración total
+50 minutos
+Modalidad
+Individual
+Materiales
+AGENTS.md de la Semana 5
+Objetivo
+Separar contexto (AGENTS.md) de capacidad (Skills), y escribir el primer Skill real
+00
+Datos
+Nombre y apellido
+Fecha
+01
+Auditoría del AGENTS.md actual
+Revisá tu AGENTS.md de la Semana 5: ¿alguna regla en realidad solo aplica a una tarea puntual, y no a todo el proyecto?
+Regla candidata a convertirse en Skill
+02
+Skills Registry del proyecto
+Listá las capacidades especializadas que el proyecto necesita, más allá de lo genérico. Cada una es un futuro SKILL.md.
+✕
+Nombre del Skill
+¿Cuándo se activa?
+✕
+Nombre del Skill
+¿Cuándo se activa?
+✕
+Nombre del Skill
+¿Cuándo se activa?
++ Agregar Skill al registro
+03
+Redacción completa del primer Skill
+Elegí uno de los Skills del registro y escribilo completo, en formato SKILL.md real.
+Nombre del Skill (name)
+Descripción (description) — lo único que el agente ve para decidir si lo usa
+Instrucciones (cuerpo del Skill, paso a paso)
+¿Cuándo NO debería activarse este Skill?
+Vista previa en vivo del SKILL.md
+---
+name: …
+description: …
+---
+# Instrucciones
+…
+04
+Cierre
+Síntesis final: ¿qué fue más difícil — decidir qué va en AGENTS.md y qué va en un Skill, o escribir la descripción del Skill con precisión?
+Síntesis final
+—
+Vista previa del documento completo
+Generar vista previa
+—
+Resto de los materiales
+📖 Material de lectura
+▶ Presentación de la clase
+📄 Lectura en .docx
+🗒 Guía del estudiante
+Gestión del cursado:
+ el material y la entrega viven en 
+RedCoatic
+; las consultas, en el 
+Discord
+ del trayecto. El calendario de entregas, la asistencia y la información de pago se publican en RedCoatic.
+Completá el registro y el Skill, y enviá tu trabajo.
+📤 Enviar mi trabajo para corrección
+↓ Descargar .md
+↓ Descargar .txt
+Limpiar

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)https://admweb.com.ar/silicon/semana8/actividad/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividad Áulica · Semana 8 — Skills Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./S8 Actividad Áulica · Semana 8 — Skills Registry_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2337; --bg-panel:#123049; --bg-panel-2:#0B1C2C;
+    --grid-line: rgba(120,178,209,0.10); --grid-line-strong: rgba(120,178,209,0.18);
+    --ink:#EAF2F8; --ink-muted:#8FA8BE; --ink-faint:#5D7891;
+    --amber:#E8A33D; --cyan:#6FD3C7; --fail:#E2685A;
+    --line:#2A4D68; --line-strong:#3E6D8E;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; padding:0; min-height:100vh;
+    background:var(--bg); color:var(--ink); font-family:var(--font-body);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    padding-top:72px; padding-bottom:160px;
+  }
+  .wrap{ max-width:980px; margin:0 auto; padding:48px 24px 40px; }
+
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .eyebrow .dash{width:22px; height:1px; background:var(--cyan); display:inline-block;}
+
+  h1.title{ font-family:var(--font-display); font-weight:700; font-size:34px; margin:0 0 8px 0; letter-spacing:-.01em;}
+  h1.title .accent{ color:var(--amber); }
+  .subtitle{ color:var(--ink-muted); font-size:15.5px; margin:0 0 26px 0; max-width:680px;}
+
+  h2.sec{ font-family:var(--font-display); font-weight:600; font-size:21px; margin:44px 0 6px 0; padding-top:20px; border-top:1px solid var(--line); color:var(--ink); display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  h2.sec .n{ color:var(--amber); font-family:var(--font-mono); font-size:14px;}
+  h2.sec .timing{ font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); font-weight:400;}
+  p.desc{ color:var(--ink-muted); font-size:14px; line-height:1.6; margin:0 0 16px 0; max-width:720px;}
+
+  .infogrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;}
+  .infocard{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:14px 16px;}
+  .infocard .k{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+  .infocard .v{ font-size:13.5px; color:var(--ink); line-height:1.45;}
+
+  .field-block{ margin-bottom:16px; }
+  .field-block label{ display:block; font-family:var(--font-mono); font-size:11.5px; color:var(--amber); letter-spacing:.03em; margin-bottom:6px;}
+  input[type=text], input[type=date], select, textarea{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--ink);
+    font-family:var(--font-body); font-size:14px; padding:10px 12px; border-radius:2px;
+    resize:vertical; transition:border-color .15s;
+  }
+  textarea{ min-height:64px; line-height:1.5; }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--cyan); }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  .codebox{ background:var(--bg-panel-2); border:1px solid var(--line); border-left:3px solid var(--amber); padding:14px 16px; font-family:var(--font-mono); font-size:13px; color:var(--ink); line-height:1.6; border-radius:2px; margin-bottom:16px; white-space:pre-wrap;}
+  .codebox .tag{ display:block; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;}
+
+  .note{ border-left:2px solid var(--amber); background:rgba(232,163,61,0.06); padding:12px 16px; font-size:13px; color:var(--ink-muted); line-height:1.6; margin:14px 0 20px 0; }
+  .note strong{ color:var(--ink); }
+
+  /* Dynamic rows */
+  .dyn-container{ display:flex; flex-direction:column; gap:12px; margin-bottom:14px; }
+  .dyn-row{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:14px 16px; position:relative; }
+  .dyn-row .row-remove{ position:absolute; top:10px; right:10px; background:none; border:1px solid var(--line); color:var(--ink-faint); width:22px; height:22px; border-radius:2px; cursor:pointer; font-size:12px; line-height:1; }
+  .dyn-row .row-remove:hover{ border-color:var(--fail); color:var(--fail); }
+  .dyn-row .row-fields{ display:grid; gap:10px; padding-right:30px; }
+  .dyn-row .row-fields.two{ grid-template-columns:1fr 1fr; }
+  .dyn-row input, .dyn-row textarea{ font-size:13.5px; padding:8px 10px; }
+  .dyn-row .fl{ font-family:var(--font-mono); font-size:10px; color:var(--cyan); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; display:block;}
+
+  .btn-add{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.03em; padding:9px 16px;
+    border:1px dashed var(--line-strong); background:transparent; color:var(--cyan); border-radius:2px;
+    cursor:pointer; align-self:flex-start; margin-bottom:20px;
+  }
+  .btn-add:hover{ border-style:solid; background:rgba(111,211,199,0.06); }
+
+  .live-preview{ margin-top:10px; }
+  .live-preview .pl{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; display:block;}
+
+  .footerbar{
+    position:fixed; left:0; right:0; bottom:0; background:var(--bg-panel-2); border-top:1px solid var(--line);
+    padding:14px 24px; display:flex; align-items:center; justify-content:center; gap:16px; z-index:50; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:.04em; text-transform:uppercase;
+    padding:12px 22px; border-radius:2px; cursor:pointer; border:1px solid var(--line-strong);
+    background:var(--bg-panel); color:var(--ink); transition:.15s;
+  }
+  .btn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .btn.primary{ background:var(--amber); border-color:var(--amber); color:#1A1200; font-weight:600; }
+  .btn.primary:hover{ background:#f0b558; color:#1A1200; }
+  .status{ font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); }
+  .status.ok{ color:var(--cyan); }
+  .status.err{ color:var(--fail); }
+
+  .linkcard{ display:inline-block; border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:10px 16px; margin:0 8px 10px 0; color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12.5px;}
+  .linkcard:hover{ border-color:var(--cyan); background:rgba(111,211,199,0.06); }
+
+  .titletag{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin-bottom:20px;}
+
+  pre.preview-box{
+    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:2px; padding:18px 20px;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); line-height:1.6;
+    white-space:pre-wrap; word-break:break-word; max-height:420px; overflow-y:auto; margin-top:10px;
+  }
+
+  @media (max-width:640px){
+    body{ padding-top:90px; padding-bottom:280px; }
+    .infogrid, .row2, .dyn-row .row-fields.two{ grid-template-columns:1fr; }
+    h1.title{ font-size:25px; }
+    .footerbar{ flex-direction:column; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav style="position:fixed; top:0; left:0; right:0; background:var(--bg-panel-2); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; z-index:100; flex-wrap:wrap;">
+  <a href="https://admweb.com.ar/silicon/semana8/lectura/index.html" style="color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12px;">📖 Lectura</a>
+  <div style="color:var(--ink); font-weight:600; font-size:12.5px; font-family:var(--font-mono); letter-spacing:.04em;">📝 Actividad · Skills Registry — Semana 8</div>
+  <a href="https://admweb.com.ar/silicon/semana8/presentacion/index.html" style="color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12px;">▶ Presentación</a>
+</nav>
+
+<div class="wrap">
+
+  <div class="eyebrow"><span class="dash"></span>TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA</div>
+  <div class="titletag">ACTIVIDAD ÁULICA · SEMANA 8</div>
+  <h1 class="title">Skills Registry de la <span class="accent">App de Comentarios</span></h1>
+  <p class="subtitle">Diseñá el catálogo de capacidades especializadas del proyecto y redactá el primer SKILL.md completo. Al final vas a poder descargar todo en un archivo de texto.</p>
+
+  <div class="infogrid">
+    <div class="infocard"><div class="k">Duración total</div><div class="v">50 minutos</div></div>
+    <div class="infocard"><div class="k">Modalidad</div><div class="v">Individual</div></div>
+    <div class="infocard"><div class="k">Materiales</div><div class="v">AGENTS.md de la Semana 5</div></div>
+    <div class="infocard"><div class="k">Objetivo</div><div class="v">Separar contexto (AGENTS.md) de capacidad (Skills), y escribir el primer Skill real</div></div>
+  </div>
+
+  <h2 class="sec"><span class="n">00</span>Datos</h2>
+  <div class="row2">
+    <div class="field-block">
+      <label>Nombre y apellido</label>
+      <input type="text" id="f_estudiante" placeholder="Tu nombre completo">
+    </div>
+    <div class="field-block">
+      <label>Fecha</label>
+      <input type="date" id="f_fecha">
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="n">01</span>Auditoría del AGENTS.md actual</h2>
+  <p class="desc">Revisá tu AGENTS.md de la Semana 5: ¿alguna regla en realidad solo aplica a una tarea puntual, y no a todo el proyecto?</p>
+  <div class="field-block">
+    <label>Regla candidata a convertirse en Skill</label>
+    <textarea id="f_auditoria" placeholder="Ej: la regla de moderación de comentarios solo aplica quan se recibe un comentario nuevo, no a cualquier tarea del proyecto"></textarea>
+  </div>
+
+  <h2 class="sec"><span class="n">02</span>Skills Registry del proyecto</h2>
+  <p class="desc">Listá las capacidades especializadas que el proyecto necesita, más allá de lo genérico. Cada una es un futuro SKILL.md.</p>
+  <div class="dyn-container" id="registryList"><div class="dyn-row">
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-fields two">
+        <div>
+          <span class="fl">Nombre del Skill</span>
+          <input type="text" class="rg-nombre" placeholder="Ej: validacion-datos">
+        </div>
+        <div>
+          <span class="fl">¿Cuándo se activa?</span>
+          <input type="text" class="rg-activa" placeholder="Ej: al escribir código que toca el modelo de datos">
+        </div>
+      </div>
+    </div><div class="dyn-row">
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-fields two">
+        <div>
+          <span class="fl">Nombre del Skill</span>
+          <input type="text" class="rg-nombre" placeholder="Ej: validacion-datos">
+        </div>
+        <div>
+          <span class="fl">¿Cuándo se activa?</span>
+          <input type="text" class="rg-activa" placeholder="Ej: al escribir código que toca el modelo de datos">
+        </div>
+      </div>
+    </div><div class="dyn-row">
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-fields two">
+        <div>
+          <span class="fl">Nombre del Skill</span>
+          <input type="text" class="rg-nombre" placeholder="Ej: validacion-datos">
+        </div>
+        <div>
+          <span class="fl">¿Cuándo se activa?</span>
+          <input type="text" class="rg-activa" placeholder="Ej: al escribir código que toca el modelo de datos">
+        </div>
+      </div>
+    </div></div>
+  <button type="button" class="btn-add" id="addRegistry">+ Agregar Skill al registro</button>
+
+  <h2 class="sec"><span class="n">03</span>Redacción completa del primer Skill</h2>
+  <p class="desc">Elegí uno de los Skills del registro y escribilo completo, en formato SKILL.md real.</p>
+  <div class="field-block">
+    <label>Nombre del Skill (name)</label>
+    <input type="text" id="f_skillname" placeholder="Ej: moderacion-comentarios">
+  </div>
+  <div class="field-block">
+    <label>Descripción (description) — lo único que el agente ve para decidir si lo usa</label>
+    <textarea id="f_skilldesc" placeholder="Ej: Detecta contenido potencialmente ofensivo en un comentario antes de publicarlo. Usar cuando se recibe un comentario nuevo."></textarea>
+  </div>
+  <div class="field-block">
+    <label>Instrucciones (cuerpo del Skill, paso a paso)</label>
+    <textarea id="f_skillbody" style="min-height:110px;" placeholder="1. ...
+2. ...
+3. ..."></textarea>
+  </div>
+  <div class="field-block">
+    <label>¿Cuándo NO debería activarse este Skill?</label>
+    <textarea id="f_skillnotwhen" placeholder="Ej: no aplica a comentarios ya publicados y aprobados, solo a los nuevos"></textarea>
+  </div>
+
+  <div class="live-preview">
+    <span class="pl">Vista previa en vivo del SKILL.md</span>
+    <div class="codebox" id="skillPreview">---
+name: …
+description: …
+---
+
+# Instrucciones
+…</div>
+  </div>
+
+  <h2 class="sec"><span class="n">04</span>Cierre</h2>
+  <p class="desc">Síntesis final: ¿qué fue más difícil — decidir qué va en AGENTS.md y qué va en un Skill, o escribir la descripción del Skill con precisión?</p>
+  <div class="field-block">
+    <label>Síntesis final</label>
+    <textarea id="f_sintesis" style="min-height:100px;"></textarea>
+  </div>
+
+  <h2 class="sec"><span class="n">—</span>Vista previa del documento completo</h2>
+  <button type="button" class="btn" id="previewBtn">Generar vista previa</button>
+  <pre class="preview-box" id="previewBox" style="display:none;"></pre>
+
+  <h2 class="sec"><span class="n">—</span>Resto de los materiales</h2>
+  <div>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana8/lectura/index.html">📖 Material de lectura</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana8/presentacion/index.html">▶ Presentación de la clase</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana8/Semana8_Material_de_Lectura.docx">📄 Lectura en .docx</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana8/Material_para_estudiantes_Semana8.md">🗒 Guía del estudiante</a>
+  </div>
+  <div class="note" style="margin-top:14px;"><strong>Gestión del cursado:</strong> el material y la entrega viven en <strong>RedCoatic</strong>; las consultas, en el <strong>Discord</strong> del trayecto. El calendario de entregas, la asistencia y la información de pago se publican en RedCoatic.</div>
+
+</div>
+
+<div class="footerbar">
+  <span class="status" id="statusMsg">Completá el registro y el Skill, y enviá tu trabajo.</span>
+  <button class="btn primary" id="saveBtn">📤 Enviar mi trabajo para corrección</button>
+  <button class="btn" id="dlMdBtn">↓ Descargar .md</button>
+  <button class="btn" id="dlTxtBtn">↓ Descargar .txt</button>
+  <button class="btn" id="clearBtn">Limpiar</button>
+</div>
+
+<script>
+  // ---------- Registro dinámico ----------
+  function addRegistryRow(prefill){
+    const container = document.getElementById('registryList');
+    const row = document.createElement('div');
+    row.className = 'dyn-row';
+    row.innerHTML = `
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-fields two">
+        <div>
+          <span class="fl">Nombre del Skill</span>
+          <input type="text" class="rg-nombre" placeholder="Ej: validacion-datos">
+        </div>
+        <div>
+          <span class="fl">¿Cuándo se activa?</span>
+          <input type="text" class="rg-activa" placeholder="Ej: al escribir código que toca el modelo de datos">
+        </div>
+      </div>
+    `;
+    row.querySelector('.row-remove').addEventListener('click', ()=> row.remove());
+    container.appendChild(row);
+    if(prefill){
+      row.querySelector('.rg-nombre').value = prefill.nombre || '';
+      row.querySelector('.rg-activa').value = prefill.activa || '';
+    } else { row.querySelector('.rg-nombre').focus(); }
+  }
+  document.getElementById('addRegistry').addEventListener('click', ()=> addRegistryRow());
+  addRegistryRow({ nombre:'moderacion-comentarios', activa:'Al recibir un comentario nuevo, antes de publicarlo' });
+  addRegistryRow({ nombre:'validacion-datos', activa:'Al escribir código que toca el modelo de datos de la spec' });
+  addRegistryRow({ nombre:'resumen-discusion', activa:'Cuando se pide sintetizar un hilo largo de comentarios' });
+
+  // ---------- Vista previa en vivo del SKILL.md ----------
+  function updateSkillPreview(){
+    const name = document.getElementById('f_skillname').value.trim() || '…';
+    const desc = document.getElementById('f_skilldesc').value.trim() || '…';
+    const body = document.getElementById('f_skillbody').value.trim() || '…';
+    const box = document.getElementById('skillPreview');
+    box.textContent = '---\nname: ' + name + '\ndescription: ' + desc + '\n---\n\n# Instrucciones\n' + body;
+  }
+  ['f_skillname','f_skilldesc','f_skillbody'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', updateSkillPreview);
+  });
+  updateSkillPreview();
+
+  // ---------- Recolección ----------
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function collectRegistry(){
+    return Array.from(document.querySelectorAll('#registryList .dyn-row')).map(row => ({
+      nombre: row.querySelector('.rg-nombre').value.trim(),
+      activa: row.querySelector('.rg-activa').value.trim(),
+    })).filter(r => r.nombre);
+  }
+
+  function buildTxt(){
+    const line = '='.repeat(70);
+    const sep = '-'.repeat(70);
+    let out = '';
+    out += line + '\n';
+    out += 'TRAYECTO ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA\n';
+    out += 'ACTIVIDAD ÁULICA · SEMANA 8 — Skills Registry\n';
+    out += line + '\n\n';
+    out += 'Estudiante: ' + (val('f_estudiante') || '(sin completar)') + '\n';
+    out += 'Fecha: ' + (val('f_fecha') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n1. AUDITORÍA DEL AGENTS.md\n' + sep + '\n\n';
+    out += (val('f_auditoria') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n2. SKILLS REGISTRY\n' + sep + '\n\n';
+    const registry = collectRegistry();
+    if(registry.length){
+      registry.forEach(r => {
+        out += '- ' + r.nombre + '\n  Se activa: ' + (r.activa || '(sin especificar)') + '\n';
+      });
+      out += '\n';
+    } else { out += '(sin completar)\n\n'; }
+
+    out += sep + '\n3. SKILL.md COMPLETO\n' + sep + '\n\n';
+    out += '---\n';
+    out += 'name: ' + (val('f_skillname') || '(sin completar)') + '\n';
+    out += 'description: ' + (val('f_skilldesc') || '(sin completar)') + '\n';
+    out += '---\n\n';
+    out += '# Instrucciones\n' + (val('f_skillbody') || '(sin completar)') + '\n\n';
+    out += 'No debería activarse cuando: ' + (val('f_skillnotwhen') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n4. CIERRE — SÍNTESIS FINAL\n' + sep + '\n\n';
+    out += (val('f_sintesis') || '(sin completar)') + '\n\n';
+
+    out += line + '\n';
+    out += 'Generado el ' + new Date().toLocaleString('es-AR') + '\n';
+    out += '(La sección 3 puede guardarse directamente como SKILL.md dentro de la carpeta del skill)\n';
+    return out;
+  }
+
+  function mdCell(v){
+    return (v || '(sin especificar)').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  }
+
+  function buildMd(){
+    const registry = collectRegistry();
+    let out = '';
+    out += '# Skills Registry — Semana 8\n\n';
+    out += '**Actividad:** Conocimiento modular · Agent Skills  \n';
+    out += '**Estudiante:** ' + (val('f_estudiante') || '(sin completar)') + '  \n';
+    out += '**Fecha:** ' + (val('f_fecha') || '(sin completar)') + '\n\n';
+
+    out += '## 1. Auditoría del AGENTS.md\n\n';
+    out += (val('f_auditoria') || '(sin completar)') + '\n\n';
+
+    out += '## 2. Skills Registry\n\n';
+    if(registry.length){
+      out += '| Skill | ¿Cuándo se activa? |\n|---|---|\n';
+      registry.forEach(r => {
+        out += '| `' + mdCell(r.nombre) + '` | ' + mdCell(r.activa) + ' |\n';
+      });
+      out += '\n';
+    } else { out += '(sin completar)\n\n'; }
+
+    out += '## 3. SKILL.md completo\n\n';
+    out += '```yaml\n';
+    out += '---\n';
+    out += 'name: ' + (val('f_skillname') || '(sin completar)') + '\n';
+    out += 'description: ' + (val('f_skilldesc') || '(sin completar)') + '\n';
+    out += '---\n';
+    out += '```\n\n';
+    out += '# Instrucciones\n\n' + (val('f_skillbody') || '(sin completar)') + '\n\n';
+    out += '**No debería activarse cuando:** ' + (val('f_skillnotwhen') || '(sin completar)') + '\n\n';
+
+    out += '## 4. Cierre — síntesis final\n\n';
+    out += (val('f_sintesis') || '(sin completar)') + '\n\n';
+
+    out += '---\n\n';
+    out += 'Generado el ' + new Date().toLocaleString('es-AR') + '  \n';
+    out += '> La sección 3 puede guardarse directamente como `SKILL.md` dentro de la carpeta del skill.\n';
+    return out;
+  }
+
+  function setStatus(txt, kind){
+    const s = document.getElementById('statusMsg');
+    s.textContent = txt;
+    s.classList.remove('ok', 'err');
+    if(kind) s.classList.add(kind);
+  }
+
+  function slugNombre(){
+    const n = val('f_estudiante');
+    if(!n) return 'estudiante';
+    return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'estudiante';
+  }
+
+  function nombreArchivo(ext){
+    const fecha = (val('f_fecha') || new Date().toISOString().slice(0,10)).replace(/-/g, '');
+    return 'semana8_skills_registry_' + slugNombre() + '_' + fecha + '.' + ext;
+  }
+
+  function descargar(ext){
+    const isMd = ext === 'md';
+    const contenido = isMd ? buildMd() : buildTxt();
+    const blob = new Blob([isMd ? contenido : '\uFEFF' + contenido], {
+      type: isMd ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const archivo = nombreArchivo(ext);
+    a.href = url;
+    a.download = archivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus('✓ Descargaste ' + archivo + ' — guardalo en tu repo.', 'ok');
+  }
+
+  function guardarEnServidor(){
+    if(!val('f_estudiante')){
+      setStatus('⚠ Poné tu nombre y apellido antes de enviar.', 'err');
+      document.getElementById('f_estudiante').focus();
+      return;
+    }
+    const registry = collectRegistry();
+    if(registry.length < 3){
+      setStatus('⚠ El Skills Registry necesita al menos 3 entradas antes de enviar.', 'err');
+      return;
+    }
+    if(!val('f_skillname') || !val('f_skilldesc') || !val('f_skillbody')){
+      setStatus('⚠ Completá nombre, descripción e instrucciones del SKILL.md antes de enviar.', 'err');
+      return;
+    }
+    if(!confirm('¿Enviar tu trabajo para corrección? El envío es la entrega; después podés descargar tu copia.')) return;
+
+    const fd = new FormData();
+    fd.append('contenido', buildMd());
+    fd.append('nombre', val('f_estudiante'));
+    fd.append('prefijo', 'skills_registry_semana8');
+    fd.append('actividad', 'Skills Registry (Semana 8)');
+    fd.append('extension', 'md');
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    setStatus('Enviando tu trabajo para corrección...');
+
+    fetch('guardar.php', { method:'POST', body: fd })
+      .then(resp => resp.json())
+      .then(data => {
+        if(data.ok){
+          setStatus('✓ Enviado para corrección como: ' + data.archivo + ' — descargá tu .md antes de cerrar.', 'ok');
+        } else {
+          setStatus('❌ ' + (data.error || 'No se pudo enviar'), 'err');
+        }
+      })
+      .catch(err => {
+        setStatus('❌ No se pudo conectar con el servidor (¿XAMPP activo?): ' + err.message, 'err');
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = '📤 Enviar mi trabajo para corrección';
+      });
+  }
+
+  document.getElementById('previewBtn').addEventListener('click', ()=>{
+    const box = document.getElementById('previewBox');
+    box.textContent = buildMd();
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  });
+
+  function clearForm(){
+    if(!confirm('¿Seguro que querés borrar todo el registro y el skill redactado?')) return;
+    ['f_estudiante','f_fecha','f_auditoria','f_skillname','f_skilldesc','f_skillbody','f_skillnotwhen','f_sintesis'].forEach(id=>{
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('registryList').innerHTML = '';
+    addRegistryRow(); addRegistryRow(); addRegistryRow();
+    updateSkillPreview();
+    document.getElementById('previewBox').style.display = 'none';
+    setStatus('Formulario limpio.');
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', guardarEnServidor);
+  document.getElementById('dlMdBtn').addEventListener('click', ()=> descargar('md'));
+  document.getElementById('dlTxtBtn').addEventListener('click', ()=> descargar('txt'));
+  document.getElementById('clearBtn').addEventListener('click', clearForm);
+  document.getElementById('f_fecha').value = new Date().toISOString().slice(0,10);
+</script>
+
+
+</body></html>

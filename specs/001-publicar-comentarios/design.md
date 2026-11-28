@@ -1,0 +1,48 @@
+﻿# design.md — App de Comentarios
+
+DATO: specs\001-publicar-comentarios\requirements.md
+
+
+## 1. Arquitectura general
+
+El sistema se estructura bajo un modelo cliente-servidor tradicional. El frontend (interfaz del lector) enviará peticiones HTTP a una API en el backend, la cual actuará como única capa de validación de las reglas de negocio y de dominio. Una vez superadas las validaciones de longitud y permisos, la capa de servicios del backend interactuará con un motor de base de datos relacional para persistir los comentarios y gestionar las jerarquías estructurales.
+
+## 2. Decisiones técnicas (ADR)
+
+### D-01 — Modelo de persistencia para respuestas anidadas
+- Contexto: Se requiere soportar respuestas a comentarios principales, pero restringiendo el anidamiento a un único nivel jerárquico.
+- Decisión: Implementar una única tabla relacional para todos los mensajes con una relación reflexiva (columna `parent_id` nula para comentarios principales y con el ID del padre para las respuestas).
+- Alternativas consideradas: Crear dos tablas separadas, una para `comentarios` y otra exclusiva para `respuestas`.
+- Justificación: Una relación reflexiva simplifica enormemente las consultas para recuperar un hilo de conversación completo y permite delegar la eliminación en cascada de un comentario (junto con todas sus respuestas) directamente al motor de la base de datos de forma atómica.
+- Requisito relacionado: RN-003 y F-RES-001 · CA-2.
+
+### D-02 — Ubicación de las validaciones de dominio
+- Contexto: Los mensajes no pueden superar los 500 caracteres ni estar completamente vacíos.
+- Decisión: Las validaciones estrictas se ejecutarán obligatoriamente en el backend antes de cualquier interacción con la capa de persistencia, independientemente de lo que valide la interfaz visual.
+- Alternativas consideradas: Validar la longitud y el contenido únicamente en el frontend mediante atributos de los campos de texto.
+- Justificación: Si solo se valida en el frontend, cualquier petición directa a la API podría saltarse las reglas e insertar datos corruptos. El backend debe garantizar la integridad de los datos.
+- Requisito relacionado: RN-001 y RN-002.
+
+### D-03 — Autorización de Moderador sin sistema de Login (Desafío Extra)
+- Contexto: El sistema requiere que un moderador pueda borrar comentarios ofensivos, pero la construcción de un módulo de autenticación completo quedó fuera del alcance de la versión 1.
+- Decisión: El rol de moderador queda declarado en la especificación, y su verificación técnica se difiere y simula inyectando un Custom HTTP Header (ej. `X-Role: Moderador`) desde el cliente.
+- Alternativas consideradas: Construir un sistema de login básico en la v1 o pasar un token visible directamente por la URL.
+- Justificación: Simular el rol mediante un Header permite construir y testear la lógica de permisos en el backend de forma realista, dejando la arquitectura lista para integrarse con un sistema de tokens en el futuro, sin salirse del alcance del MVP.
+- Requisito relacionado: RN-005 y F-MOD-001 · CA-1.
+
+## 3. Estructura de módulos
+
+- Módulo de comentarios — recibe, valida y persiste: Actúa como controlador para las peticiones de creación, aplicando las reglas de longitud y rechazando los campos vacíos antes de la inserción.
+- Módulo de respuestas — procesa y vincula: Maneja la lógica específica de asignar la herencia y verifica que no se intente responder a un nodo que ya es una respuesta, respetando el límite de anidamiento.
+- Módulo de consulta y orden — lista: Recupera los datos, ensambla la jerarquía de los hilos de conversación y los ordena cronológicamente.
+- Módulo de control de acceso — modera: Intercepta peticiones de eliminación para verificar la presencia del rol habilitante antes de purgar los datos.
+
+## 4. Fuera de alcance técnico
+
+- Cachear el listado de comentarios en memoria — se descartó porque introduce una alta complejidad de invalidación de caché cada vez que ingresa un nuevo mensaje, siendo innecesario para el tráfico inicial.
+- Actualización de comentarios en tiempo real mediante WebSockets — se descartó porque la infraestructura requerida excede los objetivos de la primera versión; la vista se actualizará mediante recargas estándar o polling simple.
+
+## 5. Dudas técnicas pendientes
+
+- Cuando un moderador elimina un comentario principal que tiene múltiples respuestas, ¿el frontend debe recargar toda la lista realizando una nueva petición, o simplemente eliminar ese "nodo" del DOM visualmente para ahorrar consumo de red?
+- Para evitar spam masivo, ¿deberíamos considerar a nivel de arquitectura un límite de peticiones (Rate Limiting) por IP, o asumimos que el moderador será suficiente en esta etapa?

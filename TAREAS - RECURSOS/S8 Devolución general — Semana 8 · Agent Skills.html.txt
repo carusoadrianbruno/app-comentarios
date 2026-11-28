@@ -1,0 +1,766 @@
+
+Devolución general — Semana 8 · Agent Skills
+Devolución general · Semana 8
+Conocimiento modular · Agent Skills
+Resumen
+Fortalezas
+Errores
+Recomendaciones
+Checklist
+Entregas
+Devolución general · Actividad 8
+Conocimiento 
+modular
+ y Agent Skills
+      Revisión de las 16 entregas de la Semana 8 (15 estudiantes; la reentrega de Jorge Aníbal Rodríguez
+      del 20/11 reemplaza su versión del 5/11). El objetivo de la actividad era separar el conocimiento
+      que debe vivir siempre en 
+AGENTS.md
+ del que conviene encapsular en un 
+Skill
+, y
+      demostrarlo con un registro y un 
+SKILL.md
+ completo. En general el nivel es muy bueno:
+      se entendió el criterio de fondo. Las observaciones que siguen buscan afinar la precisión técnica
+      y el alcance, no rehacer el trabajo.
+16 entregas recibidas · 15 estudiantes
+Actividad: Conocimiento modular · Agent Skills
+Cierre: 20/11/2026
+16
+Entregas recibidas
+52
+Skills registradas en total
+16
+SKILL.md entregados
+6
+Alertas que conviene remarcar
+01
+ Criterios con los que se leyó cada entrega
+Los porcentajes son orientativos y sirven para ordenar la devolución, no para calificar numéricamente. Lo importante es mirar cada criterio por separado: una buena descripción no compensa una auditoría floja, ni al revés.
+Auditoría del AGENTS.md
+25%
+¿Identificó reglas que solo aplican a una tarea y justificó por qué salen del contexto basal?
+Registro de skills
+20%
+¿Cada skill tiene un disparador claro, sin solapamientos ni huecos?
+SKILL.md completo y válido
+30%
+Frontmatter correcto, instrucciones accionables y criterio de salida verificable.
+Precisión de la descripción
+15%
+Qué hace, cuándo se usa y cuándo 
+no
+; con archivos y tareas nombrados.
+Síntesis y reflexión
+10%
+Qué costó decidir, qué se probó y qué se ajustaría de cara a la próxima iteración.
+02
+ Fortalezas generales del grupo
+Lo que se repitió para bien y conviene sostener en las próximas semanas.
+Se distinguió invariante de procedimiento
+Casi todas las auditorías parten de la misma pregunta correcta: 
+¿esta regla aplica aunque el agente solo cambie un color?
+ Ese criterio es el corazón de la actividad.
+Descripciones acotadas por archivo y tarea
+Varias entregas nombran explícitamente los archivos (
+public/
+, 
+api/
+, 
+js/
+) y los verbos de acción. Eso reduce activaciones innecesarias.
+Se incluyó el "cuándo NO"
+El bloque de casos negativos aparece en la mayoría de los 
+SKILL.md
+. Es tan importante como el positivo: evita que el skill se dispare de más.
+Trazabilidad a RN, CA y D
+Los procedimientos se anclan en requisitos y decisiones de diseño concretos. Eso hace que el skill sea verificable y no una lista de buenas intenciones.
+Pruebas de activación reales
+Varias entregas reportan casos positivos, negativos y ambiguos ejecutados en OpenCode. Probar el disparo del skill es parte del trabajo, no un extra.
+Decisiones de alcance maduras
+Hubo entregas que dejaron afuera skills de funcionalidad no pedida (moderación, resumen) para no repetir el error de sumar alcance fuera de la v1.
+03
+ Errores que conviene remarcar
+Están ordenados por gravedad. Los primeros afectan la validez o la completitud de la entrega; el resto son ajustes de precisión y consistencia. La reentrega de Jorge Aníbal Rodríguez (20/11) corrigió el YAML inválido, el encabezado duplicado y la auditoría inconclusa: esos tres ítems se dieron por resueltos y ya no figuran.
+Importante
+Sección de cierre sin completar
+Lucrecia Yolanda Yuzek
+          La sección 4, "Cierre — síntesis final", quedó como 
+"(sin completar)"
+. Es una parte de la
+          consigna y, además, la instancia donde se justifican las decisiones: qué costó separar y qué se
+          probó. Sin ella se pierde la evidencia de aprendizaje del proceso.
+Cómo corregirlo:
+ completar la síntesis con el mismo criterio que el resto del grupo:
+          qué regla salió del 
+AGENTS.md
+, por qué, y qué caso de activación se verificó.
+Importante
+Skills para funcionalidades fuera del alcance de la v1
+ELIAS AGUSTIN GONZALEZ · Lucrecia Yolanda Yuzek
+          Se registran skills de moderación (
+moderacion-comentarios
+) y de síntesis de hilos
+          (
+resumen-discusion
+) para funciones que la v1 no incluye. Crear el skill antes de que la
+          funcionalidad exista repite el error de sumar capacidades que nadie pidió. Sofía de León resolvió
+          bien ese punto al excluir la moderación explícitamente.
+Cómo corregirlo:
+ mantener el skill solo si la funcionalidad está en la spec; si no,
+          proponer primero el cambio en 
+requirements.md
+ y recién después documentarlo.
+Menor
+Inconsistencia de fechas
+sofia de león
+          El encabezado indica 
+Fecha: 2026-11-02
+ pero el pie dice
+"Generado el 3/11/2026, 11:59:18"
+. No invalida el trabajo, pero conviene que la fecha de la
+          entrega coincida con la de generación para evitar dudas al corregir.
+Cómo corregirlo:
+ unificar ambos campos o usar la fecha de generación en el encabezado.
+Menor
+Registro con más skills que SKILL.md desarrollados
+Gustavo Ocampo · y otros
+          La consigna pide un 
+SKILL.md
+ completo, así que no es un incumplimiento. Aun así, varios
+          registros listan 3 o 4 skills y desarrollan una sola: al leer queda la duda de si las demás fueron
+          diseñadas o solo enunciadas.
+Cómo corregirlo:
+ aclarar en el registro cuál se desarrolló y por qué, o agregar una
+          línea de alcance por skill. La coherencia entre registro y documento es parte de la calidad.
+Importante
+El bloque "cuándo NO" contiene la síntesis duplicada
+Angel Antonio Riquelme
+          En 
+verificar-respuesta
+, la línea 
+**No debería activarse cuando:**
+ es seguida
+          por el mismo párrafo de la sección 4, "Cierre — síntesis final", repetido palabra por palabra. El skill
+          se queda sin una lista real de casos negativos y carga dos veces el mismo texto de reflexión.
+Cómo corregirlo:
+ reemplazar ese párrafo por los casos concretos de no activación
+          (planificar, documentar, consultar la base sin implementar) y dejar la síntesis solo en la sección 4,
+          con un encabezado 
+## Cuándo NO aplicar
+ separado.
+Importante
+Auditoría del AGENTS.md sin completar
+Sanchez Mauro
+          La sección 1 quedó en 
+"(sin completar)"
+. Es el corazón de la actividad: sin ella no se ve qué
+          regla se sacó del contexto basal ni por qué. Se repite el problema ya marcado en la entrega de
+          Lucrecia Yolanda Yuzek, así que conviene tratarlo como patrón a corregir.
+Cómo corregirlo:
+ escribir la auditoría aunque sea breve: nombrar la regla, explicar
+          por qué solo aplica a cierta tarea y qué queda en 
+AGENTS.md
+ como invariante.
+Importante
+Modificar la spec para justificar un skill fuera de alcance
+Darío Germán Sosa
+          La auditoría propone cambiar 
+requirements.md
+ y 
+design.md
+ "para poder
+          utilizar el skill 
+moderacion-comentarios
+". El sentido de la actividad es el inverso:
+          primero se decide si la función está en la v1 y recién después se documenta el skill. El propio
+          texto reconoce que la moderación está fuera del alcance inicial.
+Cómo corregirlo:
+ dejar el skill de moderación como propuesta pendiente o eliminarlo
+          del registro; si se quiere incorporar, justificar el cambio de spec como decisión explícita y
+          aprobada, no como requisito previo para tener el skill.
+Importante
+Activación no verificada (o verificada antes de los últimos cambios)
+Juan Gabriel Lytwyn · Marcos Gabriel Lopez Ramirez
+          Juan confirma que el skill aparece en la lista de Claude Code, pero admite que no probó que se
+          active ante un pedido real. Marcos probó la carga con la herramienta skill, pero antes de los últimos
+          ajustes al texto y sin volver a cargarlo. En ambos casos falta la evidencia de disparo que pide la
+          consigna; varios de los archivos nuevos tampoco reportan pruebas.
+Cómo corregirlo:
+ ejecutar y anotar tres casos sobre la versión final del archivo:
+          positivo (debe cargar), negativo (no debe cargar) y ambiguo (caso límite), con el pedido exacto y el
+          resultado observado.
+Menor
+Descripción sin "cuándo NO" en el frontmatter
+Sanchez Mauro
+          La 
+description
+ de 
+mapeo-brechas
+ dice qué hace y cuándo se activa, pero no
+          incluye exclusiones. El "No debería activarse cuando:" existe recién en el cuerpo, es decir, después
+          de que el agente ya decidió cargar el skill.
+Cómo corregirlo:
+ agregar una cláusula breve al final de la descripción, por ejemplo
+          "no usar para migraciones, escritura en la base ni código de aplicación".
+Menor
+Nombres de skill inconsistentes dentro de una misma entrega
+Darío Germán Sosa
+          La auditoría menciona 
+diagnosticar-mcp-mysq
+ y 
+validacion-comentarios-respuestas
+,
+          mientras el registro y el 
+SKILL.md
+ usan 
+diagnosticar-mcp-mysql
+ y
+validacion-comentario-respuesta
+. Con nombres distintos es difícil saber a qué capacidad
+          se refiere cada mención.
+Cómo corregirlo:
+ buscar y reemplazar hasta dejar un solo nombre por skill en
+          auditoría, tabla de registro, frontmatter y síntesis.
+Menor
+Errores de ortografía en la síntesis final
+Darío Germán Sosa
+          La síntesis y la auditoría tienen varias fallas de revisión (
+"repuesta"
+, 
+"podria
+          incluise"
+, 
+"dising"
+, 
+"moficaran"
+, 
+"valiacion"
+, 
+"vericar"
+,
+"siguiento"
+). No cambian el diseño, pero restan claridad justo en el texto que explica el
+          aprendizaje.
+Cómo corregirlo:
+ una pasada final de corrección ortográfica antes de entregar,
+          revisando especialmente nombres de archivos y de skills.
+04
+ Recomendaciones generales
+Aplicables a toda entrega, más allá de lo puntual de cada una. Sirven como guía para la próxima iteración.
+La descripción es el contrato de activación
+Debe responder tres cosas en una sola frase o bloque válido: qué hace, cuándo se usa y cuándo no. Nombrar archivos y verbos concretos reduce falsos positivos y falsos negativos.
+En AGENTS.md solo lo que rige en toda sesión
+Si la regla sirve aunque el agente solo cambie un color, es invariante y se queda. Si describe un procedimiento que solo aplica a cierta tarea, va a un skill.
+Validar el YAML antes de entregar
+Un frontmatter inválido puede dejar el skill inutilizable. Usar una línea o 
+&gt;-
+ / 
+|
+ para textos largos, y revisar con un linter o un parseo rápido.
+Un documento por skill registrada (o alcance explícito)
+Si el registro enumera varias, aclarar cuál se desarrolla por completo. No hace falta desarrollar todas, pero sí que el lector sepa qué esperar.
+No crear skills para funciones fuera de la v1
+Moderación, resumen de hilos o paginación se proponen primero en la spec. Documentar un skill de algo que no existe es sumar alcance sin pedido.
+Escribir un criterio de salida verificable
+Cerrar el 
+SKILL.md
+ con una condición concreta ("el esquema real está leído y comparado", "ningún dato inválido llega a la base") permite saber cuándo la tarea terminó.
+Probar el disparo con tres casos
+Positivo (debe cargar), negativo (no debe cargar) y ambiguo (caso límite). Reportar el resultado en la síntesis convierte el diseño en evidencia.
+Cuidar la coherencia interna
+Nombres de skill iguales en registro y documento, fechas consistentes y secciones completas. Son detalles, pero son los que primero se ven al corregir.
+Evitar duplicar contexto entre AGENTS.md y skill
+Si la regla se repite en ambos lados, se paga dos veces en tokens. El 
+AGENTS.md
+ deja una línea que remite al skill cuando haga falta.
+Anclar cada instrucción a un requisito
+Citar RN, CA o D hace que el skill sea auditable y que, si cambia la spec, se sepa qué parte del documento actualizar.
+05
+ Checklist de calidad para un SKILL.md
+Usalo como autoevaluación antes de entregar. Se puede marcar en pantalla y también sirve impreso.
+Antes de dar el skill por terminado
+0 / 10
+Reiniciar
+El frontmatter tiene 
+name
+ y 
+description
+, y el YAML es válido.
+La descripción dice qué hace, cuándo se usa y cuándo no.
+Nombra archivos, módulos o tareas concretas.
+Las instrucciones son pasos accionables, no conceptos sueltos.
+Cada regla se puede trazar a un RN, CA o decisión de diseño.
+Tiene un bloque explícito de "cuándo NO aplicar".
+Incluye un criterio de salida verificable.
+No duplica reglas que ya viven en AGENTS.md.
+No agrega funcionalidad ni alcance fuera de la spec.
+Se probó la activación con un caso positivo y uno negativo.
+06
+ Detalle por entrega
+Buscá por nombre o filtrá por nivel. Cada tarjeta se despliega para ver fortalezas y puntos a mejorar.
+Todas
+Destacadas
+Muy buenas
+Con observaciones
+15 entregas
+CH
+Cris Holzer
+2026-11-04
+4 skills
+SKILL.md completo
+Destacada
+Fortalezas
+Separa con claridad límites universales ("nunca borrar físicamente") de procedimientos situados (borrado atómico en cascada).
+Descripción muy acotada a 
+public/
+ y a WCAG 2.2 AA, con exclusión explícita de lógica de servidor.
+Instrucciones con criterios WCAG citados, ejemplo concreto y criterio de evaluación.
+Reporta pruebas reales en OpenCode, incluido el caso ambiguo del contador y el caso negativo en 
+src/
+.
+A mejorar
+La frase "proponela y no la implementes" no impidió que el agente armara un plan completo; conviene indicar explícitamente "solo advertir, no planificar".
+Skill destacada
+accesibilidad-ux-interfaz
+ — buen equilibrio entre alcance, referencia normativa y límites con la spec.
+EG
+Elias Agustín González
+2026-11-02
+3 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Buena separación entre el principio inmutable de seguridad y la auditoría técnica paso a paso.
+Descripción con verbos de acción y archivos objetivo (
+api/
+, 
+js/
+), lo que acota bien el disparo.
+La entrega de resultados pide archivo, línea, vulnerabilidad y diff: criterio de salida útil.
+A mejorar
+Registra un skill de moderación para una función que la v1 no incluye: conviene proponerlo primero en la spec.
+El 
+SKILL.md
+ funciona como checklist de auditoría; agregar un criterio de salida explícito lo haría más verificable.
+La síntesis no menciona pruebas de activación (positivo / negativo / ambiguo).
+Skill destacada
+auditoria-seguridad-sqli-xss
+ — completa y accionable, con foco claro en SQLi y XSS.
+GO
+Gustavo Ocampo
+2026-11-03
+4 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Detecta que la regla de topes mezcla un invariante del producto con un procedimiento de implementación.
+Instrucciones concretas y verificables: orden en SQL, 
+COUNT(*)
+, 
+max(0, total - mostrados)
+.
+Incluye verificación con casos límite (21 comentarios, 11 respuestas, comentario borrado con respuestas).
+Síntesis honesta sobre cómo acotar la descripción para que el caso negativo pase.
+A mejorar
+Registra 4 skills pero desarrolla una sola; aclarar el alcance de las demás evitaría la duda.
+La auditoría cita la regla de topes, pero no explica con la misma profundidad por qué el resto del 
+AGENTS.md
+ se mantiene.
+Skill destacada
+consulta-listado
+ — preciso en SQL, topes y avisos de elementos ocultos.
+JR
+Jorge Aníbal Rodríguez
+2026-11-20 (reentrega)
+3 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Reentrega que corrige los tres problemas anteriores: 
+description
+ en una sola línea, encabezados separados y auditoría desarrollada hasta el final.
+Justifica bien que las restricciones de seguridad de la sección 7 quedan en 
+AGENTS.md
+ y que solo el procedimiento MCP pasa al skill, con el argumento del costo en tokens.
+Pasos de solo lectura concretos, criterio de salida con brechas por requisito y regla explícita de no ejecutar DML/DDL sin confirmación.
+El registro aclara que las otras dos skills están solo enunciadas, cerrando la duda de alcance de la versión anterior.
+A mejorar
+La etiqueta 
+**No debería activarse cuando:**
+ sigue en negrita en lugar de un encabezado; conviene usar 
+## Cuándo NO aplicar
+.
+La síntesis no reporta pruebas de activación; agregar un caso positivo y uno negativo cerraría la entrega.
+Skill destacada
+leer-esquema-mcp
+ — versión corregida: procedimiento correcto y formato YAML ya válido.
+LY
+Lucrecia Yolanda Yuzek
+2026-11-04
+4 skills
+SKILL.md completo
+Con observaciones
+Fortalezas
+Justifica bien por qué las reglas de validación no pertenecen al contexto basal.
+SKILL.md
+ claro, con orden de validación y trazabilidad a reglas y RN.
+Define límites con moderación y con tareas de esquema/persistencia.
+A mejorar
+Importante:
+ la sección 4 "Cierre — síntesis final" quedó en "(sin completar)".
+Registra 
+resumen-discusion
+, una funcionalidad que parece fuera del alcance de la v1.
+La 
+description
+ no incluye el "no usar" (solo aparece en el cuerpo), lo que reduce la precisión del disparo.
+Skill destacada
+validacion-datos
+ — orden de validación y mensajes bien definidos; falta cerrar la reflexión.
+MR
+Maximiliano Alexis Ruiz Díaz
+2026-11-02
+4 skills
+SKILL.md completo
+Destacada
+Fortalezas
+La auditoría más analítica: evalúa cada regla y decide qué queda y qué pasa a skill, con criterio explícito.
+Descripción rica y acotada: entidades, campos y requisitos (RN-001, RN-002, RN-006, RN-007, RN-008) en orden D-01.
+Detalles técnicos verificables: 
+mb_strlen
+ vs 
+strlen
+, 
+Array.from
+ vs 
+.length
+.
+Prueba de bordes completa y criterio claro para no decidir sobre ambigüedades de la spec.
+A mejorar
+Prácticamente sin observaciones. Vigilar que una descripción tan extensa siga siendo fácil de matchear; conviene mantenerla en una sola frase.
+Skill destacada
+validar-autor-y-contenido
+ — modelo de precisión: alcance, orden, mensajes y pruebas de borde.
+SD
+Sofía de León
+2026-11-02 / 11-03
+3 skills
+SKILL.md completo
+Destacada
+Fortalezas
+Excelente criterio de alcance: deja afuera la moderación porque está fuera de la v1, con argumento explícito.
+Descripción con qué, cuándo y "no usar", nombrando las tareas vecinas para evitar solapamientos.
+Instrucciones con orden de validación, mensajes exactos, criterio de salida y ejemplo concreto.
+A mejorar
+Inconsistencia menor: el encabezado dice 
+2026-11-02
+ y el pie "3/11/2026".
+Revisar que el orden de validación coincida explícitamente con D-01 de la spec (valida texto antes que nombre).
+Skill destacada
+validacion-datos
+ — buen ejemplo de cómo acotar un skill y descartar lo que no corresponde a la v1.
+AR
+Angel Antonio Riquelme
+2026-11-09
+4 skills
+SKILL.md completo
+Con observaciones
+Fortalezas
+Descripción precisa: qué hace (pruebas y base por MCP), sobre qué funcionalidad (
+F-RES-001
+) y en qué momento (después de implementar o modificar).
+Skill evaluador explícito: no corrige, informa la causa y espera instrucciones; resultado 
+PASA / NO PASA / BLOQUEADA
+ en una tabla Criterio | Evidencia | Resultado.
+Traza EARS-1/2/3 y RN-002/003/006/007 con consultas de solo lectura, y usa BLOQUEADA cuando no se puede medir.
+Buen criterio para no repetir reglas de seguridad: las cita en lugar de duplicarlas dentro del skill.
+A mejorar
+El bloque "No debería activarse cuando:" contiene la síntesis duplicada en lugar de los casos negativos.
+Registra 
+moderar-borrado
+ para 
+F-MOD-001
+: conviene confirmar que esté en la v1 antes de documentarlo.
+No reporta pruebas de activación; la síntesis explica el diseño pero no el disparo real.
+Skill destacada
+verificar-respuesta
+ — evaluación con evidencia y estado BLOQUEADA bien pensados.
+BA
+Bewig Alejo
+2026-11-17
+3 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Detecta la regla de imágenes en 
+src/modules/images/
+ (D-03) como procedimiento puntual y deja en 
+AGENTS.md
+ solo seguridad y validación general.
+Descripción con qué, cuándo y "no usar", nombrando backend, persistencia y tareas vecinas que no deben solaparse.
+Hallazgos con requisito, evidencia, clasificación (cumple / incumple / no verificado) y acción sugerida; pide autorización antes de cambios destructivos.
+Reporta pruebas reales en OpenCode: positiva, negativa (color del botón) y ambigua (backend vs presentación), incluido el fallo inicial de carga resuelto en una sesión nueva.
+A mejorar
+resumen-discusion
+ vuelve a aparecer fuera del alcance de la v1.
+El criterio de salida va en prosa dentro de los pasos; separarlo lo haría más verificable.
+Tres skills registradas y una desarrollada: conviene marcar el alcance de las otras.
+Skill destacada
+validacion-datos
+ — cobertura D-01 a D-06 con evidencia de activación real.
+DS
+Darío Germán Sosa
+2026-11-19
+3 skills
+SKILL.md completo
+Con observaciones
+Fortalezas
+Diagnóstico de MCP muy accionable: 12 pasos que cubren configuración, variable de entorno sin imprimirla, 
+ExecutionPolicy
+ en Windows, servicio MySQL y 
+SHOW GRANTS
+.
+Distingue errores del MCP de errores PDO de la aplicación y propone migrar 
+enabled
+ a 
+disabled
+ conservando todas las claves.
+"Resultado esperado" con 
+SELECT 1
+, salida sin secretos e informe de cambios pendientes de aprobación.
+A mejorar
+Propone modificar 
+requirements.md
+ y 
+design.md
+ para justificar 
+moderacion-comentarios
+, fuera de la v1.
+Nombres de skills distintos entre auditoría, registro y 
+SKILL.md
+.
+Síntesis breve con errores de ortografía y sin pruebas de activación.
+Skill destacada
+diagnosticar-mcp-mysql
+ — procedimiento sólido y seguro; falta consistencia de nombres y cierre.
+FG
+Fabricio Garcia Carbone
+2026-11-18
+4 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Auditoría con las tres preguntas explícitas (¿aplica a toda tarea?, ¿es procedimiento puntual?, ¿se automatiza?) y decisión de dejar solo invariantes en 
+AGENTS.md
+.
+Diferencia con precisión spoiler (
+F-COM-003
+, bloque ciego del 100%) de moderación (
+is_hidden
+): ambos "ocultan" texto, pero con reglas distintas.
+Descripción que nombra archivos concretos y excluye la detección por palabras clave, fuera de alcance.
+Instrucciones con CA-1/2/3, HTTP 400 y criterio de salida verificable hasta el renderizado y el clic de revelado.
+A mejorar
+Descripción demasiado extensa: conviene acortarla para no gastar el presupuesto de descubrimiento.
+Registra moderación y resumen fuera de la v1; conviene aclarar si son extensiones aprobadas de la spec.
+No reporta pruebas de activación, aunque el diseño esté muy argumentado.
+Skill destacada
+gestion-spoilers
+ — evita confundir dos formas de "ocultar" texto con una descripción muy delimitada.
+FC
+Fernando Chamorro
+2026-11-06
+3 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Auditoría anclada en D-01 y RN-001 a RN-005, con el argumento de "lost in the middle" para sacar las validaciones de 
+AGENTS.md
+.
+Descripción con qué, cuándo y no usar, excluyendo maquetado, estilos CSS y moderación.
+Instrucciones completas: longitud y espacios, un solo nivel de respuestas, política defensiva backend/frontend y orden determinista.
+Criterio de salida y de evaluación con preguntas concretas: espacios en blanco e intentos de anidamiento.
+A mejorar
+Registra 
+moderacion-comentarios
+ y 
+resumen-discusion
+, fuera de la v1.
+La síntesis reflexiona sobre la precisión de la descripción, pero no reporta pruebas de activación.
+Tres skills registradas y una desarrollada, sin aclarar el alcance de las otras.
+Skill destacada
+validacion-datos
+ — reglas RN y D trazadas con verificación concreta al final.
+JL
+Juan Gabriel Lytwyn
+2026-11-10
+4 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Parte de una auditoría real de su propio 
+AGENTS.md
+ de la semana 7 y deja solo la invariante de acceso por MCP de solo lectura.
+Descripción con fuente de datos y formato de salida: brechas con ID de origen, estado, tipo y acción propuesta.
+Instrucciones de solo lectura, sin reconstruir el esquema de memoria y con la spec cambiando primero.
+Define los cinco datos de cada ficha de brecha, prevé el bloqueo sin MCP y deja un 
+SKILL.md
+ real en el proyecto.
+A mejorar
+Verificó que aparece en la lista de skills, pero no que se active solo ante un pedido real.
+Cuatro skills registradas y una desarrollada: conviene marcar cuáles quedan enunciadas.
+La descripción es larga y no nombra archivos concretos de la spec.
+Skill destacada
+mapear-spec-esquema
+ — fichas de brecha trazables y límite claro entre lectura y escritura.
+ML
+Marcos Gabriel Lopez Ramirez
+2026-11-07
+3 skills
+SKILL.md completo
+Muy buena
+Fortalezas
+Auditoría tripartita impecable: invariantes en 
+AGENTS.md
+, procedimiento en el skill y valores de límites solo en la spec.
+Descripción con archivos, RN, 
+mb_strlen
+ y exclusión de tareas vecinas (listado, esquema, estilos).
+Pasos con 
+trim()
+, orden de validación, HTTP 422, consultas preparadas y batería de casos de borde multibyte.
+Criterio de salida verificable: compara el conteo de filas antes y después de los casos rechazados.
+Síntesis honesta: la descripción delimita el alcance, pero por sí sola no garantiza el disparo.
+A mejorar
+Los últimos ajustes al texto no se volvieron a cargar con la herramienta skill: falta re-probar la versión final.
+La auditoría de la sección 1 es demasiado breve comparada con el resto de la entrega.
+Tres skills registradas y una desarrollada, sin línea de alcance para las otras.
+Skill destacada
+validar-autor-y-contenido
+ — referencia de precisión; queda revalidar la activación tras los últimos cambios.
+SM
+Sanchez Mauro
+2026-11-06
+3 skills
+SKILL.md completo
+Con observaciones
+Fortalezas
+Regla de evidencia clara: el esquema se lee del Host por MCP en modo lectura, nunca de los documentos.
+Cada brecha se cierra con requisito citado, evidencia real, tipo, estado y acción propuesta.
+No ejecuta migraciones: las declara y se detiene; prohíbe exponer secretos, solo nombres de variables.
+Lista explícita de situaciones en que no aplica (MCP caído, operar la base, código de aplicación).
+A mejorar
+La auditoría del 
+AGENTS.md
+ quedó en "(sin completar)".
+La 
+description
+ no incluye el "cuándo NO": ese bloque aparece recién en el cuerpo.
+Síntesis muy breve y genérica, sin pruebas de activación.
+Skill destacada
+mapeo-brechas
+ — disciplina de evidencia y manejo de secretos bien definidos; falta la auditoría.
+No se encontraron entregas con ese criterio.
+07
+ Comparativa rápida
+Vista de conjunto para detectar patrones. "Estado" resume la valoración general de la entrega.
+Estudiante
+Skills
+SKILL.md
+Auditoría
+Síntesis
+Estado
+Cris Holzer
+4
+Completo
+Sólida
+Completa
+Destacada
+Elias A. González
+3
+Completo
+Buena
+Completa
+Muy buena
+Gustavo Ocampo
+4
+Completo
+Sólida
+Completa
+Muy buena
+Jorge A. Rodríguez (reentrega)
+3
+Completo
+Completa
+Completa
+Muy buena
+Lucrecia Y. Yuzek
+4
+Completo
+Buena
+Sin completar
+Con observaciones
+Maximiliano A. Ruiz Díaz
+4
+Completo
+Muy sólida
+Completa
+Destacada
+Sofía de León
+3
+Completo
+Sólida
+Completa
+Destacada
+Angel Antonio Riquelme
+4
+Completo
+Buena
+Completa
+Con observaciones
+Bewig Alejo
+3
+Completo
+Sólida
+Completa
+Muy buena
+Darío Germán Sosa
+3
+Completo
+Buena
+Breve
+Con observaciones
+Fabricio Garcia Carbone
+4
+Completo
+Muy sólida
+Completa
+Muy buena
+Fernando Chamorro
+3
+Completo
+Sólida
+Completa
+Muy buena
+Juan Gabriel Lytwyn
+4
+Completo
+Buena
+Completa
+Muy buena
+Marcos G. Lopez Ramirez
+3
+Completo
+Sólida
+Completa
+Muy buena
+Sanchez Mauro
+3
+Completo
+Sin completar
+Breve
+Con observaciones
+Devolución general · Semana 8 · Conocimiento modular y Agent Skills
+16 entregas recibidas · 15 estudiantes · Documento autocontenido (HTML + CSS + JS)

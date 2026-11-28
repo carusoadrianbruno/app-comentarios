@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<!-- saved from url=(0056)https://admweb.com.ar/silicon/semana7/lectura/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material de Lectura - Semana 7: Protocolo MCP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6C3CE1;
+            --primary-light: #8B5CF6;
+            --bg: #FAFAFA;
+            --bg-card: #FFFFFF;
+            --bg-dark: #1A1A2E;
+            --text: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --accent: #F59E0B;
+            --danger: #EF4444;
+            --success: #10B981;
+            --info: #3B82F6;
+        }
+        body { font-family: 'Georgia', 'Times New Roman', serif; background: var(--bg); color: var(--text); line-height: 1.85; padding-top: 50px; }
+        .hero { background: linear-gradient(135deg, #1A1A2E 0%, #2D1B69 50%, #1A1A2E 100%); color: white; padding: 80px 40px; text-align: center; }
+        .hero .badge { display: inline-block; background: var(--primary); padding: 6px 20px; border-radius: 20px; font-family: system-ui, sans-serif; font-size: 0.85rem; font-weight: 600; margin-bottom: 20px; }
+        .hero h1 { font-size: 2.6rem; margin-bottom: 12px; line-height: 1.2; }
+        .hero .subtitle { font-size: 1.15rem; opacity: 0.8; max-width: 760px; margin: 0 auto 20px; }
+        .hero .meta { font-family: system-ui, sans-serif; font-size: 0.9rem; opacity: 0.6; }
+        .container { max-width: 880px; margin: 0 auto; padding: 48px 24px; }
+        .section { margin-bottom: 56px; scroll-margin-top: 40px; }
+        h2 { font-size: 1.8rem; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 3px solid var(--primary); color: var(--bg-dark); }
+        h3 { font-size: 1.25rem; margin: 32px 0 14px; color: var(--primary); }
+        h4 { font-size: 1.05rem; margin: 20px 0 10px; color: var(--text); }
+        p { margin-bottom: 16px; font-size: 1.05rem; }
+        .callout { padding: 20px 24px; border-radius: 10px; margin: 24px 0; font-family: system-ui, sans-serif; font-size: 0.95rem; line-height: 1.7; }
+        .callout.info { background: #EFF6FF; border-left: 4px solid var(--info); }
+        .callout.warning { background: #FEF3C7; border-left: 4px solid var(--accent); }
+        .callout.danger { background: #FEF2F2; border-left: 4px solid var(--danger); }
+        .callout.success { background: #ECFDF5; border-left: 4px solid var(--success); }
+        .callout strong { color: var(--text); }
+        .callout-icon { font-size: 1.2rem; margin-right: 8px; }
+        .ppt-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; background: #F5F3FF; border: 1px solid #C4B5FD; border-left: 4px solid var(--primary); border-radius: 6px; padding: 4px 12px; margin: 4px 0 20px; font-family: system-ui, sans-serif; font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); }
+        .ppt-chip::before { content: "\1F4CC  Se lee con:"; font-weight: 700; color: var(--primary); }
+        .ppt-chip a { color: var(--primary); font-weight: 600; text-decoration: none; }
+        .ppt-chip a:hover { text-decoration: underline; }
+        .video-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; background: #FEF2F2; border: 1px solid #FCA5A5; border-left: 4px solid var(--danger); border-radius: 6px; padding: 4px 12px; margin: 4px 0 20px; font-family: system-ui, sans-serif; font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); }
+        .video-chip::before { content: "\1F3AC  Video:"; font-weight: 700; color: var(--danger); }
+        .video-chip a { color: var(--danger); font-weight: 600; text-decoration: none; }
+        .video-chip a:hover { text-decoration: underline; }
+        .print-fab { position: fixed; bottom: 24px; left: 24px; z-index: 100; background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 12px 18px; font-family: system-ui, sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 20px rgba(108,60,225,0.35); transition: background 0.2s; }
+        .print-fab:hover { background: var(--primary-light); }
+        .analogy { background: linear-gradient(135deg, #F5F3FF, #EDE9FE); border: 2px solid var(--primary-light); border-radius: 12px; padding: 24px 28px; margin: 24px 0; }
+        .analogy-header { font-family: system-ui, sans-serif; font-weight: 700; color: var(--primary); margin-bottom: 10px; font-size: 0.95rem; }
+        .analogy p { margin-bottom: 8px; }
+        .analogy p:last-child { margin-bottom: 0; }
+        .ejemplo { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 24px 0; }
+        .ejemplo-header { background: var(--bg-dark); color: white; padding: 10px 20px; font-family: system-ui, sans-serif; font-size: 0.85rem; font-weight: 600; }
+        .ejemplo-body { padding: 20px 24px; }
+        .ejemplo-body .label { font-family: system-ui, sans-serif; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; }
+        .ejemplo-bad { border-left: 4px solid var(--danger); }
+        .ejemplo-bad .ejemplo-header { background: #991B1B; }
+        .ejemplo-good { border-left: 4px solid var(--success); }
+        .ejemplo-good .ejemplo-header { background: #065F46; }
+        .code-block { background: #1E1E2E; color: #CDD6F4; padding: 20px 24px; border-radius: 8px; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.88rem; line-height: 1.6; overflow-x: auto; margin: 12px 0; white-space: pre-wrap; }
+        .code-block .comment { color: #6C7086; }
+        .code-block .keyword { color: #CBA6F7; }
+        .code-block .string { color: #A6E3A1; }
+        .code-block .function { color: #89B4FA; }
+        .code-block .kw { color: #CBA6F7; font-weight: 600; }
+        .code-block .cmt { color: #6C7086; font-style: italic; }
+        .code-block .str { color: #A6E3A1; }
+        .code-block .fn { color: #89B4FA; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-family: system-ui, sans-serif; font-size: 0.93rem; }
+        th, td { padding: 14px 18px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) td { background: #F9FAFB; }
+        td code { background: #F3F4F6; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; }
+        ul, ol { padding-left: 24px; margin-bottom: 16px; }
+        li { margin-bottom: 8px; font-size: 1.02rem; }
+        li strong { color: var(--text); }
+        blockquote { background: var(--bg-card); border-left: 4px solid var(--primary); padding: 20px 24px; border-radius: 0 10px 10px 0; margin: 20px 0; font-style: italic; color: var(--text-muted); }
+        blockquote cite { display: block; margin-top: 10px; font-size: 0.9rem; font-style: normal; color: var(--primary); }
+        .quiz { background: var(--bg-card); border: 2px solid var(--info); border-radius: 12px; padding: 28px; margin: 28px 0; }
+        .quiz-header { font-family: system-ui, sans-serif; font-weight: 700; color: var(--info); margin-bottom: 16px; font-size: 1rem; }
+        .quiz-question { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .quiz-question:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .quiz-question p { font-weight: 600; margin-bottom: 10px; }
+        .quiz-options label { display: block; padding: 8px 14px; margin: 4px 0; border-radius: 6px; cursor: pointer; font-family: system-ui, sans-serif; font-size: 0.93rem; transition: background 0.2s; }
+        .quiz-options label:hover { background: #F3F4F6; }
+        .quiz-options input[type="radio"] { margin-right: 10px; accent-color: var(--primary); }
+        .quiz-btn { background: var(--info); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 0.9rem; cursor: pointer; margin-top: 16px; transition: background 0.2s; }
+        .quiz-btn:hover { background: #2563EB; }
+        .quiz-feedback { display: none; margin-top: 16px; padding: 14px 18px; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
+        .quiz-feedback.correct { background: #ECFDF5; border: 1px solid var(--success); color: #065F46; display: block; }
+        .quiz-feedback.incorrect { background: #FEF2F2; border: 1px solid var(--danger); color: #991B1B; display: block; }
+        .arch-mini { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin: 20px 0; font-family: system-ui, sans-serif; }
+        .arch-mini .an { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 12px; text-align: center; }
+        .arch-mini .an .k { font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .arch-mini .an h4 { margin: 6px 0 4px; font-size: 0.95rem; }
+        .arch-mini .an p { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
+        .arch-mini .al { color: var(--primary); font-weight: 700; text-align: center; }
+        .prims-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; font-family: system-ui, sans-serif; }
+        .prims-mini .pm { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 10px; padding: 16px; }
+        .prims-mini .pm.t2 { border-top-color: var(--accent); } .prims-mini .pm.t3 { border-top-color: var(--danger); }
+        .prims-mini .pm h4 { margin: 0 0 6px; color: var(--primary); }
+        .prims-mini .pm p { font-size: 0.85rem; margin-bottom: 6px; }
+        .prims-mini .pm .who { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.4px; }
+        strong { color: var(--text); }
+        em { color: var(--primary); font-style: italic; }
+        code { background: #F3F4F6; padding: 2px 6px; border-radius: 4px; font-family: 'Cascadia Code', monospace; font-size: 0.9em; }
+        .sep { border: none; border-top: 2px solid var(--border); margin: 48px 0; }
+        .footer { background: var(--bg-dark); color: white; padding: 40px; text-align: center; font-family: system-ui, sans-serif; font-size: 0.9rem; opacity: 0.9; }
+        .footer p { color: rgba(255,255,255,0.7); }
+        .footer .footer-links { margin-top: 14px; font-size: 0.85rem; }
+        .footer .footer-links a { color: #93c5fd; text-decoration: none; border-bottom: 1px solid rgba(147,197,253,0.35); }
+        .footer .footer-links a:hover { color: #bfdbfe; border-bottom-color: #bfdbfe; }
+        .reading-progress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); z-index: 1000; transition: width 0.1s; }
+        .toc-float { position: fixed; bottom: 24px; right: 24px; background: var(--bg-dark); border-radius: 12px; padding: 16px 20px; z-index: 100; font-family: system-ui, sans-serif; font-size: 0.8rem; color: white; box-shadow: 0 4px 20px rgba(0,0,0,0.3); max-height: 60vh; overflow-y: auto; }
+        .toc-float strong { display: block; color: #CDD6F4; margin-bottom: 6px; }
+        .toc-float a { color: var(--primary-light); text-decoration: none; display: block; line-height: 1.9; }
+        .toc-float a:hover { text-decoration: underline; }
+        .nav-cruzada { position: fixed; top: 0; left: 0; right: 0; background: var(--bg-dark); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; z-index: 1000; font-family: system-ui, sans-serif; font-size: 0.85rem; }
+        .nav-cruzada a { color: var(--primary-light); text-decoration: none; padding: 6px 14px; border-radius: 6px; transition: background 0.2s; }
+        .nav-cruzada a:hover { background: rgba(139, 92, 246, 0.2); }
+        .nav-cruzada .nav-center { color: white; font-weight: 600; }
+        .link-lectura { background: linear-gradient(135deg, rgba(108, 60, 225, 0.1), rgba(108, 60, 225, 0.05)); border: 1px solid var(--primary-light); border-radius: 10px; padding: 16px 20px; margin: 24px 0; font-family: system-ui, sans-serif; font-size: 0.9rem; }
+        .link-lectura strong { color: var(--primary); }
+        .link-lectura a { color: var(--primary); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--primary-light); }
+        .link-lectura a:hover { border-bottom-color: var(--primary); }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .scenario { background: var(--bg-card); border: 2px solid var(--border); border-radius: 12px; padding: 24px; margin: 24px 0; }
+        .scenario-header { font-family: system-ui, sans-serif; font-weight: 700; color: var(--bg-dark); margin-bottom: 10px; font-size: 1.02rem; }
+        .checklist { list-style: none; padding-left: 0; }
+        .checklist li { padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 12px; font-family: system-ui, sans-serif; font-size: 0.95rem; }
+        .checklist li::before { content: "\2610"; font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; color: var(--primary); }
+        .glosario-term { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin: 12px 0; font-family: system-ui, sans-serif; }
+        .glosario-term .term { font-weight: 700; color: var(--primary); display: block; margin-bottom: 4px; }
+        .glosario-term p { font-size: 0.95rem; margin-bottom: 0; }
+        @media (max-width: 700px) { .hero { padding: 50px 20px; } .hero h1 { font-size: 1.8rem; } .container { padding: 32px 16px; } h2 { font-size: 1.4rem; } .two-col { grid-template-columns: 1fr; } .arch-mini { grid-template-columns: 1fr; } .prims-mini { grid-template-columns: 1fr; } .toc-float { display: none; } .print-fab { bottom: 16px; left: 16px; padding: 10px 14px; font-size: 0.8rem; } }
+        @media print { .hero { background: #333 !important; -webkit-print-color-adjust: exact; } .code-block { background: #1E1E2E !important; -webkit-print-color-adjust: exact; } .callout, .analogy, .ejemplo, .scenario, .glosario-term { break-inside: avoid; } .reading-progress, .toc-float, .nav-cruzada, .print-fab { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="reading-progress" id="reading-progress" style="width: 18.7945%;"></div>
+
+<nav class="nav-cruzada">
+    <div class="nav-links"><a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html">← Presentación Semana 7</a></div>
+    <div class="nav-center">📖 Material de lectura — Semana 7</div>
+    <div class="nav-links"><a href="https://admweb.com.ar/silicon/semana7/actividad/index.html">Entrega de la semana →</a></div>
+</nav>
+
+<div class="hero">
+    <span class="badge">Semana 7 · Material de lectura</span>
+    <h1>Protocolo MCP</h1>
+    <p class="subtitle">Cómo el estándar Model Context Protocol conecta a la IA con herramientas y datos reales — y cómo enchufamos la App de Comentarios a Supabase o MySQL</p>
+    <p class="meta">Trayecto: Arquitectos de Orquestación e Ingeniería IA<br>Mgter. Ing. Agustín Encina · Tercera semana del Mes 2 · Lectura previa al encuentro</p>
+</div>
+
+<div class="toc-float">
+    <strong>Índice</strong>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#experiencia">· Punto de partida</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s1">1 · El problema M×N</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s2">2 · Qué es MCP</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s3">3 · Arquitectura: Host, Cliente, Servidor</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s4">4 · Las tres primitivas</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s5">5 · Transportes: stdio y HTTP</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s6">6 · El USB-C de la IA</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s7">7 · Mapear spec contra esquema</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s8">8 · Supabase o MySQL</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s9">9 · Seguridad</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s10">10 · MCP y el bucle del agente</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s11">11 · Aplicado al proyecto</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s12">12 · El plan de conexión MCP</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s13">13 · Caso guiado</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s14">14 · Errores comunes</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s15">15 · Conexión con el trayecto</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s16">16 · Glosario</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s17">17 · Para llegar preparado/a</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#s18">18 · Referencias</a>
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html#autoevaluacion">19 · Autoevaluación rápida</a>
+</div>
+
+<button class="print-fab" onclick="window.print()" title="Abre el diálogo de impresión: elegí 'Guardar como PDF'">🖨 Guardar como PDF</button>
+
+<div class="container">
+
+<!-- ============ ENTORNO ============ -->
+<div class="callout info">
+    <span class="callout-icon">🧰</span> <strong>Antes de empezar — entorno listo.</strong> Chequeo rápido: <code>opencode --version</code> responde, el proyecto de la Semana 6 abre y el agente responde ahí. Además, hoy necesitás una base de datos a mano: una instancia de <strong>MySQL en XAMPP</strong> o un proyecto de <strong>Supabase</strong>. Si todavía no la tenés, dejá el paso de conexión para la clase: la guía cubre ambos caminos.
+</div>
+
+<!-- ============ PUNTO DE PARTIDA ============ -->
+<div class="section" id="experiencia">
+    <h2>Punto de partida: la IA quiere tocar los datos</h2>
+    <p>Este documento acompaña la clase sincrónica de la Semana 7. En la Semana 6 operaste el <strong>Bucle del Agente</strong>: planificar, actuar, evaluar y ajustar. Pero ese bucle trabajaba sobre archivos del proyecto. La pregunta que abre esta semana es distinta: <em>¿qué pasa cuando el agente necesita leer y escribir en una base de datos real?</em></p>
+    <p>La respuesta corta es que aparece un problema de conexión: cada asistente de IA, cada herramienta y cada fuente de datos hablaban idiomas distintos. El <strong>Protocolo MCP (Model Context Protocol)</strong> es el estándar abierto que resuelve ese enredo, y es el tema de hoy. Al final de la clase, la App de Comentarios va a estar conectada a una base real — <strong>Supabase o MySQL</strong> — mediante un servidor MCP.</p>
+    <div class="callout info">
+        <span class="callout-icon">🎯</span> <strong>Cómo leer este material.</strong> Dos preguntas para enfocar la lectura: <em>¿qué es exactamente MCP y qué roles tiene?</em> (arquitectura) y <em>¿qué es responsable conectar la IA a datos reales?</em> (seguridad). Si te llevás esas dos, el resto es vocabulario.
+    </div>
+</div>
+
+<!-- ============ 1 ============ -->
+<div class="section" id="s1">
+    <h2>1. El problema que MCP resuelve: M×N</h2>
+    <p>Antes de que existiera un protocolo común, integrar un asistente de IA con una herramienta o una fuente de datos era un trabajo a medida. Si tenías <strong>M</strong> asistentes distintos (un editor, un chat, una CLI) y <strong>N</strong> fuentes de datos (una base, una API, un sistema de archivos), cada combinación necesitaba su propio conector. Es decir, <strong>M × N integraciones</strong>.</p>
+    <p>Ese número crece de forma cuadrática y es insostenible: agregar una herramienta más obliga a tocar todos los asistentes, y cambiar de asistente obliga a reescribir todos los conectores. MCP invierte la lógica: define <em>un</em> protocolo común, y entonces cada fuente de datos expone un <strong>servidor</strong> y cada asistente habla un <strong>cliente</strong>. La cuenta pasa de M×N a <strong>M + N</strong>.</p>
+    <table>
+        <tbody><tr><th>Antes de MCP</th><th>Con MCP</th></tr>
+        <tr><td>Cada par (asistente, herramienta) tiene su integración propia.</td><td>Un protocolo común para todos los pares.</td></tr>
+        <tr><td>Sumar una herramienta obliga a tocar cada asistente.</td><td>Sumás un servidor; los asistentes no cambian.</td></tr>
+        <tr><td>Crece de forma cuadrática (M×N).</td><td>Crece de forma lineal (M+N).</td></tr>
+    </tbody></table>
+    <div class="ppt-chip">Semana 7 · diapositiva 3 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-3">cada herramienta, su propio enchufe</a></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<div class="section" id="s2">
+    <h2>2. Qué es MCP, en una frase</h2>
+    <p><strong>MCP (Model Context Protocol)</strong> es un formato abierto y versionado que define cómo un asistente de IA descubre y usa herramientas, archivos, datos y prompts externos. Lo anunció Anthropic a fines de 2024 y hoy lo adoptan múltiples herramientas del ecosistema.</p>
+    <p>Tres rasgos lo definen:</p>
+    <ul>
+        <li><strong>Es abierto:</strong> la especificación es pública. No pertenece a un solo proveedor, y cualquiera puede escribir un servidor o un cliente que la cumpla.</li>
+        <li><strong>Se apoya en JSON-RPC:</strong> los mensajes son peticiones y respuestas en JSON, sobre un transporte definido. Eso lo hace fácil de depurar y de auditar.</li>
+        <li><strong>Se basa en descubrimiento:</strong> el asistente no adivina qué existe. Le pregunta al servidor qué capacidades ofrece y con qué esquema, y recién ahí actúa.</li>
+    </ul>
+    <div class="callout info">
+        <span class="callout-icon">💡</span> <strong>La palabra clave es "contexto".</strong> MCP no es un modelo ni un agente: es la vía por la que el modelo recibe <em>contexto</em> adicional (datos, herramientas) que no tenía dentro de su entrenamiento. De ahí su nombre.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 4 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-4">un puerto estándar</a></div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="section" id="s3">
+    <h2>3. Arquitectura: Host, Cliente y Servidor</h2>
+    <p>MCP define tres roles. Conviene memorizar la imagen una vez y el resto se ordena solo:</p>
+    <div class="arch-mini">
+        <div class="an"><div class="k">Host</div><h4>Tu aplicación</h4><p>El editor o el chat con el que trabaja la persona (por ejemplo, OpenCode). Orquesta todo.</p></div>
+        <div class="al">⇄</div>
+        <div class="an"><div class="k">Cliente</div><h4>Conector interno</h4><p>Vive dentro del Host. Mantiene la sesión con un servidor y traduce lo que el modelo pide.</p></div>
+        <div class="al">⇄</div>
+        <div class="an"><div class="k">Servidor</div><h4>Fuente de capacidad</h4><p>Expone tools, resources o prompts. Puede ser de base de datos, de archivos, de APIs.</p></div>
+    </div>
+    <p><strong>Host:</strong> la aplicación donde la persona trabaja. Es quien decide qué servidores conectar y cómo presentarlos al modelo.</p>
+    <p><strong>Cliente:</strong> un componente que vive <em>dentro</em> del Host, uno por cada servidor. Mantiene la conexión y traduce entre lo que el modelo pide y lo que el protocolo define.</p>
+    <p><strong>Servidor:</strong> el proceso que expone la capacidad real — una base de datos, el sistema de archivos, una API. Es lo que escribís o instalás para darle a la IA un nuevo poder.</p>
+    <div class="callout warning">
+        <span class="callout-icon">⚠️</span> <strong>El modelo no habla con la base de datos.</strong> Habla con el Host; el Host habla con el cliente; el cliente con el servidor. Cada salto es una oportunidad de control y de registro — y por eso MCP es auditable.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 5 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-5">host, cliente y servidor</a></div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="section" id="s4">
+    <h2>4. Las tres primitivas: Tools, Resources y Prompts</h2>
+    <p>Un servidor MCP no ofrece "cosas" genéricas: ofrece tres tipos de capacidades, y la distinción importa porque dice <strong>quién tiene el control</strong> de cada interacción.</p>
+    <div class="prims-mini">
+        <div class="pm"><h4>Tools</h4><p>Acciones que el modelo <strong>puede ejecutar</strong>: consultar, insertar, calcular. Suele requerir aprobación.</p><div class="who">CONTROLA EL MODELO</div></div>
+        <div class="pm t2"><h4>Resources</h4><p>Datos que el modelo <strong>puede leer</strong>: esquemas, archivos, registros. Contexto, no acción.</p><div class="who">CONTROLA LA APLICACIÓN</div></div>
+        <div class="pm t3"><h4>Prompts</h4><p>Plantillas que el <strong>usuario elige</strong>: flujos prefabricados como "analizá esta tabla".</p><div class="who">CONTROLA EL USUARIO</div></div>
+    </div>
+    <p>Para la base de datos de hoy, lo central serán las dos primeras: <strong>Resources</strong> para que el agente lea el esquema real, y <strong>Tools</strong> para que ejecute consultas controladas. Los <em>Prompts</em> son atajos que el usuario dispara manualmente, no acciones automáticas del modelo.</p>
+    <div class="callout success">
+        <span class="callout-icon">🔑</span> <strong>Leer no es escribir.</strong> Casi toda la seguridad de MCP se apoya en esta distinción: exponer un esquema como <em>resource</em> (solo lectura) es de bajo riesgo; permitir un <code>UPDATE</code> como <em>tool</em> es de alto riesgo y merece otra conversación.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 6 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-6">tres primitivas, tres intenciones</a></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="section" id="s5">
+    <h2>5. Transportes: por dónde viajan los mensajes</h2>
+    <p>MCP define <em>cómo</em> están escritos los mensajes, pero no <em>por dónde</em> viajan. Esa decisión se llama transporte, y las dos variantes que vas a ver son:</p>
+    <table>
+        <tbody><tr><th>stdio</th><th>HTTP / SSE</th></tr>
+        <tr><td>El Host lanza el servidor como un proceso hijo y habla por entrada/salida estándar.</td><td>El servidor vive en una URL y el cliente se conecta por HTTP.</td></tr>
+        <tr><td>Sin red ni puertos: ideal para herramientas locales (tu MySQL en tu máquina).</td><td>Necesario para servicios en la nube (Supabase, herramientas SaaS).</td></tr>
+        <tr><td>El más simple de montar. Es el camino de la actividad si usás MySQL local.</td><td>Introduce autenticación con tokens, CORS y demás. Es el camino si usás Supabase.</td></tr>
+    </tbody></table>
+    <p>La elección no es "cuál es mejor", sino "dónde vive la fuente de datos": si está en tu máquina, <em>stdio</em>; si está en la nube, HTTP. El protocolo es el mismo en los dos casos.</p>
+    <div class="ppt-chip">Semana 7 · diapositiva 7 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-7">transportes: local o por red</a></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<div class="section" id="s6">
+    <h2>6. El USB-C de la IA: por qué importa</h2>
+    <div class="analogy">
+        <div class="analogy-header">La analogía que más ayuda</div>
+        <p>Antes del USB-C, cada dispositivo tenía su cargador: uno para el teléfono, otro para la tablet, otro para los auriculares. Un cajón lleno de cables incompatibles.</p>
+        <p>El USB-C unificó el enchufe: un solo cable para todos los dispositivos. MCP hace exactamente eso entre asistentes de IA y fuentes de datos: un solo "enchufe" para que cualquier asistente compatible hable con cualquier servidor compatible.</p>
+    </div>
+    <p>Para tu proyecto, la consecuencia práctica es que <strong>no dependés de una herramienta puntual</strong>: la IA que aprendiste a orquestar puede cambiar de contexto (de archivos a base de datos, a APIs, a lo que venga) sin que tengas que reescribir todo. Y como el contexto crece, crece también la necesidad de gobernarlo: qué lee el agente, qué puede escribir y con qué permisos.</p>
+    <div class="ppt-chip">Semana 7 · diapositiva 8 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-8">el USB-C de la IA</a></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<div class="section" id="s7">
+    <h2>7. Mapear la spec contra el esquema real</h2>
+    <p>El trabajo intelectual de la clase no es "conectar por conectar": es usar el acceso al esquema real para <strong>comparar lo que la spec pide con lo que la base soporta</strong>. Ahí aparece, antes de escribir código, la lista de brechas.</p>
+    <div class="ejemplo ejemplo-good">
+        <div class="ejemplo-header">Mapeo spec ↔ esquema — App de Comentarios</div>
+        <div class="ejemplo-body">
+            <p><strong>Requisito (requirements.md):</strong> "CUANDO el usuario responde a un comentario existente, EL SISTEMA DEBERÁ asociar la respuesta al comentario original."</p>
+            <p><strong>Esquema real (leído vía MCP):</strong> la tabla <code>comentarios</code> tiene <code>id</code>, <code>autor</code>, <code>texto</code> y <code>fecha</code>. No existe ninguna columna de referencia al comentario padre.</p>
+            <p style="margin-bottom:0;">↳ <strong>Diagnóstico:</strong> falta una columna <code>padre_id</code> (o una tabla de relación) y una consulta/vista que arme la jerarquía.</p>
+        </div>
+    </div>
+    <p>Sin acceso al esquema real, esa brecha se descubre recién en producción, cuando ya falla. Con MCP, el agente la ve <em>antes</em> de proponer el plan — y el plan arranca, entonces, sabiendo qué falta.</p>
+    <div class="ppt-chip">Semana 7 · diapositiva 10 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-10">mapear la spec contra el esquema</a></div>
+</div>
+
+<!-- ============ 8 ============ -->
+<div class="section" id="s8">
+    <h2>8. Supabase o MySQL: dos caminos, un protocolo</h2>
+    <p>La actividad admite las dos opciones. Lo importante no es la marca, sino que la IA lea el esquema real y ejecute consultas controladas.</p>
+    <div class="two-col">
+        <div class="ejemplo ejemplo-good">
+            <div class="ejemplo-header">Opción A · Supabase (nube)</div>
+            <div class="ejemplo-body">
+                <p>Base Postgres gestionada, con panel web.</p>
+                <p>Servidor MCP remoto por HTTP: autenticás con un token.</p>
+                <p style="margin-bottom:0;">Buena para trabajar en equipo y desde cualquier máquina.</p>
+            </div>
+        </div>
+        <div class="ejemplo">
+            <div class="ejemplo-header">Opción B · MySQL (local)</div>
+            <div class="ejemplo-body">
+                <p>La base que ya usás en clase, en tu propia máquina (XAMPP).</p>
+                <p>Servidor MCP por <em>stdio</em>: sin red ni tokens.</p>
+                <p style="margin-bottom:0;">Ideal para entender el ciclo completo sin depender de la nube.</p>
+            </div>
+        </div>
+    </div>
+    <div class="callout info">
+        <span class="callout-icon">🧭</span> <strong>Sugerencia.</strong> Si nunca conectaste una base por MCP, empezá por MySQL local con stdio: hay menos piezas móviles (sin tokens, sin red) y podés ver el servidor arrancar como proceso. Después, si querés, repetís con Supabase.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 11 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-11">dos caminos, un mismo protocolo</a></div>
+</div>
+
+<!-- ============ 9 ============ -->
+<div class="section" id="s9">
+    <h2>9. Seguridad: dar el permiso mínimo</h2>
+    <p>Conectar la IA a datos reales multiplica su poder — y su capacidad de hacer daño. Estas cuatro reglas no se negocian:</p>
+    <ul class="checklist">
+        <li><strong>Usuario de solo lectura o base de desarrollo.</strong> Nunca conectes la base de producción con datos de personas reales.</li>
+        <li><strong>Credenciales fuera del repositorio.</strong> El token o la contraseña van en variables de entorno o en la config del Host, jamás en el código versionado.</li>
+        <li><strong>Aprobación humana para escrituras.</strong> El agente propone; una persona confirma antes de un <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code>.</li>
+        <li><strong>Alcance acotado.</strong> Limitá el servidor a las tablas necesarias, no a toda la base.</li>
+    </ul>
+    <div class="callout danger">
+        <span class="callout-icon">🛑</span> <strong>El error más caro de esta semana.</strong> Conectar con un usuario "superusuario" sobre datos de producción "para que funcione rápido". Un agente con un bucle sin criterio sobre una base de producción es la receta exacta de un desastre con datos reales de personas.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 12 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-12">seguridad: el permiso mínimo</a></div>
+</div>
+
+<!-- ============ 10 ============ -->
+<div class="section" id="s10">
+    <h2>10. MCP y el bucle del agente: el ciclo no cambia</h2>
+    <p>Es tentador pensar que MCP reemplaza lo de la Semana 6. No lo hace: lo amplía. El Bucle del Agente sigue siendo Planificación → Acción → Evaluación → Ajuste. Lo que cambia es <em>qué puede hacer adentro</em>.</p>
+    <table>
+        <tbody><tr><th>Fase</th><th>Sin MCP (Semana 6)</th><th>Con MCP (Semana 7)</th></tr>
+        <tr><td>Planificación</td><td>Se planifica sobre archivos del proyecto.</td><td>Se planifica con el esquema real a la vista, no con suposiciones.</td></tr>
+        <tr><td>Acción</td><td>Se editan archivos y se corren comandos.</td><td>Se ejecutan tools del servidor: consultas y, con aprobación, escrituras.</td></tr>
+        <tr><td>Evaluación / Ajuste</td><td>Se contrasta contra criterios de la spec.</td><td>Además, se contrasta contra el estado real de la base.</td></tr>
+    </tbody></table>
+    <div class="callout warning">
+        <span class="callout-icon">⚠️</span> <strong>Más capacidad no es más criterio.</strong> Un agente que ahora puede borrar filas, sin un bucle que sepa evaluar y frenar, solo significa errores más rápido y más lejos. El bucle de la Semana 6 es el requisito de seguridad de esta semana.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 13 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-13">el ciclo no cambia</a></div>
+</div>
+
+<!-- ============ 11 ============ -->
+<div class="section" id="s11">
+    <h2>11. Aplicado al proyecto: conectar la App de Comentarios</h2>
+    <p>La App de Comentarios que venís construyendo guardaba, hasta ahora, en archivos o en datos de prueba. Hoy le damos una base real. El recorrido de la actividad es:</p>
+    <ol>
+        <li><strong>Elegir</strong> la base: Supabase (Postgres en la nube) o MySQL (local, con XAMPP).</li>
+        <li><strong>Instalar y registrar</strong> el servidor MCP correspondiente en el Host (OpenCode).</li>
+        <li><strong>Dar acceso al esquema:</strong> las tablas se exponen como <em>resources</em> y las consultas como <em>tools</em>.</li>
+        <li><strong>Mapear</strong> los requisitos de la spec contra el esquema real y anotar las brechas.</li>
+    </ol>
+    <div class="link-lectura">
+        📝 <strong>Esto es lo que vas a entregar hoy.</strong> El "plan de conexión MCP" se completa en la <a href="https://admweb.com.ar/silicon/semana7/actividad/index.html">actividad de la semana</a>: registro del proceso, la configuración de seguridad y las brechas encontradas entre la spec y el esquema.
+    </div>
+    <div class="ppt-chip">Semana 7 · diapositiva 9 y 15 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-9">de datos de mentira a una base real</a></div>
+</div>
+
+<!-- ============ 12 ============ -->
+<div class="section" id="s12">
+    <h2>12. El plan de conexión MCP: por qué documentarlo</h2>
+    <p>Conectar la base es un acto técnico, pero el <em>registro</em> de cómo la conectaste es lo que lo vuelve auditable y repetible. Ese registro cumple dos funciones:</p>
+    <ul>
+        <li><strong>Para vos:</strong> la próxima vez que conectes otra base, o vuelvas sobre esto en otra máquina, vas a tener el paso a paso y las decisiones de seguridad ya tomadas.</li>
+        <li><strong>Para la auditoría:</strong> en la Semana 11 se formalizan los approval gates. Un plan de conexión que documenta qué permisos se otorgaron y con qué alcance es exactamente la evidencia que un proceso de auditoría necesita.</li>
+    </ul>
+    <div class="callout success">
+        <span class="callout-icon">🔒</span> <strong>La conexión con las semanas finales.</strong> "Permiso mínimo + aprobación humana para escrituras" es la versión, a nivel de datos, del mismo principio que después termina en un approval gate de CI/CD.
+    </div>
+</div>
+
+<!-- ============ 13 ============ -->
+<div class="section" id="s13">
+    <h2>13. Caso guiado: conectar antes de planificar vs. planificar a ciegas</h2>
+    <div class="scenario">
+        <div class="scenario-header">El mismo pedido, dos órdenes de trabajo</div>
+        <p>Dos grupos deben agregar "responder a un comentario" a la App, ahora conectada a una base real.</p>
+        <p><strong>Grupo A</strong> le pide al agente que implemente la funcionalidad sin conectar primero el esquema. El agente asume que existe un campo de referencia al padre (porque es lo lógico) y genera código que consulta una columna que en la base no existe. El error recién aparece al ejecutar; el ajuste es reactivo.</p>
+        <p><strong>Grupo B</strong> conecta el servidor MCP, expone el esquema como <em>resource</em> y le pide al agente <em>mapear</em> la spec contra las tablas. El agente detecta que falta <code>padre_id</code> y lo incluye como primer paso del plan. El ajuste es planificado, no reactivo.</p>
+    </div>
+    <p>Los dos grupos terminan, quizá, en el mismo lugar. La diferencia es <strong>cuánto costó llegar</strong>: el Grupo A pagó el descubrimiento de la brecha con un error en tiempo de ejecución; el Grupo B lo pagó con una lectura del esquema. MCP no te ahorra pensar el problema — te da el contexto para pensarlo <em>antes</em>.</p>
+</div>
+
+<!-- ============ 14 ============ -->
+<div class="section" id="s14">
+    <h2>14. Errores comunes al conectar datos</h2>
+    <ul class="checklist">
+        <li>Conectar con un usuario con permisos totales "para que funcione rápido" — y exponer la base entera.</li>
+        <li>Pegar la contraseña o el token en el repositorio en lugar de usar variables de entorno.</li>
+        <li>Trabajar sobre datos de producción con información real de personas.</li>
+        <li>Saltar el mapeo spec↔esquema y dejar que el agente "adivine" qué columnas hay.</li>
+    </ul>
+    <div class="ppt-chip">Semana 7 · diapositiva 16 — <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html#slide-16">errores comunes</a></div>
+</div>
+
+<!-- ============ 15 ============ -->
+<div class="section" id="s15">
+    <h2>15. Conexión con el resto del trayecto</h2>
+    <p>MCP es una bisagra: a partir de acá, el agente puede tocar datos reales, y todo lo que viene construye sobre eso.</p>
+    <ul>
+        <li><strong>Semana 6 (El Bucle del Agente):</strong> el ciclo que hoy ampliás es el requisito de seguridad de esta semana — sin evaluación y freno, más capacidad es más riesgo.</li>
+        <li><strong>Semana 8 (Conocimiento Modular):</strong> un Skills Registry le da al agente capacidades especializadas que puede invocar sobre los datos, en lugar de un único conjunto genérico de tools.</li>
+        <li><strong>Semana 9 (Sistemas Multi-Agente):</strong> varios sub-agentes pueden leer el mismo esquema y trabajar en paralelo sobre distintas partes del proyecto.</li>
+        <li><strong>Semana 11 (Calidad e Integridad):</strong> las reglas de seguridad de hoy (permiso mínimo, aprobación humana) se formalizan como approval gates a nivel de pipeline de CI/CD.</li>
+    </ul>
+</div>
+
+<!-- ============ 16 ============ -->
+<div class="section" id="s16">
+    <h2>16. Glosario</h2>
+    <div class="glosario-term"><span class="term">MCP (Model Context Protocol)</span><p>Protocolo abierto y versionado que define cómo un asistente de IA descubre y usa herramientas, datos y prompts externos.</p></div>
+    <div class="glosario-term"><span class="term">Host</span><p>La aplicación donde trabaja la persona (el editor o el chat). Orquesta qué servidores se conectan.</p></div>
+    <div class="glosario-term"><span class="term">Cliente MCP</span><p>Componente interno del Host que mantiene la conexión con un servidor y traduce lo que el modelo pide.</p></div>
+    <div class="glosario-term"><span class="term">Servidor MCP</span><p>Proceso que expone una capacidad (base de datos, archivos, APIs) en forma de tools, resources o prompts.</p></div>
+    <div class="glosario-term"><span class="term">Tools</span><p>Primitiva de acción: capacidades que el modelo puede ejecutar (por ejemplo, consultar o insertar). Suele requerir aprobación.</p></div>
+    <div class="glosario-term"><span class="term">Resources</span><p>Primitiva de contexto: datos que el modelo puede leer (esquemas, archivos, registros). Solo lectura.</p></div>
+    <div class="glosario-term"><span class="term">Prompts</span><p>Primitiva de plantilla: flujos prefabricados que el usuario elige y dispara manualmente.</p></div>
+    <div class="glosario-term"><span class="term">JSON-RPC</span><p>Formato de mensajes en JSON sobre el que se apoyan las peticiones y respuestas de MCP.</p></div>
+    <div class="glosario-term"><span class="term">stdio</span><p>Transporte local: el Host lanza el servidor como proceso hijo y se comunican por entrada/salida estándar. Sin red.</p></div>
+    <div class="glosario-term"><span class="term">HTTP / SSE</span><p>Transporte por red: el servidor vive en una URL y el cliente se conecta por HTTP, con autenticación por tokens.</p></div>
+</div>
+
+<!-- ============ 17 ============ -->
+<div class="section" id="s17">
+    <h2>17. Para llegar preparado/a a la clase</h2>
+    <p>Antes del encuentro, tené a mano tu <code>requirements.md</code>, tu <code>design.md</code> y tu <code>AGENTS.md</code> de la semana pasada. Además, elegí y prepará una base:</p>
+    <ul>
+        <li><strong>Opción MySQL local:</strong> XAMPP con MySQL corriendo y una base creada para la App de Comentarios.</li>
+        <li><strong>Opción Supabase:</strong> un proyecto creado y el token de acceso a mano (nunca compartido en el chat ni en el repo).</li>
+    </ul>
+    <p>Y pensá brevemente: <em>¿qué tabla o columna de tu spec todavía no existe en la base?</em> Ese es el mapeo que vas a hacer en la clase.</p>
+    <div class="callout info">
+        <span class="callout-icon">🧰</span> <strong>Traé también</strong> tu <code>AGENTS.md</code> abierto. Ahí vas a querer sumar la regla de seguridad de la semana: nada de credenciales en el repositorio y aprobación humana para escrituras.
+    </div>
+</div>
+
+<!-- ============ 18 ============ -->
+<div class="section" id="s18">
+    <h2>18. Referencias y fuentes</h2>
+    <ul>
+        <li>Anthropic (2024). <em>Introducing the Model Context Protocol</em> — anuncio de la especificación abierta.</li>
+        <li>Documentación oficial de MCP — <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">modelcontextprotocol.io</a> (arquitectura, primitivas, transportes y servidores de ejemplo).</li>
+        <li>Especificación de MCP — sección de transportes (stdio y HTTP/SSE).</li>
+        <li>Servidores MCP para bases de datos (PostgreSQL/Supabase por HTTP, MySQL por stdio) — ejemplos de la documentación oficial.</li>
+    </ul>
+    <p><em>Nota metodológica:</em> MCP es un estándar joven y en evolución. Los nombres de las primitivas y transportes se mantienen estables, pero conviene verificar la documentación oficial vigente antes de la clase.</p>
+</div>
+
+<hr class="sep">
+
+<!-- ============ AUTOEVALUACIÓN ============ -->
+<div class="section" id="autoevaluacion">
+    <h2>19. Autoevaluación rápida</h2>
+    <p>Seis preguntas para confirmar que el material quedó claro antes de la clase. Al corregir, cada respuesta trae su explicación.</p>
+    <div class="quiz">
+        <div class="quiz-header">✅ Autoevaluación — Semana 7</div>
+
+        <div class="quiz-question" data-q="0">
+            <p>1. ¿Qué problema resuelve MCP respecto de las integraciones previas?</p>
+            <div class="quiz-options">
+                <label><input type="radio" name="q0" value="a"> Que el modelo sea más inteligente.</label>
+                <label><input type="radio" name="q0" value="b"> Que una integración a medida por par (asistente, herramienta) se vuelva un protocolo común: de M×N a M+N.</label>
+                <label><input type="radio" name="q0" value="c"> Que la base de datos guarde más rápido.</label>
+            </div>
+        </div>
+
+        <div class="quiz-question" data-q="1">
+            <p>2. ¿Quién mantiene la conexión con un servidor MCP?</p>
+            <div class="quiz-options">
+                <label><input type="radio" name="q1" value="a"> El modelo de IA directamente.</label>
+                <label><input type="radio" name="q1" value="b"> El cliente, que vive dentro del Host.</label>
+                <label><input type="radio" name="q1" value="c"> La base de datos.</label>
+            </div>
+        </div>
+
+        <div class="quiz-question" data-q="2">
+            <p>3. ¿Cuál es la diferencia clave entre Tools y Resources?</p>
+            <div class="quiz-options">
+                <label><input type="radio" name="q2" value="a"> Tools son acciones que el modelo puede ejecutar; Resources son datos que puede leer.</label>
+                <label><input type="radio" name="q2" value="b"> Tools son para la nube; Resources para local.</label>
+                <label><input type="radio" name="q2" value="c"> No hay diferencia real, son sinónimos.</label>
+            </div>
+        </div>
+
+        <div class="quiz-question" data-q="3">
+            <p>4. ¿Cuándo conviene el transporte stdio por encima de HTTP?</p>
+            <div class="quiz-options">
+                <label><input type="radio" name="q3" value="a"> Cuando la fuente de datos está en la nube.</label>
+                <label><input type="radio" name="q3" value="b"> Cuando la herramienta es local: el servidor corre como proceso hijo, sin red ni tokens.</label>
+                <label><input type="radio" name="q3" value="c"> Nunca; HTTP es siempre superior.</label>
+            </div>
+        </div>
+
+        <div class="quiz-question" data-q="4">
+            <p>5. ¿Cuál de estas es una regla de seguridad no negociable al conectar la IA a datos reales?</p>
+            <div class="quiz-options">
+                <label><input type="radio" name="q4" value="a"> Usar un superusuario para que todo funcione rápido.</label>
+                <label><input type="radio" name="q4" value="b"> Guardar el token en el repositorio para tenerlo a mano.</label>
+                <label><input type="radio" name="q4" value="c"> Permiso mínimo, credenciales fuera del repo y aprobación humana para escrituras.</label>
+            </div>
+        </div>
+
+        <div class="quiz-question" data-q="5">
+            <p>6. ¿Qué cambia en el Bucle del Agente (Semana 6) al incorporar MCP?</p>
+            <div class="quiz-options">
+                <label><input type="radio" name="q5" value="a"> El ciclo de cuatro fases se reemplaza por otro distinto.</label>
+                <label><input type="radio" name="q5" value="b"> El ciclo no cambia: se amplía la Acción y la Observación con datos reales.</label>
+                <label><input type="radio" name="q5" value="c"> Ya no hacen falta ni la evaluación ni las condiciones de corte.</label>
+            </div>
+        </div>
+
+        <button class="quiz-btn" onclick="corregirQuiz()">Corregir</button>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+    </div>
+</div>
+
+</div>
+
+<div class="footer">
+    <p><strong>Trayecto: Arquitectos de Orquestación e Ingeniería IA</strong> · Semana 7 — Protocolo MCP</p>
+    <p style="margin-top:8px;">Docente: Mgter. Ing. Agustín Encina · Silicon Misiones</p>
+    <div class="footer-links">
+        <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html">Presentación de la clase</a> &nbsp;·&nbsp;
+        <a href="https://admweb.com.ar/silicon/semana7/actividad/index.html">Entrega de la semana</a> &nbsp;·&nbsp;
+        <a href="https://admweb.com.ar/silicon/semana7/Material_para_estudiantes_Semana7.md">Guía del estudiante (.md)</a>
+    </div>
+    <p style="margin-top:14px; font-size:0.8rem;">Material y entrega en <strong>RedCoatic</strong> · Consultas en el <strong>Discord</strong> del trayecto · Asistencia, fechas y pagos, en RedCoatic</p>
+</div>
+
+<script>
+    // Barra de progreso de lectura
+    window.addEventListener('scroll', function() {
+        var h = document.documentElement;
+        var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+        document.getElementById('reading-progress').style.width = scrolled + '%';
+    });
+
+    // Autoevaluación
+    var RESPUESTAS = ['b', 'b', 'a', 'b', 'c', 'b'];
+    var EXPLICACIONES = [
+        'MCP convierte las M×N integraciones a medida en un protocolo común: cada fuente expone un servidor y cada asistente habla un cliente, así que la cuenta pasa a M+N.',
+        'El cliente MCP vive dentro del Host y mantiene la sesión con un servidor. El modelo nunca se conecta directo: habla con el Host, que habla con el cliente, que habla con el servidor.',
+        'Tools son acciones que el modelo puede ejecutar (consultar, insertar) y suelen requerir aprobación. Resources son datos de contexto que puede leer, como un esquema. Leer no es escribir.',
+        'stdio es el transporte local: el Host lanza el servidor como proceso hijo y se comunican por entrada/salida estándar, sin red ni tokens. HTTP es para servicios en la nube.',
+        'Permiso mínimo (usuario de solo lectura o base de desarrollo), credenciales fuera del repositorio y aprobación humana para escrituras. Nunca datos de producción con información de personas reales.',
+        'El Bucle del Agente no cambia: Planificación, Acción, Evaluación y Ajuste siguen igual. MCP amplía la Acción (tools sobre datos) y alimenta la Observación con información real del esquema.'
+    ];
+
+    function corregirQuiz(){
+        var correctas = 0;
+        for(var i=0;i<RESPUESTAS.length;i++){
+            var sel = document.querySelector('input[name="q'+i+'"]:checked');
+            if(sel && sel.value === RESPUESTAS[i]) correctas++;
+        }
+        var fb = document.getElementById('quiz-feedback');
+        fb.className = 'quiz-feedback ' + (correctas === RESPUESTAS.length ? 'correct' : 'incorrect');
+        var titulo = correctas === RESPUESTAS.length
+            ? '🎉 ' + correctas + '/' + RESPUESTAS.length + ' — perfecto. Estás listo/a para la actividad.'
+            : '📊 ' + correctas + '/' + RESPUESTAS.length + ' correctas. Repasá las explicaciones de abajo.';
+        var detalle = '';
+        for(var j=0;j<EXPLICACIONES.length;j++){
+            var s = document.querySelector('input[name="q'+j+'"]:checked');
+            var acerto = s && s.value === RESPUESTAS[j];
+            detalle += (acerto ? '✓ ' : '✕ ') + 'Pregunta ' + (j+1) + ': ' + EXPLICACIONES[j] + '\n\n';
+        }
+        fb.textContent = titulo + '\n\n' + detalle;
+    }
+</script>
+
+
+</body></html>

@@ -1,0 +1,111 @@
+
+Actividad Áulica · Semana 9 — Plan de Orquestación
+Lectura
+Actividad · Plan de Orquestación — Semana 9
+Presentación
+TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA
+ACTIVIDAD ÁULICA · SEMANA 9
+Plan de orquestación para la 
+App de Comentarios
+Convertí una tarea real del proyecto en dos frentes independientes, asigná un worktree y un contrato a cada worker, y definí cómo se integran. Al final descargás el plan en Markdown o texto.
+Duración total
+50 minutos
+Modalidad
+Individual
+Materiales
+Repo de la App de Comentarios + IDs de la spec
+Objetivo
+Diseñar una orquestación de dos workers con worktrees, contratos y punto de integración
+Objetivo
+Pasar de "dos agentes en paralelo" a un plan verificable de orquestación.
+Pasos
+Elegí la tarea, aplicá la prueba de independencia, definí workers y worktrees, escribí contratos e integrá.
+Evidencia
+Plan en Markdown con ramas, worktrees, IDs, criterios de listo y gate de integración.
+Entrega
+Enviá desde esta página para corrección y descargá tu copia.
+00
+Datos
+Nombre y apellido
+Fecha
+01
+La tarea y los dos frentes 
+· 10 min
+Elegí una tarea de la App de Comentarios que se pueda partir en dos frentes. La tarea debe tocar al menos dos IDs de la spec (por ejemplo, uno funcional y uno no funcional).
+Tarea elegida (una o dos líneas)
+IDs de la spec involucrados
+02
+Prueba de independencia 
+· 8 min
+Respondé las tres preguntas para tus dos frentes. Si la división no pasa la prueba, ajustala antes de seguir.
+1. ¿El worker B necesita leer el resultado a medio hacer del worker A?
+Elegí…
+No: no hay dependencia secuencial
+Sí: B depende de A
+2. ¿Los dos workers comparten un archivo o un contrato crítico?
+Elegí…
+No: tocan archivos e interfaces distintos
+Sí: comparten un archivo o contrato central
+3. ¿Cada worker tiene una salida verificable por separado?
+Elegí…
+Sí: cada uno tiene su propio criterio de listo
+No: solo se puede verificar todo junto
+Justificá la independencia (qué archivos toca cada uno y por qué no se pisan)
+03
+Workers, ramas y worktrees 
+· 15 min
+Cada worker necesita su propia rama, su propia carpeta de trabajo y un contrato explícito. El botón agrega más workers; para esta actividad alcanza con dos.
+✕
+Worker
+Nombre del worker
+Rol / especialidad
+Rama
+Worktree (ruta)
+Alcance (archivos / módulos / IDs)
+Criterio de listo
+Detenerse si…
+✕
+Worker
+Nombre del worker
+Rol / especialidad
+Rama
+Worktree (ruta)
+Alcance (archivos / módulos / IDs)
+Criterio de listo
+Detenerse si…
++ Agregar otro worker
+# Referencia de comandos para tu plan
+git worktree add -b feature/respuestas-anidadas ../frontend-worker main
+git worktree add -b feature/seguridad-validacion ../backend-worker main
+git worktree list
+04
+Punto de integración y riesgos 
+· 10 min
+Definí quién revisa, qué se corre antes de mergear y qué harías si los criterios de los dos workers resultan incompatibles.
+Plan de integración (orden de merge, gate, prueba de humo)
+Riesgos y decisiones implícitas que podrían chocar
+05
+Cierre 
+· 7 min
+Síntesis final: ¿qué te costó más, decidir si los frentes eran independientes o escribir los contratos de los workers?
+Síntesis final
+—
+Vista previa del documento completo
+Generar vista previa
+—
+Resto de los materiales
+Material de lectura
+Presentación de la clase
+Lectura en .docx
+Guía del estudiante
+Gestión del cursado:
+ el material y la entrega viven en 
+RedCoatic
+; las consultas, en el 
+Discord
+ del trayecto. El calendario de entregas, la asistencia y la información de pago se publican en RedCoatic.
+Completá los dos workers y enviá tu plan.
+Enviar mi trabajo para corrección
+Descargar .md
+Descargar .txt
+Limpiar

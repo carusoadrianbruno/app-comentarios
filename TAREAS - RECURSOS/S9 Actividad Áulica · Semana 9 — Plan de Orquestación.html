@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)https://admweb.com.ar/silicon/semana9/actividad/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividad Áulica · Semana 9 — Plan de Orquestación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./S9 Actividad Áulica · Semana 9 — Plan de Orquestación_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2337; --bg-panel:#123049; --bg-panel-2:#0B1C2C;
+    --grid-line: rgba(120,178,209,0.10); --grid-line-strong: rgba(120,178,209,0.18);
+    --ink:#EAF2F8; --ink-muted:#8FA8BE; --ink-faint:#5D7891;
+    --amber:#E8A33D; --cyan:#6FD3C7; --fail:#E2685A;
+    --line:#2A4D68; --line-strong:#3E6D8E;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; padding:0; min-height:100vh;
+    background:var(--bg); color:var(--ink); font-family:var(--font-body);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    padding-top:72px; padding-bottom:170px;
+  }
+  .wrap{ max-width:980px; margin:0 auto; padding:48px 24px 40px; }
+
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .eyebrow .dash{width:22px; height:1px; background:var(--cyan); display:inline-block;}
+
+  h1.title{ font-family:var(--font-display); font-weight:700; font-size:34px; margin:0 0 8px 0; letter-spacing:-.01em;}
+  h1.title .accent{ color:var(--amber); }
+  .subtitle{ color:var(--ink-muted); font-size:15.5px; margin:0 0 26px 0; max-width:700px;}
+
+  h2.sec{ font-family:var(--font-display); font-weight:600; font-size:21px; margin:44px 0 6px 0; padding-top:20px; border-top:1px solid var(--line); color:var(--ink); display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  h2.sec .n{ color:var(--amber); font-family:var(--font-mono); font-size:14px;}
+  h2.sec .timing{ font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); font-weight:400;}
+  p.desc{ color:var(--ink-muted); font-size:14px; line-height:1.6; margin:0 0 16px 0; max-width:740px;}
+
+  .infogrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;}
+  .infocard{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:14px 16px;}
+  .infocard .k{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+  .infocard .v{ font-size:13.5px; color:var(--ink); line-height:1.45;}
+
+  .protocol{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 6px; }
+  .protocol .p{ border:1px solid var(--line); border-top:2px solid var(--amber); background:var(--bg-panel); padding:12px 14px; border-radius:2px; }
+  .protocol .p .k{ font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; color:var(--amber); text-transform:uppercase; margin-bottom:5px;}
+  .protocol .p .v{ font-size:12.5px; color:var(--ink-muted); line-height:1.45; }
+
+  .instruccion-destacada{ border:2px solid #FF3B3B; border-left:6px solid #FF3B3B; background:rgba(255,59,59,0.14); box-shadow:0 0 0 3px rgba(255,59,59,0.12); padding:16px 20px; border-radius:2px; margin:28px 0 8px 0; }
+  .instruccion-destacada .ik{ font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:.1em; color:#FF3B3B; text-transform:uppercase; margin-bottom:10px; }
+  .instruccion-destacada p{ font-size:14.5px; color:var(--ink); line-height:1.6; margin:0 0 10px 0; }
+  .instruccion-destacada p:last-child{ margin-bottom:0; }
+  .instruccion-destacada strong{ color:#FF6B6B; font-weight:600; }
+  .field-block{ margin-bottom:16px; }
+  .field-block label{ display:block; font-family:var(--font-mono); font-size:11.5px; color:var(--amber); letter-spacing:.03em; margin-bottom:6px;}
+  input[type=text], input[type=date], select, textarea{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--ink);
+    font-family:var(--font-body); font-size:14px; padding:10px 12px; border-radius:2px;
+    resize:vertical; transition:border-color .15s;
+  }
+  textarea{ min-height:64px; line-height:1.5; }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--cyan); }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  .codebox{ background:var(--bg-panel-2); border:1px solid var(--line); border-left:3px solid var(--amber); padding:14px 16px; font-family:var(--font-mono); font-size:13px; color:var(--ink); line-height:1.6; border-radius:2px; margin-bottom:16px; white-space:pre-wrap;}
+  .codebox .cm{ color:var(--ink-faint); }
+
+  .note{ border-left:2px solid var(--amber); background:rgba(232,163,61,0.06); padding:12px 16px; font-size:13px; color:var(--ink-muted); line-height:1.6; margin:14px 0 20px 0; }
+  .note strong{ color:var(--ink); }
+
+  .dyn-container{ display:flex; flex-direction:column; gap:12px; margin-bottom:14px; }
+  .dyn-row{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:16px; position:relative; }
+  .dyn-row .row-remove{ position:absolute; top:10px; right:10px; background:none; border:1px solid var(--line); color:var(--ink-faint); width:22px; height:22px; border-radius:2px; cursor:pointer; font-size:12px; line-height:1; }
+  .dyn-row .row-remove:hover{ border-color:var(--fail); color:var(--fail); }
+  .dyn-row .row-fields{ display:grid; gap:10px; padding-right:30px; }
+  .dyn-row .row-fields.two{ grid-template-columns:1fr 1fr; }
+  .dyn-row input, .dyn-row textarea, .dyn-row select{ font-size:13.5px; padding:8px 10px; }
+  .dyn-row .fl{ font-family:var(--font-mono); font-size:10px; color:var(--cyan); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; display:block;}
+  .dyn-row .row-title{ font-family:var(--font-mono); font-size:11px; color:var(--amber); letter-spacing:.06em; margin-bottom:12px; text-transform:uppercase; }
+
+  .check-grid{ display:grid; gap:10px; margin-bottom:16px; }
+  .check-item{ display:grid; grid-template-columns:1fr 220px; gap:14px; align-items:center; border:1px solid var(--line); background:var(--bg-panel); padding:12px 14px; border-radius:2px; }
+  .check-item .qt{ font-size:13.5px; color:var(--ink-muted); line-height:1.45; }
+  .check-item .qt strong{ color:var(--ink); }
+  .check-item select{ font-size:13px; padding:8px 10px; }
+
+  .btn-add{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.03em; padding:9px 16px;
+    border:1px dashed var(--line-strong); background:transparent; color:var(--cyan); border-radius:2px;
+    cursor:pointer; align-self:flex-start; margin-bottom:20px;
+  }
+  .btn-add:hover{ border-style:solid; background:rgba(111,211,199,0.06); }
+
+  .live-preview{ margin-top:10px; }
+  .live-preview .pl{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; display:block;}
+
+  .footerbar{
+    position:fixed; left:0; right:0; bottom:0; background:var(--bg-panel-2); border-top:1px solid var(--line);
+    padding:14px 24px; display:flex; align-items:center; justify-content:center; gap:16px; z-index:50; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:.04em; text-transform:uppercase;
+    padding:12px 22px; border-radius:2px; cursor:pointer; border:1px solid var(--line-strong);
+    background:var(--bg-panel); color:var(--ink); transition:.15s;
+  }
+  .btn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .btn.primary{ background:var(--amber); border-color:var(--amber); color:#1A1200; font-weight:600; }
+  .btn.primary:hover{ background:#f0b558; color:#1A1200; }
+  .status{ font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); max-width:640px; }
+  .status.ok{ color:var(--cyan); }
+  .status.err{ color:var(--fail); }
+
+  .linkcard{ display:inline-block; border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:10px 16px; margin:0 8px 10px 0; color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12.5px;}
+  .linkcard:hover{ border-color:var(--cyan); background:rgba(111,211,199,0.06); }
+
+  .titletag{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin-bottom:20px;}
+
+  pre.preview-box{
+    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:2px; padding:18px 20px;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); line-height:1.6;
+    white-space:pre-wrap; word-break:break-word; max-height:420px; overflow-y:auto; margin-top:10px;
+  }
+
+  @media (max-width:760px){
+    .protocol{ grid-template-columns:1fr 1fr; }
+    .check-item{ grid-template-columns:1fr; }
+  }
+  @media (max-width:640px){
+    body{ padding-top:90px; padding-bottom:300px; }
+    .infogrid, .row2, .dyn-row .row-fields.two, .protocol{ grid-template-columns:1fr; }
+    h1.title{ font-size:25px; }
+    .footerbar{ flex-direction:column; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav style="position:fixed; top:0; left:0; right:0; background:var(--bg-panel-2); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; z-index:100; flex-wrap:wrap;">
+  <a href="https://admweb.com.ar/silicon/semana9/lectura/index.html" style="color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12px;">Lectura</a>
+  <div style="color:var(--ink); font-weight:600; font-size:12.5px; font-family:var(--font-mono); letter-spacing:.04em;">Actividad · Plan de Orquestación — Semana 9</div>
+  <a href="https://admweb.com.ar/silicon/semana9/presentacion/index.html" style="color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12px;">Presentación</a>
+</nav>
+
+<div class="wrap">
+
+  <div class="eyebrow"><span class="dash"></span>TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA</div>
+  <div class="titletag">ACTIVIDAD ÁULICA · SEMANA 9</div>
+  <h1 class="title">Plan de orquestación para la <span class="accent">App de Comentarios</span></h1>
+  <p class="subtitle">Convertí una tarea real del proyecto en dos frentes independientes, asigná un worktree y un contrato a cada worker, y definí cómo se integran. Al final descargás el plan en Markdown o texto.</p>
+
+  <div class="infogrid">
+    <div class="infocard"><div class="k">Duración total</div><div class="v">50 minutos</div></div>
+    <div class="infocard"><div class="k">Modalidad</div><div class="v">Individual</div></div>
+    <div class="infocard"><div class="k">Materiales</div><div class="v">Repo de la App de Comentarios + IDs de la spec</div></div>
+    <div class="infocard"><div class="k">Objetivo</div><div class="v">Diseñar una orquestación de dos workers con worktrees, contratos y punto de integración</div></div>
+  </div>
+
+  <div class="protocol">
+    <div class="p"><div class="k">Objetivo</div><div class="v">Pasar de "dos agentes en paralelo" a un plan verificable de orquestación.</div></div>
+    <div class="p"><div class="k">Pasos</div><div class="v">Elegí la tarea, aplicá la prueba de independencia, definí workers y worktrees, escribí contratos e integrá.</div></div>
+    <div class="p"><div class="k">Evidencia</div><div class="v">Plan en Markdown con ramas, worktrees, IDs, criterios de listo y gate de integración.</div></div>
+    <div class="p"><div class="k">Entrega</div><div class="v">Enviá desde esta página para corrección y descargá tu copia.</div></div>
+  </div>
+
+  <h2 class="sec"><span class="n">00</span>Datos</h2>
+  <div class="row2">
+    <div class="field-block">
+      <label>Nombre y apellido</label>
+      <input type="text" id="f_estudiante" placeholder="Tu nombre completo">
+    </div>
+    <div class="field-block">
+      <label>Fecha</label>
+      <input type="date" id="f_fecha">
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="n">01</span>La tarea y los dos frentes <span class="timing">· 10 min</span></h2>
+  <p class="desc">Elegí una tarea de la App de Comentarios que se pueda partir en dos frentes. La tarea debe tocar al menos dos IDs de la spec (por ejemplo, uno funcional y uno no funcional).</p>
+  <div class="field-block">
+    <label>Tarea elegida (una o dos líneas)</label>
+    <textarea id="f_tarea" placeholder="Ej: agregar respuestas anidadas y endurecer la validación del alta de comentarios"></textarea>
+  </div>
+  <div class="field-block">
+    <label>IDs de la spec involucrados</label>
+    <input type="text" id="f_ids" placeholder="Ej: F-RES-001 (respuestas anidadas), RN-001 y RN-002 (validación y seguridad)">
+  </div>
+
+  <h2 class="sec"><span class="n">02</span>Prueba de independencia <span class="timing">· 8 min</span></h2>
+  <p class="desc">Respondé las tres preguntas para tus dos frentes. Si la división no pasa la prueba, ajustala antes de seguir.</p>
+  <div class="check-grid">
+    <div class="check-item">
+      <div class="qt"><strong>1. ¿El worker B necesita leer el resultado a medio hacer del worker A?</strong></div>
+      <select id="ind_q1">
+        <option value="">Elegí…</option>
+        <option value="no">No: no hay dependencia secuencial</option>
+        <option value="si">Sí: B depende de A</option>
+      </select>
+    </div>
+    <div class="check-item">
+      <div class="qt"><strong>2. ¿Los dos workers comparten un archivo o un contrato crítico?</strong></div>
+      <select id="ind_q2">
+        <option value="">Elegí…</option>
+        <option value="no">No: tocan archivos e interfaces distintos</option>
+        <option value="si">Sí: comparten un archivo o contrato central</option>
+      </select>
+    </div>
+    <div class="check-item">
+      <div class="qt"><strong>3. ¿Cada worker tiene una salida verificable por separado?</strong></div>
+      <select id="ind_q3">
+        <option value="">Elegí…</option>
+        <option value="si">Sí: cada uno tiene su propio criterio de listo</option>
+        <option value="no">No: solo se puede verificar todo junto</option>
+      </select>
+    </div>
+  </div>
+  <div class="field-block">
+    <label>Justificá la independencia (qué archivos toca cada uno y por qué no se pisan)</label>
+    <textarea id="f_independencia" placeholder="Ej: el frontend toca ComentarioCard y RespuestaForm; el backend toca validarComentario.ts y la ruta POST. No comparten archivos ni interfaz a medio construir."></textarea>
+  </div>
+
+  <h2 class="sec"><span class="n">03</span>Workers, ramas y worktrees <span class="timing">· 15 min</span></h2>
+  <p class="desc">Cada worker necesita su propia rama, su propia carpeta de trabajo y un contrato explícito. El botón agrega más workers; para esta actividad alcanza con dos.</p>
+  <div class="dyn-container" id="workersList"><div class="dyn-row">
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-title">Worker</div>
+      <div class="row-fields">
+        <div class="two">
+          <div>
+            <span class="fl">Nombre del worker</span>
+            <input type="text" class="wk-nombre" placeholder="Ej: Worker A · Frontend">
+          </div>
+          <div>
+            <span class="fl">Rol / especialidad</span>
+            <input type="text" class="wk-rol" placeholder="Ej: frontend de respuestas anidadas">
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <span class="fl">Rama</span>
+            <input type="text" class="wk-rama" placeholder="Ej: feature/respuestas-anidadas">
+          </div>
+          <div>
+            <span class="fl">Worktree (ruta)</span>
+            <input type="text" class="wk-worktree" placeholder="Ej: ../frontend-worker">
+          </div>
+        </div>
+        <div>
+          <span class="fl">Alcance (archivos / módulos / IDs)</span>
+          <textarea class="wk-alcance" placeholder="Ej: ComentarioCard.tsx, RespuestaForm.tsx; F-RES-001"></textarea>
+        </div>
+        <div class="two">
+          <div>
+            <span class="fl">Criterio de listo</span>
+            <textarea class="wk-criterio" placeholder="Ej: se puede responder y la respuesta se ve anidada; tests de UI verdes"></textarea>
+          </div>
+          <div>
+            <span class="fl">Detenerse si…</span>
+            <textarea class="wk-detener" placeholder="Ej: hay que cambiar el modelo de datos o tocar validación de backend"></textarea>
+          </div>
+        </div>
+      </div>
+    </div><div class="dyn-row">
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-title">Worker</div>
+      <div class="row-fields">
+        <div class="two">
+          <div>
+            <span class="fl">Nombre del worker</span>
+            <input type="text" class="wk-nombre" placeholder="Ej: Worker A · Frontend">
+          </div>
+          <div>
+            <span class="fl">Rol / especialidad</span>
+            <input type="text" class="wk-rol" placeholder="Ej: frontend de respuestas anidadas">
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <span class="fl">Rama</span>
+            <input type="text" class="wk-rama" placeholder="Ej: feature/respuestas-anidadas">
+          </div>
+          <div>
+            <span class="fl">Worktree (ruta)</span>
+            <input type="text" class="wk-worktree" placeholder="Ej: ../frontend-worker">
+          </div>
+        </div>
+        <div>
+          <span class="fl">Alcance (archivos / módulos / IDs)</span>
+          <textarea class="wk-alcance" placeholder="Ej: ComentarioCard.tsx, RespuestaForm.tsx; F-RES-001"></textarea>
+        </div>
+        <div class="two">
+          <div>
+            <span class="fl">Criterio de listo</span>
+            <textarea class="wk-criterio" placeholder="Ej: se puede responder y la respuesta se ve anidada; tests de UI verdes"></textarea>
+          </div>
+          <div>
+            <span class="fl">Detenerse si…</span>
+            <textarea class="wk-detener" placeholder="Ej: hay que cambiar el modelo de datos o tocar validación de backend"></textarea>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  <button type="button" class="btn-add" id="addWorker">+ Agregar otro worker</button>
+
+  <div class="codebox">
+<span class="cm"># Referencia de comandos para tu plan</span>
+git worktree add -b feature/respuestas-anidadas ../frontend-worker main
+git worktree add -b feature/seguridad-validacion ../backend-worker main
+git worktree list
+  </div>
+
+  <h2 class="sec"><span class="n">04</span>Punto de integración y riesgos <span class="timing">· 10 min</span></h2>
+  <p class="desc">Definí quién revisa, qué se corre antes de mergear y qué harías si los criterios de los dos workers resultan incompatibles.</p>
+  <div class="field-block">
+    <label>Plan de integración (orden de merge, gate, prueba de humo)</label>
+    <textarea id="f_integracion" placeholder="Ej: primero mergeo backend y corro tests de validación; después frontend; al final prueba de humo del flujo de respuesta anidada. Revisa el orquestador y firma el docente."></textarea>
+  </div>
+  <div class="field-block">
+    <label>Riesgos y decisiones implícitas que podrían chocar</label>
+    <textarea id="f_riesgos" placeholder="Ej: ambos podrían elegir distinto formato de error; fijo el contrato de errores en el plan antes de delegar."></textarea>
+  </div>
+
+  <h2 class="sec"><span class="n">05</span>Cierre <span class="timing">· 7 min</span></h2>
+  <p class="desc">Síntesis final: ¿qué te costó más, decidir si los frentes eran independientes o escribir los contratos de los workers?</p>
+  <div class="field-block">
+    <label>Síntesis final</label>
+    <textarea id="f_sintesis" style="min-height:100px;"></textarea>
+  </div>
+
+  <h2 class="sec"><span class="n">—</span>Vista previa del documento completo</h2>
+  <button type="button" class="btn" id="previewBtn">Generar vista previa</button>
+  <pre class="preview-box" id="previewBox" style="display:none;"></pre>
+
+  <h2 class="sec"><span class="n">—</span>Resto de los materiales</h2>
+  <div>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana9/lectura/index.html">Material de lectura</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana9/presentacion/index.html">Presentación de la clase</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana9/Semana9_Material_de_Lectura.docx">Lectura en .docx</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana9/Material_para_estudiantes_Semana9.md">Guía del estudiante</a>
+  </div>
+  <div class="note" style="margin-top:14px;"><strong>Gestión del cursado:</strong> el material y la entrega viven en <strong>RedCoatic</strong>; las consultas, en el <strong>Discord</strong> del trayecto. El calendario de entregas, la asistencia y la información de pago se publican en RedCoatic.</div>
+
+</div>
+
+<div class="footerbar">
+  <span class="status" id="statusMsg">Completá los dos workers y enviá tu plan.</span>
+  <button class="btn primary" id="saveBtn">Enviar mi trabajo para corrección</button>
+  <button class="btn" id="dlMdBtn">Descargar .md</button>
+  <button class="btn" id="dlTxtBtn">Descargar .txt</button>
+  <button class="btn" id="clearBtn">Limpiar</button>
+</div>
+
+<script>
+  // ---------- Workers dinámicos ----------
+  function addWorkerRow(prefill){
+    const container = document.getElementById('workersList');
+    const row = document.createElement('div');
+    row.className = 'dyn-row';
+    row.innerHTML = `
+      <button type="button" class="row-remove" title="Quitar">✕</button>
+      <div class="row-title">Worker</div>
+      <div class="row-fields">
+        <div class="two">
+          <div>
+            <span class="fl">Nombre del worker</span>
+            <input type="text" class="wk-nombre" placeholder="Ej: Worker A · Frontend">
+          </div>
+          <div>
+            <span class="fl">Rol / especialidad</span>
+            <input type="text" class="wk-rol" placeholder="Ej: frontend de respuestas anidadas">
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <span class="fl">Rama</span>
+            <input type="text" class="wk-rama" placeholder="Ej: feature/respuestas-anidadas">
+          </div>
+          <div>
+            <span class="fl">Worktree (ruta)</span>
+            <input type="text" class="wk-worktree" placeholder="Ej: ../frontend-worker">
+          </div>
+        </div>
+        <div>
+          <span class="fl">Alcance (archivos / módulos / IDs)</span>
+          <textarea class="wk-alcance" placeholder="Ej: ComentarioCard.tsx, RespuestaForm.tsx; F-RES-001"></textarea>
+        </div>
+        <div class="two">
+          <div>
+            <span class="fl">Criterio de listo</span>
+            <textarea class="wk-criterio" placeholder="Ej: se puede responder y la respuesta se ve anidada; tests de UI verdes"></textarea>
+          </div>
+          <div>
+            <span class="fl">Detenerse si…</span>
+            <textarea class="wk-detener" placeholder="Ej: hay que cambiar el modelo de datos o tocar validación de backend"></textarea>
+          </div>
+        </div>
+      </div>
+    `;
+    row.querySelector('.row-remove').addEventListener('click', ()=> row.remove());
+    container.appendChild(row);
+    if(prefill){
+      row.querySelector('.wk-nombre').value = prefill.nombre || '';
+      row.querySelector('.wk-rol').value = prefill.rol || '';
+      row.querySelector('.wk-rama').value = prefill.rama || '';
+      row.querySelector('.wk-worktree').value = prefill.worktree || '';
+      row.querySelector('.wk-alcance').value = prefill.alcance || '';
+      row.querySelector('.wk-criterio').value = prefill.criterio || '';
+      row.querySelector('.wk-detener').value = prefill.detener || '';
+    } else { row.querySelector('.wk-nombre').focus(); }
+  }
+  document.getElementById('addWorker').addEventListener('click', ()=> addWorkerRow());
+  addWorkerRow({
+    nombre:'Worker A · Frontend',
+    rol:'UI de respuestas anidadas',
+    rama:'feature/respuestas-anidadas',
+    worktree:'../frontend-worker',
+    alcance:'Componentes de comentario y respuesta; F-RES-001',
+    criterio:'Se puede responder y la respuesta se ve anidada; tests de UI verdes',
+    detener:'Hay que cambiar el modelo de datos o tocar validación de backend'
+  });
+  addWorkerRow({
+    nombre:'Worker B · Backend',
+    rol:'Seguridad y validación',
+    rama:'feature/seguridad-validacion',
+    worktree:'../backend-worker',
+    alcance:'validarComentario.ts y ruta POST /comentarios; RN-001 y RN-002',
+    criterio:'Entradas inválidas rechazadas con error claro; tests de validación verdes',
+    detener:'Hay que tocar componentes de UI o rediseñar el esquema'
+  });
+
+  // ---------- Recolección ----------
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function collectWorkers(){
+    return Array.from(document.querySelectorAll('#workersList .dyn-row')).map(row => ({
+      nombre: row.querySelector('.wk-nombre').value.trim(),
+      rol: row.querySelector('.wk-rol').value.trim(),
+      rama: row.querySelector('.wk-rama').value.trim(),
+      worktree: row.querySelector('.wk-worktree').value.trim(),
+      alcance: row.querySelector('.wk-alcance').value.trim(),
+      criterio: row.querySelector('.wk-criterio').value.trim(),
+      detener: row.querySelector('.wk-detener').value.trim(),
+    })).filter(w => w.nombre);
+  }
+
+  function indLabel(v){
+    if(v === 'si') return 'Sí';
+    if(v === 'no') return 'No';
+    return '(sin responder)';
+  }
+
+  function line(char){ return char.repeat(70); }
+
+  function buildTxt(){
+    const sep = line('-');
+    let out = '';
+    out += line('=') + '\n';
+    out += 'TRAYECTO ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA\n';
+    out += 'ACTIVIDAD ÁULICA · SEMANA 9 — Plan de orquestación\n';
+    out += line('=') + '\n\n';
+    out += 'Estudiante: ' + (val('f_estudiante') || '(sin completar)') + '\n';
+    out += 'Fecha: ' + (val('f_fecha') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n1. TAREA Y FRENTES\n' + sep + '\n\n';
+    out += 'Tarea: ' + (val('f_tarea') || '(sin completar)') + '\n';
+    out += 'IDs de la spec: ' + (val('f_ids') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n2. PRUEBA DE INDEPENDENCIA\n' + sep + '\n\n';
+    out += '1. ¿B necesita el resultado parcial de A? ' + indLabel(val('ind_q1')) + '\n';
+    out += '2. ¿Comparten archivo o contrato crítico? ' + indLabel(val('ind_q2')) + '\n';
+    out += '3. ¿Cada worker tiene salida verificable? ' + indLabel(val('ind_q3')) + '\n\n';
+    out += 'Justificación: ' + (val('f_independencia') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n3. WORKERS, RAMAS Y WORKTREES\n' + sep + '\n\n';
+    const workers = collectWorkers();
+    if(workers.length){
+      workers.forEach((w, i) => {
+        out += (i + 1) + ') ' + w.nombre + (w.rol ? ' — ' + w.rol : '') + '\n';
+        out += '   Rama: ' + (w.rama || '(sin completar)') + '\n';
+        out += '   Worktree: ' + (w.worktree || '(sin completar)') + '\n';
+        out += '   Alcance: ' + (w.alcance || '(sin completar)') + '\n';
+        out += '   Criterio de listo: ' + (w.criterio || '(sin completar)') + '\n';
+        out += '   Detenerse si: ' + (w.detener || '(sin completar)') + '\n\n';
+      });
+    } else { out += '(sin completar)\n\n'; }
+
+    out += sep + '\n4. INTEGRACIÓN Y RIESGOS\n' + sep + '\n\n';
+    out += 'Plan de integración: ' + (val('f_integracion') || '(sin completar)') + '\n\n';
+    out += 'Riesgos: ' + (val('f_riesgos') || '(sin completar)') + '\n\n';
+
+    out += sep + '\n5. CIERRE — SÍNTESIS FINAL\n' + sep + '\n\n';
+    out += (val('f_sintesis') || '(sin completar)') + '\n\n';
+
+    out += line('=') + '\n';
+    out += 'Generado el ' + new Date().toLocaleString('es-AR') + '\n';
+    out += '(El plan es un documento de diseño: no reemplaza la ejecución real de los worktrees)\n';
+    return out;
+  }
+
+  function mdCell(v){
+    return (v || '(sin especificar)').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  }
+
+  function buildMd(){
+    const workers = collectWorkers();
+    let out = '';
+    out += '# Plan de orquestación — Semana 9\n\n';
+    out += '**Actividad:** Sistemas multi-agente · Git Worktrees  \n';
+    out += '**Estudiante:** ' + (val('f_estudiante') || '(sin completar)') + '  \n';
+    out += '**Fecha:** ' + (val('f_fecha') || '(sin completar)') + '\n\n';
+
+    out += '## 1. Tarea y frentes\n\n';
+    out += '**Tarea:** ' + (val('f_tarea') || '(sin completar)') + '\n\n';
+    out += '**IDs de la spec:** ' + (val('f_ids') || '(sin completar)') + '\n\n';
+
+    out += '## 2. Prueba de independencia\n\n';
+    out += '| Pregunta | Respuesta |\n|---|---|\n';
+    out += '| ¿B necesita el resultado parcial de A? | ' + indLabel(val('ind_q1')) + ' |\n';
+    out += '| ¿Comparten archivo o contrato crítico? | ' + indLabel(val('ind_q2')) + ' |\n';
+    out += '| ¿Cada worker tiene salida verificable? | ' + indLabel(val('ind_q3')) + ' |\n\n';
+    out += '**Justificación:** ' + (val('f_independencia') || '(sin completar)') + '\n\n';
+
+    out += '## 3. Workers, ramas y worktrees\n\n';
+    if(workers.length){
+      workers.forEach((w, i) => {
+        out += '### Worker ' + (i + 1) + ': ' + w.nombre + '\n\n';
+        out += '- **Rol:** ' + (w.rol || '(sin completar)') + '\n';
+        out += '- **Rama:** `' + (w.rama || '(sin completar)') + '`\n';
+        out += '- **Worktree:** `' + (w.worktree || '(sin completar)') + '`\n';
+        out += '- **Alcance:** ' + (w.alcance || '(sin completar)') + '\n';
+        out += '- **Criterio de listo:** ' + (w.criterio || '(sin completar)') + '\n';
+        out += '- **Detenerse si:** ' + (w.detener || '(sin completar)') + '\n\n';
+      });
+    } else { out += '(sin completar)\n\n'; }
+
+    out += '## 4. Integración y riesgos\n\n';
+    out += '**Plan de integración:** ' + (val('f_integracion') || '(sin completar)') + '\n\n';
+    out += '**Riesgos y decisiones implícitas:** ' + (val('f_riesgos') || '(sin completar)') + '\n\n';
+
+    out += '## 5. Cierre — síntesis final\n\n';
+    out += (val('f_sintesis') || '(sin completar)') + '\n\n';
+
+    out += '---\n\n';
+    out += 'Generado el ' + new Date().toLocaleString('es-AR') + '  \n';
+    out += '> El plan es un documento de diseño: no reemplaza la ejecución real de los worktrees.\n';
+    return out;
+  }
+
+  function setStatus(txt, kind){
+    const s = document.getElementById('statusMsg');
+    s.textContent = txt;
+    s.classList.remove('ok', 'err');
+    if(kind) s.classList.add(kind);
+  }
+
+  function slugNombre(){
+    const n = val('f_estudiante');
+    if(!n) return 'estudiante';
+    return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'estudiante';
+  }
+
+  function nombreArchivo(ext){
+    const fecha = (val('f_fecha') || new Date().toISOString().slice(0,10)).replace(/-/g, '');
+    return 'semana9_orquestacion_' + slugNombre() + '_' + fecha + '.' + ext;
+  }
+
+  function descargar(ext){
+    const isMd = ext === 'md';
+    const contenido = isMd ? buildMd() : buildTxt();
+    const blob = new Blob([isMd ? contenido : '\uFEFF' + contenido], {
+      type: isMd ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const archivo = nombreArchivo(ext);
+    a.href = url;
+    a.download = archivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus('Descargaste ' + archivo + ' — guardalo en tu repo.', 'ok');
+  }
+
+  function validar(){
+    if(!val('f_estudiante')){
+      setStatus('Poné tu nombre y apellido antes de enviar.', 'err');
+      document.getElementById('f_estudiante').focus();
+      return false;
+    }
+    if(!val('f_tarea') || !val('f_ids')){
+      setStatus('Completá la tarea elegida y los IDs de la spec antes de enviar.', 'err');
+      return false;
+    }
+    if(!val('ind_q1') || !val('ind_q2') || !val('ind_q3')){
+      setStatus('Respondé las tres preguntas de la prueba de independencia.', 'err');
+      return false;
+    }
+    if(val('ind_q1') !== 'no' || val('ind_q2') !== 'no' || val('ind_q3') !== 'si'){
+      setStatus('Tu división no pasa la prueba de independencia: ajustá los frentes (sin dependencia, sin archivo compartido y con salida verificable).', 'err');
+      return false;
+    }
+    if(!val('f_independencia')){
+      setStatus('Justificá por qué los frentes son independientes.', 'err');
+      return false;
+    }
+    const workers = collectWorkers();
+    if(workers.length < 2){
+      setStatus('Necesitás al menos dos workers con nombre.', 'err');
+      return false;
+    }
+    const incompleto = workers.find(w => !w.rama || !w.worktree || !w.criterio);
+    if(incompleto){
+      setStatus('Cada worker necesita rama, worktree y criterio de listo.', 'err');
+      return false;
+    }
+    if(!val('f_integracion')){
+      setStatus('Definí el plan de integración antes de enviar.', 'err');
+      return false;
+    }
+    return true;
+  }
+
+  function guardarEnServidor(){
+    if(!validar()) return;
+    if(!confirm('¿Enviar tu plan para corrección? El envío es la entrega; después podés descargar tu copia.')) return;
+
+    const fd = new FormData();
+    fd.append('contenido', buildMd());
+    fd.append('nombre', val('f_estudiante'));
+    fd.append('prefijo', 'orquestacion_semana9');
+    fd.append('actividad', 'Plan de orquestación (Semana 9)');
+    fd.append('extension', 'md');
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    setStatus('Enviando tu plan para corrección...');
+
+    fetch('guardar.php', { method:'POST', body: fd })
+      .then(resp => resp.json())
+      .then(data => {
+        if(data.ok){
+          setStatus('Enviado para corrección como: ' + data.archivo + ' — descargá tu .md antes de cerrar.', 'ok');
+        } else {
+          setStatus('' + (data.error || 'No se pudo enviar'), 'err');
+        }
+      })
+      .catch(err => {
+        setStatus('No se pudo conectar con el servidor (¿XAMPP activo?): ' + err.message, 'err');
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Enviar mi trabajo para corrección';
+      });
+  }
+
+  document.getElementById('previewBtn').addEventListener('click', ()=>{
+    const box = document.getElementById('previewBox');
+    box.textContent = buildMd();
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  });
+
+  function clearForm(){
+    if(!confirm('¿Seguro que querés borrar todo el plan?')) return;
+    ['f_estudiante','f_fecha','f_tarea','f_ids','ind_q1','ind_q2','ind_q3','f_independencia','f_integracion','f_riesgos','f_sintesis'].forEach(id=>{
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('workersList').innerHTML = '';
+    addWorkerRow(); addWorkerRow();
+    document.getElementById('previewBox').style.display = 'none';
+    setStatus('Formulario limpio.');
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', guardarEnServidor);
+  document.getElementById('dlMdBtn').addEventListener('click', ()=> descargar('md'));
+  document.getElementById('dlTxtBtn').addEventListener('click', ()=> descargar('txt'));
+  document.getElementById('clearBtn').addEventListener('click', clearForm);
+  document.getElementById('f_fecha').value = new Date().toISOString().slice(0,10);
+</script>
+
+
+</body></html>

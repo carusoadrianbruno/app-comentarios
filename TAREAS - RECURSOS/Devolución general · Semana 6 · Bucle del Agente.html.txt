@@ -1,0 +1,620 @@
+
+Devolución general · Semana 6 · Bucle del Agente
+Semana 6 · Devolución general
+El bucle del agente, bajo la lupa
+Lectura crítica de 13 entregas sobre la consigna «Agregá la posibilidad de responder a un comentario». Qué funcionó, qué se repitió y qué conviene corregir antes de la próxima entrega.
+Trayecto Arquitectos de Orquestación e Ingeniería IA
+Registro del Bucle del Agente
+Ventana de entregas: 12 al 22 de octubre de 2026
+Imprimir / guardar PDF
+Tema claro
+13
+alumnos · 17 archivos recibidos
+7
+entregas destacadas
+4
+cumplen con observaciones
+2
+a revisar: el registro no permite confirmar el criterio
+Panorama
+Las cuatro fases
+Lo que funcionó
+Errores a remarcar
+Mapa de entregas
+Comentarios por entrega
+Recomendaciones
+Cierre
+01 · Panorama
+Trece entregas, un mismo criterio… y varias formas de declararlo cumplido
+Se recibieron 17 archivos de 13 alumnos. Los 13 registros declaran 
+PASA
+: 9 en dos iteraciones y 4 en tres. Ninguno superó el límite de tres, aunque no todos contaron igual. La lectura crítica de la evidencia da 7 entregas destacadas, 4 que cumplen con observaciones y 2 que no permiten confirmar el criterio.
+El dato que ordena la lectura:
+ todos dicen PASA. La pregunta de esta devolución no es «¿pasó?», sino 
+«¿qué permite sostener ese PASA?»
+.
+La diferencia no está en si el agente escribió código. Está en si el registro permite reconstruir la verificación: criterio correcto, evidencia reproducible y decisión trazable.
+13
+alumnos
+17 archivos: 13 entregas + 4 archivos adicionales (3 copias idénticas y 1 versión previa).
+7
+destacadas
+Criterio correcto, verificación propia y evidencia suficiente.
+4
+con observaciones
+El criterio se cumple, pero la evidencia, el conteo o el alcance tienen deudas.
+2
+a revisar
+El registro no permite confirmar el criterio: se evaluó otro requisito o no se ejecutó.
+Resultado declarado
+13 de 13
+PASA declarado: 13
+Lectura crítica de la evidencia
+sobre 13 entregas
+Destacado: 7
+Con observaciones: 4
+A revisar: 2
+Iteraciones hasta aprobar
+según lo declarado
+2 iteraciones
+9
+3 iteraciones
+4
+4 o más
+0
+Nadie superó el límite de 3. Cuatro entregas llegaron justo al límite; dos de ellas lo usaron, en parte, para corregir el instrumento de evaluación y no la feature.
+El conteo no siempre significa lo mismo: hay iteraciones solo de planificación, intentos con otro modelo, cambios de alcance y desafíos extra contados como iteración. Conviene leer el número junto con el relato.
+Cómo leer esta devolución.
+ Se basa exclusivamente en los registros entregados; no evalúa código que no esté documentado. Las etiquetas califican la calidad de la evidencia y del proceso, no la capacidad del alumno. 
+«A revisar»
+ significa que el registro no permite confirmar el criterio, no que el trabajo sea descartable.
+02 · Las cuatro fases
+Qué pasó en planificación, acción, evaluación y ajuste
+El bucle no se comportó igual en las cuatro fases. La planificación mejoró mucho respecto de la Semana 1; la evaluación fue la que decidió los resultados; la acción y el ajuste fueron las más desparejas.
+Planificación
+Se planificó antes de escribir, y eso se notó
+La mayoría leyó requirements, design y AGENTS antes de tocar código. Varios corrigieron el plan antes de la primera línea: Sofía encontró 4 problemas, Maximiliano 5, Cris 5 decisiones abiertas, Oscar 2 errores en la iteración 2.
+Las deudas aparecieron cuando el plan omitió una dependencia (Oscar: faltaba F-COM-001), inventó nombres de archivo (Lucrecia) o no definió el trabajo habilitante para poder probar.
+Buen punto de partida, con deudas de alcance
+Acción
+Donde apareció el desvío
+El agente ejecutó, pero no siempre dentro del plan: datos de prueba en la base real, archivos extra, cambios de contrato JSON, contenedores Docker sin permiso. Varios lo detectaron y lo convirtieron en regla; otros lo descubrieron tarde.
+La acción más valiosa fue la que se mantuvo acotada y verificable; la más riesgosa, la que tocó datos o software fuera del proyecto sin autorización explícita.
+La fase más frágil: ejecutar no es lo mismo que autorizar
+Evaluación
+La fase estrella
+Acá aparecieron las causas raíz que ni el plan ni la ejecución habían expuesto: la página en blanco (Angel), el stub de consulta (Fabricio), el render reutilizado (Romero), la dependencia faltante (Oscar), el mensaje mal ubicado (Sofía), el entorno de php-fpm (Gustavo), la zona horaria (Maximiliano y Angel).
+Los mejores registros no se quedaron con el resumen del agente: abrieron la app, miraron la base, corrieron el test y compararon contra el texto exacto del criterio.
+La que decidió los resultados
+Ajuste
+Donde se separa el síntoma de la causa
+Los mejores ajustes distinguieron app de instrumento (Gustavo), entorno de código (Bewig y Lucrecia), alcance de implementación (Fabricio y Oscar) y hueco de spec (Lucrecia, Oscar y Maximiliano). Los más débiles corrigieron el test, limpiaron datos o cambiaron el criterio sin dejar una regla que evite la repetición.
+Muy bueno cuando hubo diagnóstico; superficial cuando no
+03 · Lo que funcionó
+Ocho prácticas que conviene conservar
+La comparación con la Semana 1 no es retórica: en la mayoría de los registros hay un antes y un después visible. Estas son las prácticas que produjeron esa diferencia y que deberían repetirse.
+1. Criterio escrito antes de codificar
+Todos partieron de un EARS y una condición de corte. Los mejores lo descompusieron en chequeos binarios y verificables. Sofía, Maximiliano y Cris usaron ese criterio para corregir el plan antes de que se escribiera una línea.
+2. Verificación propia, no el reporte del agente
+Cris verificó en navegador y phpMyAdmin; Jorge sumó tests, 
+php -l
+ y navegador; Sofía probó API y después la pantalla; Oscar y Maximiliano miraron la base. Ahí aparecieron los desvíos que el agente no había informado.
+3. Causa raíz, no síntoma
+Angel no se quedó con «los tests pasan»: encontró que 
+renderPantalla()
+ nunca se llamaba y que la base real no tenía tablas. Fabricio encontró el stub 501. Romero, el render reutilizado. Gustavo, el entorno de php-fpm. Oscar, la dependencia faltante.
+4. Distinguir la app del instrumento
+Gustavo separó el defecto del evaluador del defecto de la feature. Bewig y Lucrecia separaron el entorno del código. Esa distinción evita dos errores opuestos: tocar código sano y aprobar una feature que nunca se midió.
+5. Convertir hallazgos en reglas
+Maximiliano llevó la convención UTC a design y AGENTS; Lucrecia detectó que faltaba una regla sobre acciones en la máquina; Oscar pidió una regla sobre datos; Romero agregó RN-007 al render; Cris documentó las decisiones en design. El aprendizaje quedó escrito, no en el chat.
+6. Comparar estrategias cambiando una sola variable
+Lucrecia cambió de modelo y mantuvo el prompt para aislar la causa. Fabricio y Oscar compararon Plan-and-Execute con ReAct. El ejercicio es valioso, siempre que el extra se separe del ciclo principal y no se cuente como una iteración más.
+7. Dejar rastro
+Cris hizo un commit por etapa; Gustavo dejó un evaluador reproducible con 8/8 dos veces seguidas; otros guardaron tests y salidas. La evidencia permite que otra persona reconstruya la evaluación sin confiar en el relato.
+8. Aislar y limpiar los datos de prueba
+Cris limpió 77 comentarios y 21 respuestas con inventario, respaldo y transacción; Gustavo terminó con la base limpia. La práctica correcta es usar una base de test y pedir permiso antes de escribir o borrar en la base de trabajo.
+04 · Errores a remarcar
+Lo que conviene corregir antes de la próxima entrega
+No todos los errores tienen el mismo peso. Los dos primeros afectan la validez del resultado; los siguientes afectan la comparabilidad, la evidencia o el cuidado del entorno. Están ordenados por gravedad, con ejemplos concretos y una salida posible.
+Crítico
+1. Evaluar un requisito que no es el de la consigna
+La consigna es una sola: 
+responder a un comentario
+. El criterio tiene que contener, como mínimo, guardar, asociar al comentario padre, mostrar debajo, autor y fecha, orden, rechazo de inválidos y prohibición de responder a una respuesta.
+Lorenzo
+ evalúa F-COM-001/CA-2 (rechazo de comentarios de menos de 3 caracteres) y nunca implementa ni prueba respuestas. 
+Jorge
+ cambia de criterio en la iteración 2 y evalúa F-COM-001 (publicar un comentario). 
+Marcos
+ evalúa el plan, no el software en ejecución. En los tres casos, el «PASA» no responde a la consigna.
+Cómo evitarlo:
+ copiar el EARS textual y subrayar los verbos. Si aparece trabajo habilitante (comentarios, listado), declararlo fuera de alcance y no usarlo como criterio principal. Si se cambia de alcance, abrir un ciclo nuevo con su propio criterio.
+Crítico
+2. Declarar PASA sin ejecutar o sin evidencia reproducible
+Un «PASA» sin evidencia es una promesa, no una evaluación. La evidencia mínima es una combinación de comando, salida, commit, captura o test persistido en el repositorio.
+Marcos
+ (versión del 14/10) dice explícitamente que la ejecución «no se llevó al código» y que «sigue siendo el andamiaje», y aun así marca Pasa. En la versión del 16/10 cambia a «código ya escrito», pero no muestra un solo comando, salida o captura. 
+Bewig, Fabricio y Romero
+ tampoco adjuntan la salida cruda. En 
+Lucrecia
+, el 18/18 proviene de un script temporal que el agente borró.
+Cómo evitarlo:
+ guardar el test y su salida en el repo, citar el commit y pegar la evidencia en el registro. Si no se corrió, el estado es «pendiente» o «bloqueado», nunca «pasa».
+Importante
+3. Marcar PASA cuando falló el instrumento o un chequeo
+Si el instrumento no mide, no se puede afirmar que la feature pase. El diagnóstico «el defecto es del evaluador, no de la app» puede ser correcto y, aun así, el resultado de esa iteración no es PASA: es 
+BLOQUEADA
+ o 
+NO CONCLUYENTE
+.
+Gustavo
+ hace un trabajo excelente, pero en la iteración 1 el evaluador falla (warning + 404) y en la 2 falla C5; en ambos casos el resultado dice «Pasa». La justificación es buena como diagnóstico, pero no como resultado.
+Cómo evitarlo:
+ usar tres estados: PASA / NO PASA / BLOQUEADA. Arreglar el instrumento es una acción válida; el resultado de esa iteración es «bloqueada», no «pasa».
+Importante
+4. Contar iteraciones de maneras distintas
+El número de iteraciones deja de ser comparable cuando cada uno define «iteración» a su manera. Una iteración debería incluir planificación, acción, evaluación y ajuste sobre el mismo criterio.
+Fabricio
+ llama «ITERACIÓN 3» al desafío extra. 
+Sofía
+ cuenta como iteración 1 una vuelta que fue solo planificación. 
+Lucrecia
+ cuenta dos intentos dentro de la iteración 1. 
+Jorge
+ cambia de criterio en la iteración 2. 
+Marcos
+ declara 3 y lista 2 en la versión final. 
+Cris
+ declara 1 para la feature y 2 en total.
+Cómo evitarlo:
+ definir la iteración antes de empezar, poner los extras en una sección aparte y hacer coincidir el campo «total de iteraciones hasta aprobar» con las iteraciones listadas.
+Importante
+5. Criterio incompleto o verificación parcial
+Varios criterios se quedan con «se guarda y se muestra». No cubren validación, padre inexistente, orden, recarga, autor y fecha, ausencia del botón «Responder» en respuestas ni el caso negativo. Algunos solo prueban la API; otros solo el validador; otros solo el plan.
+Lorenzo
+ prueba el validador y el endpoint de comentarios, pero no el flujo de respuestas. 
+Fabricio
+ declara un criterio sin validación y después evalúa el límite de 500 y el autor anónimo. 
+Romero
+ detecta el problema de profundidad, pero no muestra la salida de los tests.
+Cómo evitarlo:
+ checklist de 8 puntos (guardar, asociar, mostrar, orden, autor/fecha, validación, padre inválido, no segundo nivel) y al menos un caso negativo por cada regla.
+Importante
+6. Datos y acciones sin permiso
+El agente ejecuta; el humano autoriza. Sin embargo, hubo escrituras y borrados en la base de trabajo, y acciones sobre la máquina que no estaban en el plan.
+Cris
+ dejó 77 comentarios y 21 respuestas de prueba. 
+Jorge
+ vio que el agente insertó 2 respuestas en la base real. 
+Sofía
+ reporta que el agente borró respuestas de prueba. El ReAct de 
+Oscar
+ borró los datos de la corrida con Plan. 
+Lucrecia
+ vio al agente levantar Docker, descargar imágenes y crear contenedores sin pedir permiso. Varios lo detectaron y lo convirtieron en regla, que es lo correcto, pero el costo ya estaba pagado.
+Cómo evitarlo:
+ base de test separada, permiso explícito para escribir o borrar, inventario + respaldo + transacción, y una regla en AGENTS: «no insertes, modifiques ni borres datos ni ejecutes software fuera del proyecto sin consultar».
+Atención
+7. Confiar en el resumen del agente
+Los mejores registros son los que verificaron por su cuenta. Los que se quedaron con «el agente dice que funciona» no detectaron los desvíos: un h1 no planificado, etiquetas agregadas, filas insertadas, un mensaje mal ubicado o un contrato JSON roto.
+Cris
+ (navegador + phpMyAdmin), 
+Jorge
+ (tests + 
+php -l
+ + navegador), 
+Sofía
+ (API + navegador), 
+Maximiliano
+ (navegador + base) y 
+Oscar
+ (navegador + base) son los contraejemplos positivos.
+Cómo evitarlo:
+ el reporte del agente es una hipótesis; la evaluación es tuya. Abrir la app, mirar la base, correr el test y comparar contra el texto del criterio.
+Atención
+8. Formato, duplicados y consistencia
+Hay 17 archivos para 13 alumnos: Cris tiene 2 idénticos, Lucrecia 3 idénticos y Marcos 2 versiones distintas. Algunas fechas de encabezado no coinciden con la fecha de generación (Bewig, Jorge, Romero y Sofía). Quedan placeholders («_______», «SI/NOo»), «Herramienta: Otra», IDs mezclados (F-COM / F-RES) y totales de iteraciones que no cierran.
+Un lector no debería tener que adivinar cuál es la versión final, qué significa «Otra» o si el 3 del total incluye el desafío extra.
+Cómo evitarlo:
+ una sola versión final, sin duplicados; revisar fechas, IDs, placeholders y totales; si hay una versión previa, indicar cuál es la válida y por qué.
+Un error transversal que no es de forma:
+ varias decisiones importantes quedaron solo en el chat. Cris dedicó la iteración 2 a pasar 5 decisiones a AGENTS y design; Maximiliano hizo lo mismo con la zona horaria. Si la decisión no está en la spec, el próximo agente —o el próximo vos— no la conoce.
+05 · Mapa de entregas
+Quién evaluó qué, cuántas iteraciones y con cuánta evidencia
+La tabla ordena las 13 entregas por lectura crítica y permite buscar por nombre, filtrar por resultado y ordenar por iteraciones. El «PASA» es el declarado por cada registro; la columna «Lectura crítica» es la de esta devolución.
+Todas
+Destacadas
+Con observaciones
+A revisar
+Orden original
+Nombre (A-Z)
+Iteraciones (menor a mayor)
+Lectura crítica
+Alumno
+Criterio declarado
+Iter. / resultado
+Lectura crítica
+Fortaleza principal
+Punto a revisar
+Angel Antonio Riquelme
+F-RES-001 · EARS-1/2/3 + página
+2 iter.
+Pasa
+Destacado
+Vio que los tests pasaban y la página estaba en blanco; agregó un chequeo de la salida real y detectó la zona horaria.
+Nada grave. Conservar la evidencia de la prueba de página.
+Bewig Alejo
+F-RES-001 / CA-1
+3 iter.
+Pasa
+Con observaciones
+Separó el bloqueo de MySQL del defecto de código y no tocó la app sin evidencia.
+Sin salida de comandos; el salto de «3306 no acepta» a «XAMPP sí» no está explicado; dejó una respuesta de prueba.
+Cris Evelyn Holzer
+F-COM-003 / CA-1 y CA-2
+2 iter.
+Pasa
+Destacado
+Verificación propia en navegador y phpMyAdmin; commits por etapa; limpieza con inventario y respaldo.
+Contaminó la base en la iteración 1; decisiones fuera de la spec hasta la iteración 2; campo de iteraciones ambiguo.
+Fabricio Garcia Carbone
+F-RES-001 / CA-1
+2 (+ extra)
+Pasa
+Con observaciones
+Detectó que el endpoint de escritura no alcanzaba porque 
+query.php
+ era un stub 501.
+El «ITERACIÓN 3» es el desafío extra; faltan evidencias; el criterio no incluye validación pero la evaluación sí.
+Gustavo Ocampo
+F-RES-001 / CA-1 (+ 8 checks)
+3 iter.
+Pasa
+Destacado
+Evaluador automático contra la app real, reproducible 8/8; distinguió instrumento de feature.
+Marcó Pasa con el evaluador roto y con C5 fallando; corresponde «Bloqueada»; dos iteraciones para el instrumento.
+Jorge Aníbal Rodríguez
+F-RES-001 / CA-1 (iter. 1) y F-COM-001 (iter. 2)
+2 iter.
+Pasa
+Con observaciones
+Verificación propia con tests, 
+php -l
+ y navegador; detectó desvíos que el agente no reportó.
+Cambió de criterio en la iteración 2; solo 1 iteración para el criterio original; datos insertados sin avisar.
+Lorenzo Joaquín Barrios Giménez
+F-COM-001 / CA-2
+2 iter.
+Pasa
+A revisar
+Buenos tests de borde del validador (13 casos) y prueba HTTP 400.
+No implementó ni evaluó responder a un comentario; no hay asociación, anidado, autor/fecha ni no-segundo-nivel.
+Lucrecia Yolanda Yuzek
+F-RES-001 (CA-2/3/4, RN-004/D-03)
+2 iter.
+Pasa
+Destacado
+Cambió una sola variable (modelo) y mantuvo el prompt; detectó el hueco de AGENTS sobre acciones en la máquina.
+18/18 de un script temporal borrado; el criterio mezcla verificación funcional con proceso; duplicados.
+Marcos Gabriel López Ramírez
+F-RES-001 / CA-1 (amplio)
+3 decl. / 2 en v2
+Pasa
+A revisar
+Detectó el desvío pantalla vs. servicio y propuso 
+api/reglas.php
+ como fuente única.
+v1 declara Pasa sin ejecutar («sigue siendo el andamiaje»); v2 no muestra evidencia; total 3 con 2 iteraciones; versiones contradictorias.
+Maximiliano Alexis Ruiz Díaz
+F-RES-001 / CA-1 y CA-5
+2 iter.
+Pasa
+Destacado
+Corrigió 5 puntos del plan antes de codificar; encontró el desfase de 3 h y lo convirtió en convención UTC + regla.
+El hallazgo de fechas era de datos de prueba; «Herramienta: Otra» conviene precisar; CA-5 excede el mínimo.
+Oscar Coria
+F-RES-001 / CA-13 y CA-16
+2 (+ extras)
+Pasa
+Destacado
+Detectó que faltaba F-COM-001 y que el agente solo verificaba sintaxis; comparó Plan vs ReAct.
+IDs CA-13/16 no coinciden con la spec; los extras deben ir fuera del conteo; 29/29 sin evidencia.
+Romero Matías Exequiel
+F-RES-001 / CA-1
+2 iter.
+Pasa
+Con observaciones
+Definió «qué cuenta como pasar»; encontró el render reutilizado y la falta de validación de profundidad.
+Placeholders «_______»; sin salida de tests; mensaje inventado como deuda; iteración 1 sin prueba real.
+Sofía De León
+F-RES-001 / CA-1
+3 iter.
+Pasa
+Destacado
+Revisó el plan y encontró 4 problemas; probó en navegador y detectó el mensaje mal ubicado.
+Iteración 1 solo de planificación; el agente borró respuestas de prueba; quedan pendientes (1-2 caracteres, emojis, doble clic).
+No hay entregas que coincidan con la búsqueda o el filtro.
+Mostrando 
+13
+ de 13 entregas.
+Etiquetas: 
+Destacado
+Con observaciones
+A revisar
+06 · Comentarios por entrega
+Qué hizo bien cada registro y qué conviene revisar
+Cada tarjeta resume el criterio declarado, las fortalezas y los puntos a revisar. Están ordenadas por lectura crítica y luego por nombre. La recomendación es una acción concreta para la próxima entrega.
+Contraer todo
+Angel Antonio Riquelme
+2 iteraciones
+Destacado
+Criterio:
+ F-RES-001 · EARS-1, EARS-2 y EARS-3, más un chequeo de la página real.
+Qué hizo bien
+No aceptó el «PASA» de los tests: abrió la página y descubrió que estaba en blanco.
+Nombró tres causas raíz: 
+renderPantalla()
+ no se llamaba, la base real no tenía tablas y la prueba solo cubría el dominio.
+En la iteración 2 agregó un chequeo sobre la salida real de 
+index.php
+ y destapó la zona horaria de Berlín.
+Cerró con evidencia en navegador y una prueba con 
+EXIT=0
+.
+Qué revisar
+Nada grave. El registro es claro y verificable.
+Conviene explicitar qué archivos ejecuta la prueba para que sea reproducible fuera de tu entorno.
+Recomendación:
+ conservar el patrón «test del dominio + test de la página»; es el que evitó aprobar una feature invisible.
+Bewig Alejo
+3 iteraciones
+Con observaciones
+Criterio:
+ F-RES-001 / CA-1: guardar la respuesta asociada y mostrarla debajo con autor y fecha.
+Qué hizo bien
+Separó el bloqueo de entorno (MySQL) del defecto de código y no modificó la app sin evidencia.
+En la iteración 3 encontró que XAMPP servía el puerto 3306 y que la tabla 
+replies
+ ya existía.
+Declaró la condición de corte y la respetó: cortó en 3 sin abrir una cuarta.
+Qué revisar
+No hay salida de comandos ni evidencia de las pruebas de la iteración 3; todo queda en afirmaciones.
+El salto entre «3306 no acepta conexiones» (iteración 2) y «XAMPP sí» (iteración 3) no está explicado.
+Dejó una respuesta de prueba en la base y el registro es muy extenso: repite el plan en cada fase.
+Recomendación:
+ agregar evidencia cruda (comando + salida + captura) y explicar qué cambió entre iteraciones. Un «PASA» de 15 líneas sin salida no es verificable.
+Cris Evelyn Holzer
+2 iteraciones
+Destacado
+Criterio:
+ F-COM-003 / CA-1 y CA-2: respuesta debajo del comentario con autor, texto, fecha y hora; sin opción de responder en respuestas.
+Qué hizo bien
+Verificó ella misma en navegador y phpMyAdmin, no el reporte del agente.
+Hizo un commit por etapa, con historial auditable.
+En la iteración 2 documentó las 5 decisiones en AGENTS y design, y limpió 77 + 21 filas con inventario, respaldo y transacción.
+Detectó que el agente había dejado datos de prueba con HTML y encoding roto.
+Qué revisar
+Contaminó la base de trabajo en la iteración 1 con decenas de filas de prueba.
+Las decisiones estuvieron solo en el chat hasta la iteración 2.
+El campo «total de iteraciones» mezcla 1 para la feature con 2 en total; conviene un solo número y una aclaración aparte.
+Recomendación:
+ mantener la trazabilidad y el aislamiento de pruebas desde el inicio, usando 
+app_comentarios_test
+ y no la base de trabajo.
+Fabricio Garcia Carbone
+2 (+ extra)
+Con observaciones
+Criterio:
+ F-RES-001 / CA-1: asociar por 
+comment_id
+ y mostrar anidada debajo del comentario.
+Qué hizo bien
+Detectó que el endpoint de escritura no alcanzaba porque 
+api/query.php
+ seguía siendo un stub 501.
+En el ReAct vio romper el contrato JSON y lo corrigió en el micro-ciclo siguiente.
+Comparó Plan-and-Execute con ReAct y registró la diferencia de esfuerzo.
+Qué revisar
+Llamó «ITERACIÓN 3» al desafío extra; no es una tercera vuelta del criterio.
+No muestra evidencia de las pruebas: ni comando, ni salida, ni captura.
+El criterio no incluye validación, pero la evaluación menciona el límite de 500 y el autor anónimo.
+Hay typos y una afirmación no medida («~2.5x más llamadas de contexto»).
+Recomendación:
+ separar el desafío extra del ciclo, incluir la validación en el criterio o aclarar que es fuera de alcance, y adjuntar evidencia.
+Gustavo Ocampo
+3 iteraciones
+Destacado
+Criterio:
+ F-RES-001 · CA-1, descompuesto en 8 chequeos con IDs de spec.
+Qué hizo bien
+Construyó un evaluador automático contra la app real y lo corrió dos veces: 8/8, con la base limpia al final.
+Distinguió el defecto del instrumento del defecto de la feature.
+Encontró el problema de entorno de php-fpm (
+clear_env
+) y el solapamiento de IDs autoincrementales entre comentarios y respuestas.
+Documentó dos pendientes de diseño en lugar de resolverlos a ciegas.
+Qué revisar
+Marcó «Pasa» en la iteración 1 con el evaluador roto (warning + 404) y en la 2 con C5 fallando. El diagnóstico es correcto, pero el resultado no: corresponde «Bloqueada / no concluyente».
+Dos de las tres iteraciones se usaron para arreglar el instrumento, no la feature.
+El alcance es amplio: topes, orden, moderación fuera de alcance; conviene separar el criterio principal de los extras.
+Recomendación:
+ agregar el tercer estado y separar «feature» de «instrumento» en el resultado. El evaluador es un activo: conviene mantenerlo en el repo y versionarlo.
+Jorge Aníbal Rodríguez
+2 iteraciones
+Con observaciones
+Criterio:
+ F-RES-001 · CA-1 en la iteración 1; F-COM-001 · CA-1 en la iteración 2 (cambio de alcance).
+Qué hizo bien
+Verificó él mismo con tests, 
+php -l
+ y navegador; no se quedó con el informe del agente.
+Detectó desvíos no reportados: un 
+h1
+ no planificado, etiquetas agregadas y dos filas insertadas en la base real.
+Convirtió el hallazgo en una instrucción explícita: no insertar datos sin avisar.
+Qué revisar
+La iteración 2 cambia el criterio a F-COM-001 (publicar comentario); no es una segunda vuelta del criterio F-RES-001.
+Solo hubo una iteración para el objetivo original; el «total 2» es nominal, no dos vueltas del mismo criterio.
+El agente insertó 2 respuestas en la base real sin avisar; lo detectaste y corregiste, pero el riesgo ya existía.
+Recomendación:
+ si cambiás de alcance, declaralo como un ciclo nuevo con su propio criterio. Para el criterio original, completá los checks que faltaron antes de darlo por cerrado.
+Lorenzo Joaquín Barrios Giménez
+2 iteraciones
+A revisar
+Criterio:
+ F-COM-001 / CA-2: rechazar un comentario de menos de 3 caracteres.
+Qué hizo bien
+Buen trabajo de bordes en 
+Validador.php
+: 13 casos, incluidos 2, 3, 500 y 501 caracteres, trim y vacío/null.
+En la iteración 2 subió a integración HTTP y verificó 400 sin persistencia.
+El enfoque por capas (unidad y luego endpoint) es correcto para validación.
+Qué revisar
+El criterio no corresponde a la consigna: se evaluó validación de comentarios, no «responder a un comentario».
+No hay respuestas, asociación al padre, anidado, autor/fecha ni prohibición de segundo nivel.
+No se muestra el código de los tests ni la salida; la evidencia es descriptiva.
+Recomendación:
+ rehacer el ciclo con el EARS de F-RES-001 y verificar el flujo completo: guardar → asociar → mostrar debajo → recargar → caso negativo → no segundo nivel.
+Lucrecia Yolanda Yuzek
+2 iteraciones
+Destacado
+Criterio:
+ F-RES-001 · CA-2, CA-3 y CA-4, con RN-004 / D-03: un solo nivel de respuestas.
+Qué hizo bien
+Cambió una sola variable (modelo local → nube) y mantuvo el prompt para aislar la causa.
+Verificó punto por punto: padre correcto, rechazo de id inexistente, formulario solo en comentarios y respuestas anidadas.
+Detectó que el agente levantó Docker, descargó imágenes y creó contenedores sin permiso, y lo convirtió en una regla faltante de AGENTS.
+Qué revisar
+El 18/18 sale de un script temporal que el agente borró: no queda evidencia reproducible.
+El criterio mezcla la verificación funcional con «¿modificó los archivos del plan?», que es cumplimiento de proceso.
+Hay tres archivos casi idénticos de la misma entrega (solo cambia el timestamp).
+Recomendación:
+ conservar el script de pruebas y su salida en el repo; separar cumplimiento funcional de cumplimiento de proceso; entregar una sola versión.
+Marcos Gabriel López Ramírez
+3 decl. / 2 en v2
+A revisar
+Criterio:
+ F-RES-001 / CA-1, ampliado con orden, contador, validaciones, avisos y neutralización de HTML.
+Qué hizo bien
+Detectó el desvío entre 
+api/comments.php
+ y los endpoints existentes 
+listar.php
+/
+publicar.php
+.
+Propuso 
+api/reglas.php
+ como fuente única de límites y avisos, resolviendo D-01 y D-08 en el plan.
+El razonamiento sobre la arquitectura y el alcance está bien explicitado.
+Qué revisar
+La versión del 14/10 declara «Pasa» sin haber ejecutado código: dice que «sigue siendo el andamiaje».
+La versión del 16/10 cambia a «código ya escrito», pero no muestra comandos, salida, capturas ni commit.
+Declara 3 iteraciones y lista 2 en la versión final; la síntesis es idéntica en ambas versiones.
+El criterio tiene extras que no se verifican en ejecución.
+Recomendación:
+ una sola versión final, con evidencia de ejecución. Un plan no es software funcionando: no se puede aprobar como si lo fuera.
+Maximiliano Alexis Ruiz Díaz
+2 iteraciones
+Destacado
+Criterio:
+ F-RES-001 · CA-1 y CA-5: guardar, mostrar debajo con autor, contenido y fecha, en orden de creación.
+Qué hizo bien
+Corrigió 5 puntos del plan antes de codificar: plantilla, caracteres vs. bytes, contrato JSON, validación única y JSON inválido.
+Encontró el desfase de 3 horas y lo llevó a una convención UTC + regla en AGENTS y design.
+Verificó en navegador y base, y revisó el código archivo por archivo contra el plan.
+Qué revisar
+El hallazgo de fechas era de datos de prueba, no de la feature; está bien tratado, pero conviene aclararlo.
+«Herramienta: Otra» no dice nada: precisá VS Code + Copilot.
+El criterio incluye CA-5 (orden), que excede el mínimo pero está bien cubierto.
+Recomendación:
+ mantener la costumbre de corregir el plan antes de ejecutar y de convertir cada hallazgo en una regla escrita.
+Oscar Coria
+2 (+ extras)
+Destacado
+Criterio:
+ F-RES-001 · CA-13 y CA-16: mostrar la respuesta debajo y no ofrecer «Responder» en respuestas.
+Qué hizo bien
+Detectó que F-RES-001 dependía de F-COM-001 y que el agente solo había verificado sintaxis.
+En la iteración 2 corrigió dos errores del plan antes de ejecutar: formulario visible solo con lista vacía y validación duplicada.
+El ReAct encontró un hueco de AGENTS (borró datos de la corrida con Plan) y lo documentó.
+Qué revisar
+Los IDs F-RES-001 CA-13/16 no coinciden con la spec 001-publicar-comentarios.
+Los desafíos extra están bien, pero deben ir fuera del conteo de iteraciones.
+El 29/29 del ReAct no muestra evidencia reproducible.
+Recomendación:
+ unificar la numeración de criterios con la spec, separar los extras del ciclo y adjuntar la salida de las pruebas.
+Romero Matías Exequiel
+2 iteraciones
+Con observaciones
+Criterio:
+ F-RES-001 · CA-1: guardar asociada, mostrar debajo con autor y fecha, sin botón «Responder» en respuestas.
+Qué hizo bien
+Definió «qué cuenta como pasar» en términos binarios, sin grises.
+Encontró la causa raíz real: el render reutilizaba el componente de comentarios, así que una respuesta mostraba «Responder».
+Agregó la validación de profundidad y una regla en 
+src/AGENTS.md
+.
+Qué revisar
+Quedaron placeholders «_______» en la condición de corte.
+No muestra la salida de los tests mencionados en 
+tests/respuestas/
+.
+Dejó un mensaje inventado como deuda y la iteración 1 no ejecutó una prueba real de la corrección.
+Recomendación:
+ limpiar la plantilla antes de entregar, adjuntar evidencia y cerrar la deuda del mensaje en la spec.
+Sofía De León
+3 iteraciones
+Destacado
+Criterio:
+ F-RES-001 / CA-1: mostrar la respuesta debajo del comentario y el mensaje «Tu respuesta fue publicada».
+Qué hizo bien
+Revisó el plan antes de codificar y encontró 4 problemas: el corte en 
+validation.php
+, el mensaje de éxito, la zona horaria y el escapado.
+En la iteración 2 las pruebas de API pasaban, pero ella vio en el navegador que el mensaje no se veía; corrigió solo la UI en la iteración 3.
+Respetó el límite de 3 y cortó justo al pasar, sin abrir una cuarta.
+Qué revisar
+La iteración 1 fue solo planificación, sin acción; eso infla el conteo de iteraciones.
+El agente borró respuestas de prueba sin que estuviera en el plan.
+Quedan pendientes: mensaje para 1-2 caracteres, conteo de emojis y doble clic.
+Recomendación:
+ mantener la verificación en el navegador; declarar si una iteración es solo de planificación y cerrar los pendientes en la spec.
+07 · Recomendaciones generales
+Diez decisiones para que el próximo «PASA» signifique lo mismo para todos
+Estas recomendaciones no son un decálogo abstracto: salen de los problemas concretos de esta entrega y están pensadas para aplicarse en la próxima actividad.
+Empezá por el criterio, no por el código.
+ Copiá el EARS textual y descomponelo en checks binarios. Si el criterio no se puede falsar, no sirve para evaluar. Un buen criterio incluye el caso feliz, los casos negativos y lo que el sistema 
+no
+ debe permitir.
+Definí qué es una iteración y qué es «sin progreso».
+ Una iteración incluye planificación, acción, evaluación y ajuste sobre el mismo criterio. Dos intentos con el mismo error dentro de la misma vuelta no son dos iteraciones. Los desafíos extra van en otra sección.
+Usá tres estados: PASA, NO PASA y BLOQUEADA.
+ «No pude medir» no es «funciona». Si el instrumento está roto, el resultado es bloqueado o no concluyente; arreglarlo es una acción válida, pero no un pase.
+Evidencia o no pasó.
+ Guardá el comando, la salida, el commit, la captura o el test en el repo. Si el test es temporal, dejá al menos el archivo y la salida. Un «PASA» sin evidencia es una promesa.
+Verificá vos, no el resumen del agente.
+ Abrí la app, mirá la base, corré el test y compará contra el texto exacto del criterio. Los desvíos más caros de esta entrega aparecieron al mirar la pantalla o la base.
+Aislá los datos y pedí permiso.
+ Usá una base de test, no la de trabajo. Para escribir o borrar: inventario, respaldo, transacción y autorización explícita. Agregá una regla en AGENTS sobre datos y sobre ejecutar software fuera del proyecto.
+Un solo alcance por ciclo.
+ Si necesitás comentarios o listado para poder probar, declaralo como trabajo habilitante y fuera de alcance. No cambies el criterio a mitad del bucle ni cuentes una feature nueva como segunda iteración.
+Convertí cada hallazgo en regla o spec.
+ Cada duda resuelta va a design.md §5 o AGENTS.md, con un ID, y se referencia en el plan. Lo que queda en el chat se pierde.
+Cuidá el instrumento.
+ Probá el test antes de confiar en él. Un evaluador mal construido puede producir un falso negativo (Gustavo) o un falso positivo. Documentá sus límites y sus pendientes.
+Entregá un solo archivo final, consistente.
+ Sin duplicados, sin placeholders, con fechas coherentes, IDs unificados y el total de iteraciones igual al relato. Si hay una versión previa, indicá cuál es la válida.
+Si tenés que quedarte con una sola idea:
+ el bucle no sirve para que el agente escriba más rápido; sirve para que vos puedas 
+decidir
+ cuándo algo está terminado. Esa decisión necesita un criterio, una medición y una evidencia. Sin las tres, el «PASA» es solo una opinión.
+08 · Cierre
+Lo que esta entrega dejó
+La Semana 1 terminó con «no funciona» y sin evidencia. Esta semana, con la misma consigna, la mayoría pudo nombrar la causa de cada fallo, distinguir el entorno del código y cerrar con una verificación. Ese es el cambio real: no el código, el proceso.
+Un criterio que no se puede falsar no es un criterio: es una intención.
+Si no hay evidencia, no es un pase: es una promesa.
+Síntesis de la devolución · Semana 6
+Quedan dos tareas para la próxima: hacer que el «PASA» signifique lo mismo en todas las entregas y cuidar el entorno tanto como el código. El resto del camino ya está trazado: criterio escrito, verificación propia y ajuste con causa raíz.
+Devolución general · Semana 6 · Bucle del Agente · 13 alumnos, 17 archivos.
+Volver arriba

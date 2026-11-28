@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)https://admweb.com.ar/silicon/semana7/actividad/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enunciado y entrega · Plan de conexión MCP — Semana 7</title>
+  <!-- enunciado individual + planificador de conexión MCP + guardado en el servidor -->
+  <!-- material del curso: ../lectura/index.html · ../presentacion/index.html -->
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./Enunciado y entrega · Plan de conexión MCP — Semana 7_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2337; --bg-panel:#123049; --bg-panel-2:#0B1C2C;
+    --grid-line: rgba(120,178,209,0.10);
+    --ink:#EAF2F8; --ink-muted:#8FA8BE; --ink-faint:#5D7891;
+    --amber:#E8A33D; --cyan:#6FD3C7; --fail:#E2685A; --ok:#7BC96F;
+    --line:#2A4D68; --line-strong:#3E6D8E;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; padding:0; min-height:100vh;
+    background:var(--bg); color:var(--ink); font-family:var(--font-body);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    padding-top:100px; padding-bottom:170px;
+  }
+  .wrap{ max-width:1040px; margin:0 auto; padding:48px 24px 40px; }
+
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .eyebrow .dash{width:22px; height:1px; background:var(--cyan); display:inline-block;}
+
+  h1.title{ font-family:var(--font-display); font-weight:700; font-size:34px; margin:0 0 8px 0; letter-spacing:-.01em;}
+  h1.title .accent{ color:var(--amber); }
+  .subtitle{ color:var(--ink-muted); font-size:15.5px; margin:0 0 26px 0; max-width:760px;}
+
+  h2.sec{ font-family:var(--font-display); font-weight:600; font-size:21px; margin:48px 0 6px 0; padding-top:20px; border-top:1px solid var(--line); color:var(--ink); display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  h2.sec .n{ color:var(--amber); font-family:var(--font-mono); font-size:14px;}
+  h2.sec .timing{ font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); font-weight:400;}
+  h2.sec.sub{ font-size:17px; margin-top:32px; border-top:none; padding-top:0;}
+  p.desc{ color:var(--ink-muted); font-size:14px; line-height:1.65; margin:0 0 16px 0; max-width:820px;}
+  p.desc strong{ color:var(--ink); }
+
+  .infogrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;}
+  .infocard{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:14px 16px;}
+  .infocard .k{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+  .infocard .v{ font-size:13.5px; color:var(--ink); line-height:1.45;}
+
+  .field-block{ margin-bottom:16px; }
+  .field-block label{ display:block; font-family:var(--font-mono); font-size:11.5px; color:var(--amber); letter-spacing:.03em; margin-bottom:6px;}
+  input[type=text], input[type=date], select, textarea{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--ink);
+    font-family:var(--font-body); font-size:14px; padding:10px 12px; border-radius:2px;
+    resize:vertical; transition:border-color .15s;
+  }
+  select{ cursor:pointer; }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--cyan); }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+
+  .note{ border-left:2px solid var(--amber); background:rgba(232,163,61,0.06); padding:12px 16px; font-size:13px; color:var(--ink-muted); line-height:1.65; margin:14px 0 20px 0; }
+  .note strong{ color:var(--ink); }
+  .note.warn{ border-left-color:var(--fail); background:rgba(226,104,90,0.07); }
+  .note.good{ border-left-color:var(--ok); background:rgba(123,201,111,0.07); }
+  .note.info{ border-left-color:var(--cyan); background:rgba(111,211,199,0.06); }
+
+  /* Bloques del enunciado */
+  .step{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:16px 20px; margin:14px 0; }
+  .step h3{ font-family:var(--font-display); font-size:15.5px; font-weight:600; margin:0 0 8px 0; color:var(--ink);}
+  .step h3 .t{ color:var(--amber); font-family:var(--font-mono); font-size:12px; margin-right:8px;}
+  .step p{ font-size:13.5px; line-height:1.65; color:var(--ink-muted); margin:0 0 10px 0; max-width:none;}
+  .step p:last-child{ margin-bottom:0; }
+  .step ul, .step ol{ margin:0 0 10px 0; padding-left:22px; color:var(--ink-muted); font-size:13.5px; line-height:1.6;}
+  .step li{ margin-bottom:7px; }
+  .step li:last-child{ margin-bottom:0; }
+  .step .verif{ font-size:12.5px; color:var(--ok); border-top:1px solid var(--line); padding-top:9px; margin-top:10px; }
+  .step code, p.desc code, .note code, li code{ font-family:var(--font-mono); font-size:12.5px; background:var(--bg-panel-2); padding:1px 6px; border-radius:2px; color:var(--cyan);}
+
+  /* Gap cards */
+  .gap-card{ border:1px solid var(--line-strong); background:var(--bg-panel); border-radius:2px; padding:20px 22px; margin-bottom:18px; position:relative; }
+  .gap-card .gap-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .gap-card .gap-num{ font-family:var(--font-mono); font-size:13px; color:var(--amber); letter-spacing:.06em; text-transform:uppercase; }
+  .gap-card .row-remove{ background:none; border:1px solid var(--line); color:var(--ink-faint); width:24px; height:24px; border-radius:2px; cursor:pointer; font-size:12px; }
+  .gap-card .row-remove:hover{ border-color:var(--fail); color:var(--fail); }
+  .phase-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .phase-block{ border:1px solid var(--line); background:var(--bg-panel-2); border-radius:2px; padding:12px 14px; }
+  .phase-block .pl{ font-family:var(--font-mono); font-size:10px; color:var(--cyan); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; display:block;}
+  .phase-block textarea{ min-height:60px; font-size:13px; padding:8px 10px; }
+  .phase-block select{ font-size:13px; padding:8px 10px; }
+  .eval-result{ display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .eval-result select{ width:auto; flex-shrink:0; }
+
+  .btn-add{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.03em; padding:10px 18px;
+    border:1px dashed var(--line-strong); background:transparent; color:var(--cyan); border-radius:2px;
+    cursor:pointer; align-self:flex-start; margin-bottom:20px;
+  }
+  .btn-add:hover{ border-style:solid; background:rgba(111,211,199,0.06); }
+
+  .scorebar{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin:0 0 18px 0;}
+  .scorebar b{ color:var(--cyan); font-weight:600;}
+
+  /* Checklist */
+  .checklist{ border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:6px 0; margin-bottom:14px;}
+  .checklist .row{ display:flex; align-items:flex-start; gap:12px; padding:9px 16px; border-bottom:1px solid rgba(42,77,104,0.5); font-size:13.5px; line-height:1.5; color:var(--ink-muted);}
+  .checklist .row:last-child{ border-bottom:none; }
+  .checklist .mark{ font-family:var(--font-mono); font-size:13px; width:16px; flex-shrink:0; text-align:center;}
+  .checklist .row.ok .mark{ color:var(--ok); }
+  .checklist .row.no .mark{ color:var(--fail); }
+  .checklist .row.ok{ color:var(--ink); }
+  .checklist .hint{ display:block; font-size:12px; color:var(--ink-faint); margin-top:2px;}
+
+  pre.preview-box{
+    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:2px; padding:18px 20px;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); line-height:1.6;
+    white-space:pre-wrap; word-break:break-word; max-height:460px; overflow-y:auto; margin-top:10px;
+  }
+
+  .footerbar{
+    position:fixed; left:0; right:0; bottom:0; background:var(--bg-panel-2); border-top:1px solid var(--line);
+    padding:12px 24px; display:flex; align-items:center; justify-content:center; gap:12px; z-index:50; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--font-mono); font-size:12.5px; letter-spacing:.04em; text-transform:uppercase;
+    padding:11px 18px; border-radius:2px; cursor:pointer; border:1px solid var(--line-strong);
+    background:var(--bg-panel); color:var(--ink); transition:.15s;
+  }
+  .btn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .btn.primary{ background:var(--amber); border-color:var(--amber); color:#1A1200; font-weight:600; }
+  .btn.primary:hover{ background:#f0b558; color:#1A1200; }
+  .status{ font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); text-align:center;}
+  .status.ok{ color:var(--cyan); }
+  .status.err{ color:var(--fail); }
+
+  .linkcard{ display:inline-block; border:1px solid var(--line); background:var(--bg-panel); border-radius:2px; padding:10px 16px; margin:0 8px 10px 0; color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12.5px;}
+  .linkcard:hover{ border-color:var(--cyan); background:rgba(111,211,199,0.06); }
+
+  /* Recurso tipo video */
+  .video-chip{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; border:1px solid var(--line); border-left:2px solid var(--cyan); background:var(--bg-panel); border-radius:2px; padding:10px 14px; margin:0 0 10px 0; font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); line-height:1.5;}
+  .video-chip::before{ content:"\25B6 VIDEO"; color:var(--cyan); font-weight:600; letter-spacing:.06em;}
+  .video-chip a{ color:var(--cyan); text-decoration:none; border-bottom:1px solid rgba(111,211,199,0.45);}
+  .video-chip a:hover{ border-bottom-color:var(--cyan);}
+
+  .codeblock{ background:var(--bg-panel-2); border:1px solid var(--line); border-left:2px solid var(--cyan); border-radius:2px; padding:14px 18px; font-family:var(--font-mono); font-size:12.5px; color:var(--ink); line-height:1.7; white-space:pre-wrap; word-break:break-word; margin:0 0 10px 0; overflow-x:auto; }
+  .codeblock .h{ color:var(--amber); }
+  .codeblock .g{ color:var(--ok); }
+  .codeblock .p{ color:var(--ink-muted); }
+  .codeblock .c{ color:var(--ink-faint); }
+
+  .toc{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-faint); margin:0 0 8px 0;}
+  .toc a{ color:var(--ink-muted); text-decoration:none; margin-right:16px; }
+  .toc a:hover{ color:var(--cyan); }
+
+  @media (max-width:640px){
+    .infogrid, .row2, .row3, .phase-grid{ grid-template-columns:1fr; }
+    h1.title{ font-size:25px; }
+    .footerbar{ flex-direction:column; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav style="position:fixed; top:0; left:0; right:0; background:var(--bg-panel-2); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; z-index:100; flex-wrap:wrap;">
+    <a href="https://admweb.com.ar/silicon/semana7/lectura/index.html" style="color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12px;">📖 Lectura</a>
+    <div style="color:var(--ink); font-weight:600; font-size:12.5px; font-family:var(--font-mono); letter-spacing:.04em;">📝 Enunciado y entrega · Plan de conexión MCP — Semana 7</div>
+    <a href="https://admweb.com.ar/silicon/semana7/presentacion/index.html" style="color:var(--cyan); text-decoration:none; font-family:var(--font-mono); font-size:12px;">▶ Presentación</a>
+</nav>
+
+<div style="position:fixed; top:53px; left:0; right:0; background:rgba(232,163,61,0.10); border-bottom:1px solid var(--line); padding:8px 24px; text-align:center; z-index:99;">
+  <a href="https://admweb.com.ar/silicon/semana7/actividad/#plan" style="color:var(--amber); text-decoration:none; font-family:var(--font-mono); font-size:12px; letter-spacing:.03em;">↓ Armá tu plan de conexión MCP acá mismo (sección 05)</a>
+</div>
+
+<div class="wrap">
+
+  <div class="eyebrow"><span class="dash"></span>TRAYECTO · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA</div>
+
+  <h1 class="title">Tu <span class="accent">plan de conexión MCP</span></h1>
+  <p class="subtitle">Semana 7 · Protocolo MCP. Vas a conectar tu App de Comentarios a una base de datos real — Supabase o MySQL — mediante un servidor MCP, leer el esquema, mapearlo contra tu spec y dejar registro del proceso y de la seguridad. La entrega es el plan de conexión: cómo la conectaste, con qué permisos y qué brechas encontraste.</p>
+
+  <div class="infogrid">
+    <div class="infocard"><div class="k">Qué vas a producir</div><div class="v">El plan de conexión MCP: base y transporte elegidos, configuración del servidor, reglas de seguridad y el mapeo spec↔esquema con las brechas detectadas.</div></div>
+    <div class="infocard"><div class="k">Formato de entrega</div><div class="v">Un documento Markdown (<code>.md</code>) generado desde este formulario, guardado en el servidor y descargado a tu máquina.</div></div>
+    <div class="infocard"><div class="k">Tiempo estimado</div><div class="v">55 minutos en total. Individual o en parejas. Se corre contra tu propia App de Comentarios.</div></div>
+    <div class="infocard"><div class="k">Requisito previo</div><div class="v">Tu <code>requirements.md</code> y <code>design.md</code>, tu <code>AGENTS.md</code>, y una base disponible: MySQL local o un proyecto de Supabase.</div></div>
+  </div>
+
+  <p class="toc" style="margin-top:20px;">
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#que">01 · Qué vas a hacer</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#entregar">02 · Qué entregar</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#tutorial">03 · Tutorial</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#datos">04 · Datos</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#plan">05 · El plan de conexión</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#cierre">06 · Cierre</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#checklist">07 · Checklist</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#preview">08 · Vista previa</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#desafio">09 · Desafío extra</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#material">10 · Relación con la clase</a>
+    <a href="https://admweb.com.ar/silicon/semana7/actividad/#cierre-final">11 · Cierre final</a>
+  </p>
+
+  <h2 class="sec" id="que"><span class="n">01</span>Qué vas a hacer</h2>
+  <p class="desc">Vas a conectar tu App de Comentarios a una base de datos real a través de un servidor MCP, y a usar ese acceso para <strong>mapear tu spec contra el esquema real</strong>. Concretamente: elegir la base (Supabase o MySQL), registrar el servidor MCP en el Host (OpenCode), exponer el esquema, listar las tablas y columnas existentes, y detectar las <strong>brechas</strong> entre lo que la spec pide y lo que la base soporta hoy.</p>
+  <p class="desc">Lo importante no es que la conexión quede "prolija": es que quede <strong>documentada y segura</strong>. Una conexión sin registro de permisos es una deuda de seguridad; el plan es lo que la vuelve auditable.</p>
+
+  <div class="step">
+    <h3><span class="t">OBJETIVO 1</span>Un servidor MCP registrado en el Host</h3>
+    <p>Instalá y registrá el servidor MCP de tu base (MySQL por <code>stdio</code> o Postgres/Supabase por HTTP). El agente debe poder consultar el esquema desde el Host.</p>
+    <p class="verif">Verificable cuando: el agente puede listar tus tablas reales sin que vos se las pegues por chat.</p>
+  </div>
+  <div class="step">
+    <h3><span class="t">OBJETIVO 2</span>Seguridad declarada y aplicada</h3>
+    <p>Definí el usuario de la base, sus permisos, dónde viven las credenciales y si habrá aprobación humana para escrituras. Nada de superusuarios, nada de credenciales en el repo, nada de producción con datos reales.</p>
+    <p class="verif">Verificable cuando: podés responder con un sí/no dónde está el token y qué puede escribir el agente.</p>
+  </div>
+  <div class="step">
+    <h3><span class="t">OBJETIVO 3</span>El mapeo spec↔esquema con sus brechas</h3>
+    <p>Por cada requisito de tu spec (por ejemplo F-RES-001), registrá qué soporta el esquema real y qué falta: una columna, una tabla, una validación. Al menos una brecha bien documentada.</p>
+    <p class="verif">Verificable cuando: cada brecha tiene el requisito de origen, el estado en el esquema y una acción propuesta.</p>
+  </div>
+
+  <h2 class="sec" id="entregar"><span class="n">02</span>Qué entregar</h2>
+  <p class="desc">Un único documento Markdown con esta estructura. El formulario de la sección 05 lo genera solo a partir de lo que cargues.</p>
+
+  <div class="codeblock"><span class="h"># Plan de conexión MCP — App de Comentarios</span>
+
+<span class="p">## 1. Conexión</span>                <span class="c">← base, host, transporte, comando y config del servidor MCP</span>
+<span class="p">## 2. Seguridad</span>               <span class="c">← usuario, permisos, ubicación de credenciales, aprobación de escrituras</span>
+<span class="p">## 3. Mapeo spec ↔ esquema</span>   <span class="c">← una entrada por brecha detectada</span>
+<span class="p">## 4. Cierre</span>                  <span class="c">← total de brechas + síntesis del proceso</span></div>
+
+  <div class="note info"><strong>Lo que NO va en la entrega:</strong> capturas de datos reales de personas, ni tu contraseña o token. El plan describe <em>dónde</em> viven las credenciales, no cuáles son. Si algo es sensible, escribí la ruta de la variable de entorno, no su valor.</div>
+
+  <h2 class="sec" id="tutorial"><span class="n">03</span>Tutorial paso a paso</h2>
+
+  <div class="step">
+    <h3><span class="t">PASO 1</span>Elegí la base y preparala <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 5 min</span></h3>
+    <p>Si vas por MySQL local, asegurate de que el servicio esté corriendo en XAMPP y de tener una base para la App. Si vas por Supabase, creá o abrí el proyecto y tené el token de acceso a mano (sin pegarlo en el repo).</p>
+    <ul>
+      <li><code>requirements.md</code> — de acá salen los requisitos a mapear.</li>
+      <li><code>design.md</code> — el modelo que esperabas tener en la base.</li>
+      <li><code>AGENTS.md</code> — donde vas a sumar las reglas de seguridad de hoy.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="t">PASO 2</span>Instalá y registrá el servidor MCP <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 12 min</span></h3>
+    <p>Instalá el servidor correspondiente y registralo en la configuración del Host (OpenCode). Para MySQL local el transporte es <code>stdio</code>; para Supabase es HTTP con token.</p>
+    <div class="codeblock"><span class="c">// ejemplo de intención — adaptá los nombres a tu servidor y a tu entorno</span>
+<span class="p">Quiero agregar un servidor MCP a mi configuración de <span class="g">OpenCode</span> que exponga</span>
+<span class="p">mi base <span class="g">MySQL local</span> (XAMPP), en modo <span class="h">solo lectura</span> sobre la tabla de comentarios.</span>
+<span class="p">Mostrame el bloque de configuración <span class="h">antes de guardarlo</span> y explicá dónde van las credenciales.</span></div>
+    <p>Anotá el comando y el archivo de configuración en la sección 05.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="t">PASO 3</span>Verificá que el agente lee el esquema <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 5 min</span></h3>
+    <p>Pedile al agente que liste las tablas y las columnas de la base <strong>usando el servidor MCP</strong>, sin que vos le pegues el esquema. Si puede, la conexión está viva.</p>
+    <p class="verif">Verificable cuando: la lista de tablas que devuelve el agente coincide con lo que ves en tu gestor de base.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="t">PASO 4</span>Definí la seguridad <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 6 min</span></h3>
+    <p>Antes de seguir, dejá escrito: usuario de la base, permisos que le diste, dónde viven las credenciales y si el agente va a necesitar aprobación humana para escribir. Sumá esas reglas a tu <code>AGENTS.md</code>.</p>
+    <p class="verif">Verificable cuando: la ubicación de las credenciales es variable de entorno o config del Host — nunca el repositorio.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="t">PASO 5</span>Mapeá la spec contra el esquema <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 15 min</span></h3>
+    <p>Tomá cada requisito de tu spec y comparalo con el esquema real. Por cada diferencia, agregá una tarjeta con el botón <strong>+ Agregar brecha</strong>: qué pide la spec, qué hay en la base y qué acción proponés.</p>
+    <p>Ejemplo: la spec pide asociar una respuesta a su comentario padre; en la base no existe <code>padre_id</code>. Esa es una brecha de tipo "columna faltante".</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="t">PASO 6</span>Cierre y síntesis <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 7 min</span></h3>
+    <p>Escribí cuántas brechas encontraste, cómo cerró la conexión y una síntesis: ¿qué te aportó conectar el esquema <em>antes</em> de planificar? Comparalo con planificar "a ciegas".</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="t">PASO 7</span>Checklist y guardado <span style="color:var(--ink-faint); font-weight:400; font-size:12px; font-family:var(--font-mono);">· 5 min</span></h3>
+    <p>Mirá el checklist de la sección 07, ajustá lo que falte y enviá tu trabajo para corrección. Después descargá tu <code>.md</code>: el envío es la entrega, la descarga es tu copia.</p>
+  </div>
+
+  <h2 class="sec" id="datos"><span class="n">04</span>Datos de la entrega</h2>
+  <p class="desc">Estos datos se agregan al encabezado del documento cuando guardás. No hace falta que los repitas dentro del plan.</p>
+
+  <div class="field-block">
+    <label for="f_nombre">Nombre y apellido</label>
+    <input type="text" id="f_nombre" placeholder="Ej: Juan Pérez" autocomplete="name">
+  </div>
+
+  <div class="row2">
+    <div class="field-block">
+      <label for="f_fecha">Fecha</label>
+      <input type="date" id="f_fecha">
+    </div>
+    <div class="field-block">
+      <label for="f_herramienta">Host usado</label>
+      <select id="f_herramienta">
+        <option value="OpenCode">OpenCode</option>
+        <option value="Cursor">Cursor</option>
+        <option value="Otra">Otra (anotala en el plan)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-block">
+    <label for="f_ref">Ruta de tu spec en el repositorio <span style="color:var(--ink-faint); font-weight:400; text-transform:none;">(opcional)</span></label>
+    <input type="text" id="f_ref" placeholder="Ej: specs/001-publicar-comentarios/">
+  </div>
+
+  <h2 class="sec" id="plan"><span class="n">05</span>El plan de conexión MCP</h2>
+  <p class="desc">Primero describís la conexión y la seguridad; después, cada tarjeta es <strong>una brecha entre la spec y el esquema</strong>. Si dos requisitos chocan con el mismo punto de la base, podés agruparlos, pero conviene una tarjeta por brecha.</p>
+
+  <h2 class="sec sub" id="conexion">5.1 · La conexión</h2>
+  <div class="row3">
+    <div class="field-block">
+      <label for="f_base">Base de datos elegida</label>
+      <select id="f_base">
+        <option value="">Elegí…</option>
+        <option value="Supabase (Postgres, nube)">Supabase (Postgres, nube)</option>
+        <option value="MySQL local (XAMPP)">MySQL local (XAMPP)</option>
+        <option value="Postgres local">Postgres local</option>
+        <option value="Otra">Otra</option>
+      </select>
+    </div>
+    <div class="field-block">
+      <label for="f_transporte">Transporte</label>
+      <select id="f_transporte">
+        <option value="">Elegí…</option>
+        <option value="stdio (proceso local)">stdio (proceso local)</option>
+        <option value="HTTP / SSE (servidor remoto)">HTTP / SSE (servidor remoto)</option>
+      </select>
+    </div>
+    <div class="field-block">
+      <label for="f_nombrebase">Nombre de la base / proyecto</label>
+      <input type="text" id="f_nombrebase" placeholder="Ej: app_comentarios">
+    </div>
+  </div>
+  <div class="field-block">
+    <label for="f_comando">Comando o URL del servidor MCP (sin credenciales)</label>
+    <input type="text" id="f_comando" placeholder="Ej: npx -y @modelcontextprotocol/server-mysql ...  ·  o  ·  https://mcp.supabase.com/...">
+  </div>
+  <div class="field-block">
+    <label for="f_config">Archivo de configuración del Host donde se registró</label>
+    <input type="text" id="f_config" placeholder="Ej: opencode.json (bloque mcp) — o la ruta de config del Host">
+  </div>
+
+  <h2 class="sec sub" id="seguridad">5.2 · La seguridad</h2>
+  <div class="row2">
+    <div class="field-block">
+      <label for="f_usuario">Usuario de base de datos (rol)</label>
+      <input type="text" id="f_usuario" placeholder="Ej: comentarios_lectura (solo SELECT sobre la tabla de comentarios)">
+    </div>
+    <div class="field-block">
+      <label for="f_permisos">Permisos otorgados</label>
+      <select id="f_permisos">
+        <option value="">Elegí…</option>
+        <option value="Solo lectura (SELECT)">Solo lectura (SELECT)</option>
+        <option value="Lectura y escritura acotada a tablas del proyecto">Lectura y escritura acotada a tablas del proyecto</option>
+        <option value="Permisos totales (justificar por qué)">Permisos totales (justificar por qué)</option>
+      </select>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field-block">
+      <label for="f_creds">¿Dónde viven las credenciales?</label>
+      <select id="f_creds">
+        <option value="">Elegí…</option>
+        <option value="Variables de entorno (.env fuera del repositorio)">Variables de entorno (.env fuera del repositorio)</option>
+        <option value="Config del Host (archivo no versionado)">Config del Host (archivo no versionado)</option>
+        <option value="En el repositorio (⚠ NO recomendado)">En el repositorio (⚠ NO recomendado)</option>
+      </select>
+    </div>
+    <div class="field-block">
+      <label for="f_aprobacion">¿Escrituras con aprobación humana?</label>
+      <select id="f_aprobacion">
+        <option value="">Elegí…</option>
+        <option value="Sí: el agente propone y una persona confirma antes de escribir">Sí: el agente propone y una persona confirma antes de escribir</option>
+        <option value="No: el servidor es solo lectura, no hay escrituras">No: el servidor es solo lectura, no hay escrituras</option>
+        <option value="No: el agente puede escribir sin confirmación (⚠ justificar)">No: el agente puede escribir sin confirmación (⚠ justificar)</option>
+      </select>
+    </div>
+  </div>
+  <div class="field-block">
+    <label for="f_alcance">Alcance del servidor: ¿qué tablas exponés?</label>
+    <input type="text" id="f_alcance" placeholder="Ej: solo la tabla 'comentarios' y 'respuestas' — no el resto de la base">
+  </div>
+
+  <h2 class="sec sub" id="brechas">5.3 · Mapeo spec ↔ esquema</h2>
+  <div id="gapList"><div class="gap-card" data-gap="1"><div class="gap-head"><span class="gap-num">Brecha 1</span><button type="button" class="row-remove" title="Quitar brecha">✕</button></div><div class="phase-grid"><div class="phase-block"><span class="pl">01 · Requisito de la spec</span><textarea class="gp-req" placeholder="¿Qué pide la spec? Citá el id (ej: F-RES-001/CA-1) y el texto."></textarea></div><div class="phase-block"><span class="pl">02 · Estado en el esquema real</span><textarea class="gp-esquema" placeholder="¿Qué hay hoy en la base? Tabla y columnas. Qué falta o difiere."></textarea></div><div class="phase-block"><span class="pl">03 · Tipo de brecha</span><select class="gp-tipo"><option value="">Elegí…</option><option value="Columna faltante">Columna faltante</option><option value="Tabla/relación faltante">Tabla/relación faltante</option><option value="Tipo de dato distinto">Tipo de dato distinto</option><option value="Validación faltante">Validación faltante</option><option value="Sin brecha (ya soportado)">Sin brecha (ya soportado)</option></select><div class="eval-result"><select class="gp-estado"><option value="">Estado…</option><option value="Bloquea la funcionalidad">Bloquea la funcionalidad</option><option value="Requiere ajuste">Requiere ajuste</option><option value="No bloquea">No bloquea</option></select></div></div><div class="phase-block"><span class="pl">04 · Acción propuesta</span><textarea class="gp-accion" placeholder="¿Qué harías para cerrar la brecha? Una migración, una columna nueva, una validación…"></textarea></div></div></div></div>
+  <button type="button" class="btn-add" id="addGap">+ Agregar brecha</button>
+
+  <h2 class="sec" id="cierre"><span class="n">06</span>Cierre y síntesis</h2>
+  <p class="desc">Compará planificar con el esquema a la vista contra planificar "a ciegas".</p>
+
+  <div class="row2">
+    <div class="field-block">
+      <label for="f_totalbrechas">¿Cuántas brechas encontraste entre la spec y el esquema?</label>
+      <input type="text" id="f_totalbrechas" placeholder="Ej: 3">
+    </div>
+    <div class="field-block">
+      <label for="f_concluyo">¿Cómo cerró la conexión?</label>
+      <select id="f_concluyo">
+        <option value="">Elegí…</option>
+        <option value="Conexión activa y esquema leído por el agente">Conexión activa y esquema leído por el agente</option>
+        <option value="Conexión parcial: falta resolver permisos o transporte">Conexión parcial: falta resolver permisos o transporte</option>
+        <option value="No se pudo conectar: queda documentado el bloqueo">No se pudo conectar: queda documentado el bloqueo</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-block">
+    <label for="f_sintesis">Síntesis final: ¿qué te aportó leer el esquema real antes de planificar? ¿Qué brecha te habría sorprendido en producción si no la veías ahora?</label>
+    <textarea id="f_sintesis" style="min-height:130px;"></textarea>
+  </div>
+
+  <h2 class="sec sub" id="checklist"><div class="row no"><span class="mark">✕</span><span>Pusiste tu nombre y apellido<span class="hint">Completá tu nombre en la sección 04 antes de enviar.</span></span></div><div class="row no"><span class="mark">✕</span><span>Declaraste la base elegida y el transporte<span class="hint">Elegí la base (Supabase o MySQL) y el transporte (stdio u HTTP).</span></span></div><div class="row no"><span class="mark">✕</span><span>Anotaste el comando/URL del servidor MCP y el archivo de config<span class="hint">Registrá cómo arranca el servidor y en qué archivo del Host lo declaraste.</span></span></div><div class="row no"><span class="mark">✕</span><span>Las credenciales viven fuera del repositorio (env o config del Host)<span class="hint">Elegí dónde viven las credenciales: variables de entorno o config no versionada.</span></span></div><div class="row no"><span class="mark">✕</span><span>El usuario tiene permisos mínimos (solo lectura o escritura acotada)<span class="hint">Un usuario con permisos totales para "que funcione rápido" es el error más caro de la semana.</span></span></div><div class="row no"><span class="mark">✕</span><span>Las escrituras requieren aprobación humana — o el servidor es solo lectura<span class="hint">Definí la política de escrituras: aprobación humana, o servidor de solo lectura.</span></span></div><div class="row no"><span class="mark">✕</span><span>Acotaste el alcance del servidor (tablas expuestas)<span class="hint">Limitá el servidor a las tablas necesarias, no a toda la base.</span></span></div><div class="row ok"><span class="mark">✓</span><span>Registraste al menos una brecha spec↔esquema — hay 1</span></div><div class="row no"><span class="mark">✕</span><span>Al menos una brecha cita un requisito de la spec por su id (EARS)<span class="hint">Citá el requisito exacto (F-RES-001 / RNF-xx / "CUANDO… DEBERÁ…").</span></span></div><div class="row no"><span class="mark">✕</span><span>Cada brecha tiene el requisito de origen escrito (0/1)<span class="hint">Completá el requisito de todas las tarjetas.</span></span></div><div class="row no"><span class="mark">✕</span><span>Cada brecha describe el estado en el esquema real (0/1)<span class="hint">Describí qué hay hoy en la base: tabla y columnas.</span></span></div><div class="row no"><span class="mark">✕</span><span>Cada brecha tiene tipo y estado marcados (0/1)<span class="hint">Elegí el tipo de brecha y su estado (bloquea / requiere ajuste / no bloquea) en cada tarjeta.</span></span></div><div class="row no"><span class="mark">✕</span><span>Cada brecha tiene una acción propuesta (0/1)<span class="hint">Sin acción propuesta, la brecha no se puede cerrar en el próximo plan.</span></span></div><div class="row no"><span class="mark">✕</span><span>Anotaste el total de brechas encontradas<span class="hint">Poné el número en la sección 06.</span></span></div><div class="row no"><span class="mark">✕</span><span>La síntesis tiene profundidad suficiente (0 palabras, mínimo 30)<span class="hint">Faltan 30 palabras. Nombrá qué te aportó leer el esquema real.</span></span></div><div class="row no"><span class="mark">✕</span><span>La síntesis contrasta con planificar "a ciegas"<span class="hint">Nombrá qué brecha te habría sorprendido en producción si no la veías ahora.</span></span></div></h2>
+  <div class="scorebar" id="scoreBar" style="color: var(--ink-faint);"><b>1/16</b> requisitos del enunciado cumplidos.</div>
+  <div class="checklist" id="checklist"></div>
+
+  <h2 class="sec sub" id="preview"><span class="n">08</span>Vista previa del documento</h2>
+  <button type="button" class="btn" id="previewBtn">Generar vista previa</button>
+  <pre class="preview-box" id="previewBox" style="display:none;"></pre>
+
+  <h2 class="sec sub" id="desafio"><span class="n">09</span>Desafío extra <span class="timing">· opcional</span></h2>
+  <div class="step">
+    <p>Si terminaste antes, elegí una y anotala en tu síntesis:</p>
+    <ul>
+      <li><strong>Segundo transporte.</strong> Si conectaste MySQL por <code>stdio</code>, intentá además un servidor por HTTP (o al revés) y compará qué cambia: autenticación, red, puntos de falla.</li>
+      <li><strong>Prueba de permisos negada.</strong> Pedile al agente una escritura que tu usuario no debería poder hacer y comprobá que la base la rechaza. Documentá el error: es la prueba de que el permiso mínimo funciona.</li>
+    </ul>
+    <p class="verif">Verificable cuando: la comparación (o el error de permiso denegado) está escrita con datos.</p>
+  </div>
+
+  <h2 class="sec sub" id="material"><span class="n">10</span>Relación con el material de la clase</h2>
+  <p class="desc">Cada parte de tu plan se apoya en un tramo de la lectura. Si algo no te cierra, volvé a ese lugar antes de escribir.</p>
+  <div class="codeblock"><span class="p">Tu conexión (base, host, transporte)</span>   → lectura #3 y #5 · <span class="c">presentación #slide-5 y #slide-7</span>
+<span class="p">La seguridad (permiso mínimo)</span>          → lectura #9     · <span class="c">presentación #slide-12</span>
+<span class="p">El mapeo spec ↔ esquema</span>              → lectura #7     · <span class="c">presentación #slide-10</span>
+<span class="p">Tu elección Supabase vs. MySQL</span>         → lectura #8     · <span class="c">presentación #slide-11</span>
+<span class="p">Tu contraste con planificar a ciegas</span>     → lectura #13    · <span class="c">presentación #slide-15</span></div>
+
+  <h2 class="sec sub" id="cierre-final"><span class="n">11</span>Cierre</h2>
+  <p class="desc">Enviá tu trabajo para corrección y descargá tu <code>.md</code>. Los dos: el envío es la entrega, la descarga es tu copia de trabajo.</p>
+  <div class="note good"><strong>Qué queda de esta semana para las siguientes:</strong> una base real conectada y un registro de con quién y con qué permisos. En la Semana 8 el agente recibe capacidades especializadas para trabajar sobre esos datos; en la 11, las reglas de seguridad de hoy se formalizan como approval gates del pipeline.</div>
+
+  <h2 class="sec sub"><span class="n">-</span>Resto de los materiales</h2>
+  <div>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana7/lectura/index.html">📖 Material de lectura</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana7/presentacion/index.html">▶ Presentación de la clase</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana7/Semana7_Material_de_Lectura.docx">📄 Lectura en .docx</a>
+    <a class="linkcard" href="https://admweb.com.ar/silicon/semana7/Material_para_estudiantes_Semana7.md">🗒 Guía del estudiante</a>
+  </div>
+  <div style="margin-top:6px;">
+    <div class="video-chip">Concepto · <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Documentación oficial de MCP</a> (arquitectura, primitivas y transportes)</div>
+    <div class="video-chip">Herramienta · <a href="https://modelcontextprotocol.io/examples" target="_blank" rel="noopener">Servidores MCP de ejemplo</a> (Postgres/Supabase por HTTP, MySQL por stdio)</div>
+  </div>
+  <div class="note info" style="margin-top:14px;"><strong>Gestión del cursado:</strong> el material y la entrega viven en <strong>RedCoatic</strong>; las consultas, en el <strong>Discord</strong> del trayecto. El calendario de entregas, la asistencia y la información de pago se publican en RedCoatic.</div>
+
+</div>
+
+<div class="footerbar">
+  <span class="status" id="statusMsg">Armá tu plan de conexión y enviá tu trabajo para corrección.</span>
+  <button class="btn primary" id="saveBtn">📤 Enviar mi trabajo para corrección</button>
+  <button class="btn" id="dlMdBtn">↓ Descargar .md</button>
+  <button class="btn" id="dlTxtBtn">↓ Descargar .txt</button>
+  <button class="btn" id="clearBtn">Limpiar</button>
+</div>
+
+<script>
+  var LS_KEY = 'silicon.semana7.conexion.v1';
+  var gapCount = 0;
+
+  var el = {
+    nombre:      document.getElementById('f_nombre'),
+    fecha:       document.getElementById('f_fecha'),
+    herramienta: document.getElementById('f_herramienta'),
+    ref:         document.getElementById('f_ref'),
+    base:        document.getElementById('f_base'),
+    transporte:  document.getElementById('f_transporte'),
+    nombrebase:  document.getElementById('f_nombrebase'),
+    comando:     document.getElementById('f_comando'),
+    config:      document.getElementById('f_config'),
+    usuario:     document.getElementById('f_usuario'),
+    permisos:    document.getElementById('f_permisos'),
+    creds:       document.getElementById('f_creds'),
+    aprobacion:  document.getElementById('f_aprobacion'),
+    alcance:     document.getElementById('f_alcance'),
+    totalbrechas: document.getElementById('f_totalbrechas'),
+    concluyo:    document.getElementById('f_concluyo'),
+    sintesis:    document.getElementById('f_sintesis'),
+    gapList:     document.getElementById('gapList'),
+    checklist:   document.getElementById('checklist'),
+    scoreBar:    document.getElementById('scoreBar'),
+    status:      document.getElementById('statusMsg'),
+    preview:     document.getElementById('previewBox')
+  };
+
+  function setStatus(txt, kind){
+    el.status.textContent = txt;
+    el.status.classList.remove('ok', 'err');
+    if(kind) el.status.classList.add(kind);
+  }
+
+  function slugNombre(){
+    var n = el.nombre.value.trim();
+    if(!n) return 'estudiante';
+    return n.replace(/\s+/g, '_');
+  }
+
+  // ---------- Tarjetas de brecha ----------
+  function addGap(prefill){
+    gapCount++;
+    var n = gapCount;
+    var card = document.createElement('div');
+    card.className = 'gap-card';
+    card.dataset.gap = n;
+    card.innerHTML =
+      '<div class="gap-head">' +
+        '<span class="gap-num">Brecha ' + n + '</span>' +
+        '<button type="button" class="row-remove" title="Quitar brecha">✕</button>' +
+      '</div>' +
+      '<div class="phase-grid">' +
+        '<div class="phase-block">' +
+          '<span class="pl">01 · Requisito de la spec</span>' +
+          '<textarea class="gp-req" placeholder="¿Qué pide la spec? Citá el id (ej: F-RES-001/CA-1) y el texto."></textarea>' +
+        '</div>' +
+        '<div class="phase-block">' +
+          '<span class="pl">02 · Estado en el esquema real</span>' +
+          '<textarea class="gp-esquema" placeholder="¿Qué hay hoy en la base? Tabla y columnas. Qué falta o difiere."></textarea>' +
+        '</div>' +
+        '<div class="phase-block">' +
+          '<span class="pl">03 · Tipo de brecha</span>' +
+          '<select class="gp-tipo">' +
+            '<option value="">Elegí…</option>' +
+            '<option value="Columna faltante">Columna faltante</option>' +
+            '<option value="Tabla/relación faltante">Tabla/relación faltante</option>' +
+            '<option value="Tipo de dato distinto">Tipo de dato distinto</option>' +
+            '<option value="Validación faltante">Validación faltante</option>' +
+            '<option value="Sin brecha (ya soportado)">Sin brecha (ya soportado)</option>' +
+          '</select>' +
+          '<div class="eval-result">' +
+            '<select class="gp-estado">' +
+              '<option value="">Estado…</option>' +
+              '<option value="Bloquea la funcionalidad">Bloquea la funcionalidad</option>' +
+              '<option value="Requiere ajuste">Requiere ajuste</option>' +
+              '<option value="No bloquea">No bloquea</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+        '<div class="phase-block">' +
+          '<span class="pl">04 · Acción propuesta</span>' +
+          '<textarea class="gp-accion" placeholder="¿Qué harías para cerrar la brecha? Una migración, una columna nueva, una validación…"></textarea>' +
+        '</div>' +
+      '</div>';
+    card.querySelector('.row-remove').addEventListener('click', function(){
+      card.remove();
+      renumerarYRefrescar();
+    });
+    el.gapList.appendChild(card);
+    if(prefill){
+      card.querySelector('.gp-req').value = prefill.req || '';
+      card.querySelector('.gp-esquema').value = prefill.esquema || '';
+      card.querySelector('.gp-tipo').value = prefill.tipo || '';
+      card.querySelector('.gp-estado').value = prefill.estado || '';
+      card.querySelector('.gp-accion').value = prefill.accion || '';
+    }
+    card.querySelectorAll('textarea, select').forEach(function(c){ c.addEventListener('input', onEdit); });
+    return card;
+  }
+
+  function agregarVacia(){ addGap(); refrescar(); }
+
+  function renumerarYRefrescar(){
+    var cards = el.gapList.querySelectorAll('.gap-card');
+    cards.forEach(function(c, i){
+      c.dataset.gap = i + 1;
+      c.querySelector('.gap-num').textContent = 'Brecha ' + (i + 1);
+    });
+    gapCount = cards.length;
+    refrescar();
+  }
+
+  function collectBrechas(){
+    return Array.prototype.map.call(el.gapList.querySelectorAll('.gap-card'), function(card, i){
+      return {
+        n: i + 1,
+        req: card.querySelector('.gp-req').value.trim(),
+        esquema: card.querySelector('.gp-esquema').value.trim(),
+        tipo: card.querySelector('.gp-tipo').value,
+        estado: card.querySelector('.gp-estado').value,
+        accion: card.querySelector('.gp-accion').value.trim()
+      };
+    });
+  }
+
+  // ---------- Documento ----------
+  function buildDoc(){
+    var line = '='.repeat(72);
+    var sep = '-'.repeat(72);
+    var out = '';
+    out += line + '\n';
+    out += 'TRAYECTO ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA\n';
+    out += 'ACTIVIDAD · SEMANA 7 — Plan de conexión MCP\n';
+    out += line + '\n\n';
+    out += '> Alumno: ' + (el.nombre.value.trim() || '(sin completar)') + '\n';
+    out += '> Fecha: ' + (el.fecha.value || '(sin completar)') +
+           ' · Host: ' + (el.herramienta.value || '(sin completar)') + '\n';
+    if(el.ref.value.trim()) out += '> Spec de referencia: ' + el.ref.value.trim() + '\n';
+    out += '\n';
+
+    out += sep + '\n1. CONEXIÓN\n' + sep + '\n\n';
+    out += 'Base de datos: ' + (el.base.value || '(sin completar)') + '\n';
+    out += 'Nombre de la base / proyecto: ' + (el.nombrebase.value.trim() || '(sin completar)') + '\n';
+    out += 'Transporte: ' + (el.transporte.value || '(sin completar)') + '\n';
+    out += 'Comando / URL del servidor MCP: ' + (el.comando.value.trim() || '(sin completar)') + '\n';
+    out += 'Archivo de configuración del Host: ' + (el.config.value.trim() || '(sin completar)') + '\n\n';
+
+    out += sep + '\n2. SEGURIDAD\n' + sep + '\n\n';
+    out += 'Usuario (rol) de base de datos: ' + (el.usuario.value.trim() || '(sin completar)') + '\n';
+    out += 'Permisos otorgados: ' + (el.permisos.value || '(sin completar)') + '\n';
+    out += 'Ubicación de las credenciales: ' + (el.creds.value || '(sin completar)') + '\n';
+    out += 'Escrituras con aprobación humana: ' + (el.aprobacion.value || '(sin completar)') + '\n';
+    out += 'Alcance (tablas expuestas): ' + (el.alcance.value.trim() || '(sin completar)') + '\n\n';
+
+    out += sep + '\n3. MAPEO SPEC ↔ ESQUEMA\n' + sep + '\n\n';
+    var brechas = collectBrechas();
+    if(brechas.length){
+      brechas.forEach(function(b){
+        out += 'BRECHA ' + b.n + '\n';
+        out += '  01. Requisito de la spec: ' + (b.req || '(sin completar)') + '\n';
+        out += '  02. Estado en el esquema real: ' + (b.esquema || '(sin completar)') + '\n';
+        out += '  03. Tipo de brecha: ' + (b.tipo || '(sin completar)') +
+               ' · Estado: ' + (b.estado || '(sin completar)') + '\n';
+        out += '  04. Acción propuesta: ' + (b.accion || '(sin completar)') + '\n\n';
+      });
+    } else {
+      out += '(sin brechas registradas)\n\n';
+    }
+
+    out += sep + '\n4. CIERRE\n' + sep + '\n\n';
+    out += 'Total de brechas: ' + (el.totalbrechas.value.trim() || '(sin completar)') + '\n';
+    out += 'Cómo cerró la conexión: ' + (el.concluyo.value || '(sin completar)') + '\n\n';
+    out += 'Síntesis final:\n> ' + (el.sintesis.value.trim() || '(sin completar)').replace(/\n/g, '\n> ') + '\n\n';
+
+    out += line + '\n';
+    out += 'Generado el ' + new Date().toLocaleString('es-AR') + '\n';
+    return out;
+  }
+
+  // ---------- Checklist ----------
+  var REQ_ID = /RN-\d+|RF-\d+|F-[A-Z]{2,}-\d+|RNF-\d+|CUANDO[\s\S]{0,80}DEBER[ÁA]/i;
+
+  function sinPlaceholder(v){ return v && v.trim() !== ''; }
+  function palabras(txt){ return txt && txt.trim() ? txt.trim().split(/\s+/).length : 0; }
+
+  function analizar(){
+    var brechas = collectBrechas();
+    var conReq    = brechas.filter(function(b){ return sinPlaceholder(b.req); }).length;
+    var conEsq    = brechas.filter(function(b){ return sinPlaceholder(b.esquema); }).length;
+    var conTipo   = brechas.filter(function(b){ return b.tipo && b.estado; }).length;
+    var conAccion = brechas.filter(function(b){ return sinPlaceholder(b.accion); }).length;
+
+    var credsOK = el.creds.value.indexOf('Variables de entorno') === 0 || el.creds.value.indexOf('Config del Host') === 0;
+    var credsMal = el.creds.value.indexOf('repositorio') !== -1;
+    var permisoOK = el.permisos.value.indexOf('Solo lectura') === 0 || el.permisos.value.indexOf('acotada') === 0;
+    var aprobOK = el.aprobacion.value.indexOf('Sí') === 0 || el.aprobacion.value.indexOf('solo lectura') !== -1;
+    var reqOK = brechas.some(function(b){ return REQ_ID.test(b.req); });
+    var contraste = /ciegas|sin (leer|conectar)|antes|anticip|producci[oó]n|descubr|no la v[ií]a|sorpresa/i.test(el.sintesis.value);
+    var palabrasSintesis = palabras(el.sintesis.value);
+
+    return [
+      { ok: sinPlaceholder(el.nombre.value), txt: 'Pusiste tu nombre y apellido',
+        hint: sinPlaceholder(el.nombre.value) ? '' : 'Completá tu nombre en la sección 04 antes de enviar.' },
+      { ok: sinPlaceholder(el.base.value) && sinPlaceholder(el.transporte.value),
+        txt: 'Declaraste la base elegida y el transporte',
+        hint: (sinPlaceholder(el.base.value) && sinPlaceholder(el.transporte.value)) ? '' : 'Elegí la base (Supabase o MySQL) y el transporte (stdio u HTTP).' },
+      { ok: sinPlaceholder(el.comando.value) && sinPlaceholder(el.config.value),
+        txt: 'Anotaste el comando/URL del servidor MCP y el archivo de config',
+        hint: (sinPlaceholder(el.comando.value) && sinPlaceholder(el.config.value)) ? '' : 'Registrá cómo arranca el servidor y en qué archivo del Host lo declaraste.' },
+      { ok: credsOK, txt: 'Las credenciales viven fuera del repositorio (env o config del Host)',
+        hint: credsMal ? '⚠ Nunca guardes el token o la contraseña en el repositorio. Movelas a variables de entorno.' : (credsOK ? '' : 'Elegí dónde viven las credenciales: variables de entorno o config no versionada.') },
+      { ok: permisoOK, txt: 'El usuario tiene permisos mínimos (solo lectura o escritura acotada)',
+        hint: permisoOK ? '' : 'Un usuario con permisos totales para "que funcione rápido" es el error más caro de la semana.' },
+      { ok: aprobOK, txt: 'Las escrituras requieren aprobación humana — o el servidor es solo lectura',
+        hint: aprobOK ? '' : 'Definí la política de escrituras: aprobación humana, o servidor de solo lectura.' },
+      { ok: sinPlaceholder(el.alcance.value), txt: 'Acotaste el alcance del servidor (tablas expuestas)',
+        hint: sinPlaceholder(el.alcance.value) ? '' : 'Limitá el servidor a las tablas necesarias, no a toda la base.' },
+      { ok: brechas.length >= 1, txt: 'Registraste al menos una brecha spec↔esquema — hay ' + brechas.length,
+        hint: brechas.length < 1 ? 'Agregá al menos una brecha: qué pide la spec y qué hay hoy en la base.' : '' },
+      { ok: reqOK, txt: 'Al menos una brecha cita un requisito de la spec por su id (EARS)',
+        hint: reqOK ? '' : 'Citá el requisito exacto (F-RES-001 / RNF-xx / "CUANDO… DEBERÁ…").' },
+      { ok: conReq === brechas.length && brechas.length > 0, txt: 'Cada brecha tiene el requisito de origen escrito (' + conReq + '/' + brechas.length + ')',
+        hint: conReq < brechas.length ? 'Completá el requisito de todas las tarjetas.' : '' },
+      { ok: conEsq === brechas.length && brechas.length > 0, txt: 'Cada brecha describe el estado en el esquema real (' + conEsq + '/' + brechas.length + ')',
+        hint: conEsq < brechas.length ? 'Describí qué hay hoy en la base: tabla y columnas.' : '' },
+      { ok: conTipo === brechas.length && brechas.length > 0, txt: 'Cada brecha tiene tipo y estado marcados (' + conTipo + '/' + brechas.length + ')',
+        hint: conTipo < brechas.length ? 'Elegí el tipo de brecha y su estado (bloquea / requiere ajuste / no bloquea) en cada tarjeta.' : '' },
+      { ok: conAccion === brechas.length && brechas.length > 0, txt: 'Cada brecha tiene una acción propuesta (' + conAccion + '/' + brechas.length + ')',
+        hint: conAccion < brechas.length ? 'Sin acción propuesta, la brecha no se puede cerrar en el próximo plan.' : '' },
+      { ok: sinPlaceholder(el.totalbrechas.value), txt: 'Anotaste el total de brechas encontradas',
+        hint: sinPlaceholder(el.totalbrechas.value) ? '' : 'Poné el número en la sección 06.' },
+      { ok: palabrasSintesis >= 30, txt: 'La síntesis tiene profundidad suficiente (' + palabrasSintesis + ' palabras, mínimo 30)',
+        hint: palabrasSintesis < 30 ? 'Faltan ' + (30 - palabrasSintesis) + ' palabras. Nombrá qué te aportó leer el esquema real.' : '' },
+      { ok: contraste, txt: 'La síntesis contrasta con planificar "a ciegas"',
+        hint: contraste ? '' : 'Nombrá qué brecha te habría sorprendido en producción si no la veías ahora.' }
+    ];
+  }
+
+  function renderChecklist(){
+    var items = analizar();
+    el.checklist.innerHTML = '';
+    items.forEach(function(it){
+      var row = document.createElement('div');
+      row.className = 'row ' + (it.ok ? 'ok' : 'no');
+      var html = '<span class="mark">' + (it.ok ? '✓' : '✕') + '</span><span>' + it.txt;
+      if(it.hint) html += '<span class="hint">' + it.hint + '</span>';
+      html += '</span>';
+      row.innerHTML = html;
+      el.checklist.appendChild(row);
+    });
+    var ok = items.filter(function(i){ return i.ok; }).length;
+    el.scoreBar.innerHTML = items.length === ok
+      ? '✓ <b>' + ok + '/' + items.length + '</b> — listo para guardar. La Semana 8 construye sobre esta conexión.'
+      : '<b>' + ok + '/' + items.length + '</b> requisitos del enunciado cumplidos.';
+    el.scoreBar.style.color = items.length === ok ? 'var(--ok)' : 'var(--ink-faint)';
+  }
+
+  // ---------- Autoguardado local ----------
+  function guardarLocal(){
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        nombre: el.nombre.value,
+        fecha: el.fecha.value,
+        herramienta: el.herramienta.value,
+        ref: el.ref.value,
+        base: el.base.value,
+        transporte: el.transporte.value,
+        nombrebase: el.nombrebase.value,
+        comando: el.comando.value,
+        config: el.config.value,
+        usuario: el.usuario.value,
+        permisos: el.permisos.value,
+        creds: el.creds.value,
+        aprobacion: el.aprobacion.value,
+        alcance: el.alcance.value,
+        totalbrechas: el.totalbrechas.value,
+        concluyo: el.concluyo.value,
+        sintesis: el.sintesis.value,
+        brechas: collectBrechas()
+      }));
+    } catch(e) { /* sin storage: no es crítico */ }
+  }
+  function leerLocal(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e) { return null; }
+  }
+
+  function refrescar(){ renderChecklist(); guardarLocal(); }
+
+  var debounce = null;
+  function onEdit(){
+    if(debounce) clearTimeout(debounce);
+    debounce = setTimeout(refrescar, 300);
+  }
+
+  [el.nombre, el.fecha, el.herramienta, el.ref, el.base, el.transporte, el.nombrebase,
+   el.comando, el.config, el.usuario, el.permisos, el.creds, el.aprobacion, el.alcance,
+   el.totalbrechas, el.concluyo, el.sintesis].forEach(function(campo){
+    campo.addEventListener('input', onEdit);
+    campo.addEventListener('change', onEdit);
+  });
+
+  // ---------- Descargas ----------
+  function nombreArchivo(ext){
+    var fecha = el.fecha.value || new Date().toISOString().slice(0,10);
+    return 'plan_conexion_mcp_semana7_' + slugNombre() + '_' + fecha.replace(/-/g,'') + '.' + ext;
+  }
+
+  function descargar(ext){
+    var txt = buildDoc();
+    // El BOM evita que el Bloc de notas de Windows abra el archivo como ANSI y rompa los acentos.
+    var blob = new Blob(['\uFEFF' + txt], { type:'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo(ext);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus('✓ Descargaste ' + a.download + ' — guardalo en tu repo.', 'ok');
+  }
+
+  document.getElementById('dlMdBtn').addEventListener('click', function(){ descargar('md'); });
+  document.getElementById('dlTxtBtn').addEventListener('click', function(){ descargar('txt'); });
+
+  // ---------- Guardado en el servidor ----------
+  function guardarEnServidor(){
+    if(el.nombre.value.trim() === ''){
+      setStatus('⚠ Poné tu nombre y apellido antes de enviar.', 'err');
+      el.nombre.focus();
+      return;
+    }
+    if(!el.gapList.querySelector('.gap-card')){
+      setStatus('⚠ No hay ninguna brecha registrada.', 'err');
+      return;
+    }
+
+    var pendientes = analizar().filter(function(i){ return !i.ok; });
+    if(pendientes.length && !confirm('Te faltan ' + pendientes.length + ' punto(s) del checklist. ¿Enviar igual?')){
+      setStatus('Envío cancelado. Revisá el checklist.', 'err');
+      return;
+    }
+
+    var fd = new FormData();
+    fd.append('contenido', buildDoc());
+    fd.append('nombre', el.nombre.value.trim());
+    fd.append('prefijo', 'plan_conexion_mcp');
+    fd.append('actividad', 'Plan de conexión MCP (Semana 7)');
+    fd.append('extension', 'md');
+
+    var btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    setStatus('Enviando tu trabajo para corrección...');
+
+    fetch('guardar.php', { method:'POST', body: fd })
+      .then(function(resp){ return resp.json(); })
+      .then(function(data){
+        if(data.ok){
+          setStatus('✓ Enviado para corrección como: ' + data.archivo + ' — descargá tu .md antes de cerrar.', 'ok');
+        } else {
+          setStatus('❌ ' + (data.error || 'No se pudo enviar'), 'err');
+        }
+      })
+      .catch(function(err){
+        setStatus('❌ No se pudo conectar con el servidor (¿XAMPP activo?): ' + err.message, 'err');
+      })
+      .finally(function(){
+        btn.disabled = false;
+        btn.textContent = '📤 Enviar mi trabajo para corrección';
+      });
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', guardarEnServidor);
+
+  // ---------- Vista previa ----------
+  document.getElementById('previewBtn').addEventListener('click', function(){
+    el.preview.textContent = buildDoc();
+    el.preview.style.display = 'block';
+    el.preview.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  });
+
+  document.getElementById('addGap').addEventListener('click', agregarVacia);
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if(!confirm('¿Borrar el plan y todas las brechas? Descargá una copia antes si la querés conservar.')) return;
+    el.gapList.innerHTML = '';
+    gapCount = 0;
+    [el.nombre, el.ref, el.nombrebase, el.comando, el.config, el.usuario, el.alcance, el.totalbrechas, el.sintesis].forEach(function(c){ c.value = ''; });
+    el.base.value = ''; el.transporte.value = ''; el.permisos.value = ''; el.creds.value = ''; el.aprobacion.value = ''; el.concluyo.value = '';
+    addGap();
+    el.preview.style.display = 'none';
+    try { localStorage.removeItem(LS_KEY); } catch(e) {}
+    refrescar();
+    setStatus('Formulario limpio.');
+  });
+
+  // ---------- Init ----------
+  el.fecha.value = new Date().toISOString().slice(0,10);
+  var guardado = leerLocal();
+  if(guardado && guardado.brechas && guardado.brechas.length){
+    el.nombre.value = guardado.nombre || '';
+    el.fecha.value = guardado.fecha || el.fecha.value;
+    el.herramienta.value = guardado.herramienta || el.herramienta.value;
+    el.ref.value = guardado.ref || '';
+    el.base.value = guardado.base || '';
+    el.transporte.value = guardado.transporte || '';
+    el.nombrebase.value = guardado.nombrebase || '';
+    el.comando.value = guardado.comando || '';
+    el.config.value = guardado.config || '';
+    el.usuario.value = guardado.usuario || '';
+    el.permisos.value = guardado.permisos || '';
+    el.creds.value = guardado.creds || '';
+    el.aprobacion.value = guardado.aprobacion || '';
+    el.alcance.value = guardado.alcance || '';
+    el.totalbrechas.value = guardado.totalbrechas || '';
+    el.concluyo.value = guardado.concluyo || '';
+    el.sintesis.value = guardado.sintesis || '';
+    el.gapList.innerHTML = '';
+    gapCount = 0;
+    guardado.brechas.forEach(function(b){
+      addGap({ req: b.req, esquema: b.esquema, tipo: b.tipo, estado: b.estado, accion: b.accion });
+    });
+    setStatus('Recuperamos tu borrador de este navegador. Enviá tu trabajo para corrección cuando termines.', 'ok');
+  } else {
+    addGap();
+  }
+  refrescar();
+</script>
+
+
+</body></html>
