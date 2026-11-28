@@ -1,16 +1,17 @@
 import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 export function initDb(path = ':memory:') {
+  if (path !== ':memory:') {
+    mkdirSync(dirname(path), { recursive: true });
+  }
+
   const db = new DatabaseSync(path);
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS comentarios (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      autor TEXT NOT NULL,
-      contenido TEXT NOT NULL,
-      fecha TEXT NOT NULL,
-      parent_id INTEGER,
-      FOREIGN KEY (parent_id) REFERENCES comentarios(id) ON DELETE CASCADE
-    );
-  `);
+  db.exec('PRAGMA foreign_keys = ON;');
+
+  const schemaSql = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
+  db.exec(schemaSql);
+
   return db;
 }
