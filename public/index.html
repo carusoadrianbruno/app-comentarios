@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App de Comentarios</title>
+  <link rel="stylesheet" href="./css/estilos.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="contenedor">
+    <header class="app-header">
+      <h1>App de Comentarios</h1>
+      <label class="moderador-toggle" for="modo-moderador">
+        <input type="checkbox" id="modo-moderador">
+        <span>Modo moderador</span>
+      </label>
+    </header>
+
+    <main>
+      <section class="compositor" aria-labelledby="titulo-compositor">
+        <h2 id="titulo-compositor" class="sr-only">Publicar un comentario</h2>
+        <form id="form-comentario" class="formulario" novalidate>
+          <div class="campo">
+            <label for="autor">Autor</label>
+            <input id="autor" name="autor" type="text" maxlength="80" autocomplete="name" required>
+          </div>
+
+          <div class="campo">
+            <label for="contenido">Comentario</label>
+            <textarea id="contenido" name="contenido" rows="3" required></textarea>
+            <div class="campo__pie">
+              <span id="contador" class="contador" aria-live="polite">0/500</span>
+            </div>
+          </div>
+
+          <div id="alerta-principal" class="alerta" role="alert" hidden></div>
+
+          <div class="formulario__acciones">
+            <button id="btn-publicar" class="btn-primario" type="submit" disabled>Publicar</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="titulo-comentarios">
+        <h2 id="titulo-comentarios" class="seccion-titulo">Comentarios</h2>
+        <section id="lista" class="lista-comentarios" aria-live="polite"></section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
