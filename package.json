@@ -4,6 +4,7 @@
   "type": "module",
   "description": "App de Comentarios - Trayecto Arquitectos de Orquestación e Ingeniería IA",
   "scripts": {
-    "test": "node tests/test_respuestas.js"
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning tests/run_all.js"
   }
 }
