@@ -25,3 +25,9 @@
 - Si una memoria contradice la spec, gana la spec: avisar y proponer corregir la memoria.
 - Ante fallos de herramientas MCP de memoria, exponer el error inmediatamente sin conmutar a memoria personal sin confirmación explícita.
 
+## Comandos
+- `npm test` — Ejecuta la suite completa (`tests/run_all.js`: 6 pruebas de respuestas + 8 reglas de dominio + 12 pruebas HTTP API).
+- `npm start` — Levanta el servidor HTTP y frontend estático en `http://localhost:3000` usando SQLite local (`data/comentarios.db`).
+- `git config core.hooksPath .githooks` — Activa en Git los hooks locales HITL (`.githooks/pre-commit.mjs`).
+
+
