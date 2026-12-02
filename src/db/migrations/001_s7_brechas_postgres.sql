@@ -1,4 +1,5 @@
--- Requiere aprobación explícita (matriz S10). No ejecutar desde el agente.
+-- Requiere aprobación explícita (matriz S10). No ejecutar desde el agente sin autorización humana.
+-- Migración aplicada en Supabase (ycwswwbsqyhycrrhcjiz) tras restauración autorizada el 2026-12-02.
 
 ALTER TABLE public.comentarios
   ADD COLUMN IF NOT EXISTS parent_id bigint REFERENCES public.comentarios(id) ON DELETE CASCADE;
@@ -16,7 +17,7 @@ BEGIN
   ) THEN
     ALTER TABLE public.comentarios
       ADD CONSTRAINT comentarios_contenido_chk
-      CHECK (char_length(trim(contenido)) > 0 AND char_length(contenido) <= 500);
+      CHECK (char_length(trim(contenido)) > 0 AND char_length(trim(contenido)) <= 500);
   END IF;
 END $$;
 
@@ -35,3 +36,10 @@ BEGIN
       USING fecha AT TIME ZONE 'UTC';
   END IF;
 END $$;
+
+ALTER TABLE public.comentarios
+  ALTER COLUMN fecha SET DEFAULT timezone('utc', now()),
+  ALTER COLUMN fecha SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_comentarios_fecha_id
+  ON public.comentarios (fecha DESC, id DESC);

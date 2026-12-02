@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, feat/semana11-calidad-integridad]
   schedule:
     - cron: "0 6 * * 1"   # lunes 06:00 UTC (03:00 ART)
   workflow_dispatch:
