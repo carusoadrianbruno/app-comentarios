@@ -66,7 +66,7 @@ async function runApiTests() {
       console.log('✔ API 3 PASÓ: POST 501 chars -> 400 RN-001');
     }
 
-    // 4. POST /api/comentarios solo espacios -> 400 RN-002
+    // 4. POST /api/comentarios solo espacios -> 400 RN-002 y autor faltante/>80 -> 400 RN-004
     {
       const res = await fetch(`${baseUrl}/api/comentarios`, {
         method: 'POST',
@@ -77,7 +77,17 @@ async function runApiTests() {
       const body = await res.json();
       assert.equal(body.success, false);
       assert.equal(body.error.code, 'RN-002');
-      console.log('✔ API 4 PASÓ: POST solo espacios -> 400 RN-002');
+
+      for (const autorInvalido of ['', '   ', 'x'.repeat(81)]) {
+        const resAutor = await fetch(`${baseUrl}/api/comentarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ autor: autorInvalido, contenido: 'Texto válido' })
+        });
+        assert.equal(resAutor.status, 400);
+        assert.equal((await resAutor.json()).error.code, 'RN-004');
+      }
+      console.log('✔ API 4 PASÓ: POST solo espacios -> 400 RN-002 y autor inválido -> 400 RN-004');
     }
 
     // 5. POST /api/comentarios respuesta válida -> 201
@@ -141,7 +151,35 @@ async function runApiTests() {
       console.log('✔ API 7 PASÓ: POST padre 9999 -> 404 F-RES-001');
     }
 
-    // 8. DELETE sin header X-Role -> 403 RN-005
+    // 7b. GET /api/comentarios con múltiples raíces y respuestas anidadas -> orden DESC (F-COM-002 CA-1 / F-RES-001 CA-1)
+    {
+      const resSegundo = await fetch(`${baseUrl}/api/comentarios`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autor: 'Segundo', contenido: 'Comentario más reciente' })
+      });
+      assert.equal(resSegundo.status, 201);
+      const segundo = (await resSegundo.json()).data;
+
+      const resList = await fetch(`${baseUrl}/api/comentarios`);
+      assert.equal(resList.status, 200);
+      const listBody = await resList.json();
+      assert.equal(listBody.success, true);
+      assert.equal(listBody.data.length, 2);
+      assert.equal(listBody.data[0].id, segundo.id);
+      assert.equal(listBody.data[1].id, comentarioPrincipal.id);
+      assert.equal(listBody.data[1].respuestas.length, 1);
+      assert.equal(listBody.data[1].respuestas[0].id, respuesta.id);
+
+      const resCleanup = await fetch(`${baseUrl}/api/comentarios/${segundo.id}`, {
+        method: 'DELETE',
+        headers: { 'X-Role': 'Moderador' }
+      });
+      assert.equal(resCleanup.status, 200);
+      console.log('✔ API 7b PASÓ: GET ordenado fecha DESC con respuestas anidadas');
+    }
+
+    // 8. DELETE sin header X-Role o con rol distinto -> 403 RN-005
     {
       const res = await fetch(`${baseUrl}/api/comentarios/${comentarioPrincipal.id}`, {
         method: 'DELETE'
@@ -150,7 +188,14 @@ async function runApiTests() {
       const body = await res.json();
       assert.equal(body.success, false);
       assert.equal(body.error.code, 'RN-005');
-      console.log('✔ API 8 PASÓ: DELETE sin X-Role -> 403 RN-005');
+
+      const resLector = await fetch(`${baseUrl}/api/comentarios/${comentarioPrincipal.id}`, {
+        method: 'DELETE',
+        headers: { 'X-Role': 'Lector' }
+      });
+      assert.equal(resLector.status, 403);
+      assert.equal((await resLector.json()).error.code, 'RN-005');
+      console.log('✔ API 8 PASÓ: DELETE sin X-Role / X-Role Lector -> 403 RN-005');
     }
 
     // 9. DELETE con X-Role: Moderador -> 200 y GET posterior vacío
@@ -224,7 +269,31 @@ async function runApiTests() {
       const notFoundBody = await res404.json();
       assert.equal(notFoundBody.error.code, 'NOT_FOUND');
 
-      console.log('✔ API 10 PASÓ: BAD_JSON (400), F-RES-001 (400), PAYLOAD_TOO_LARGE (413) y NOT_FOUND (404)');
+      const resDelBadId = await fetch(`${baseUrl}/api/comentarios/abc`, {
+        method: 'DELETE',
+        headers: { 'X-Role': 'Moderador' }
+      });
+      assert.equal(resDelBadId.status, 400);
+      assert.equal((await resDelBadId.json()).error.code, 'F-MOD-001');
+
+      const resDelMissing = await fetch(`${baseUrl}/api/comentarios/99999`, {
+        method: 'DELETE',
+        headers: { 'X-Role': 'Moderador' }
+      });
+      assert.equal(resDelMissing.status, 404);
+      assert.equal((await resDelMissing.json()).error.code, 'F-MOD-001');
+
+      for (const method of ['PUT', 'PATCH']) {
+        const resEdit = await fetch(`${baseUrl}/api/comentarios/1`, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contenido: 'Editado' })
+        });
+        assert.equal(resEdit.status, 404);
+        assert.equal((await resEdit.json()).error.code, 'NOT_FOUND');
+      }
+
+      console.log('✔ API 10 PASÓ: BAD_JSON (400), F-RES-001 (400), PAYLOAD_TOO_LARGE (413), F-MOD-001 (400/404) y sin edición (404)');
     }
 
     // 11. GET / -> 200 text/html

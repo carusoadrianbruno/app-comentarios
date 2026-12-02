@@ -37,16 +37,22 @@ try {
   assert.equal(cTrimOk.contenido.length, 498);
   console.log('✔ Regla 3 PASÓ: 498 caracteres + 5 espacios aceptados tras trim()');
 
-  // 4. Autor vacío o > 80 caracteres -> RN-004 (400)
+  // 4. Autor vacío o > 80 caracteres -> RN-004 (400), y contenido vacío en crearComentario -> RN-002 (400)
   for (const autorInvalido of ['', '   ', null, undefined, 'a'.repeat(81), '😀'.repeat(81)]) {
     assert.throws(
       () => service.crearComentario({ autor: autorInvalido, contenido: 'Texto válido' }),
       (err) => err instanceof DomainError && err.code === 'RN-004' && err.status === 400
     );
   }
+  for (const contenidoInvalido of ['', '   ', null, undefined, 123]) {
+    assert.throws(
+      () => service.crearComentario({ autor: 'Caru', contenido: contenidoInvalido }),
+      (err) => err instanceof DomainError && err.code === 'RN-002' && err.status === 400
+    );
+  }
   const cAutor80 = service.crearComentario({ autor: '😀'.repeat(80), contenido: 'Autor 80 ok' });
   assert.equal(Array.from(cAutor80.autor).length, 80);
-  console.log('✔ Regla 4 PASÓ: Validaciones de autor RN-004 (obligatorio y máx 80)');
+  console.log('✔ Regla 4 PASÓ: Validaciones RN-004 (autor obligatorio/máx 80) y RN-002 (contenido no vacío)');
 
   // 5. Eliminar sin rol Moderador -> RN-005 (403)
   assert.throws(
