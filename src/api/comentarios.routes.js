@@ -1,7 +1,7 @@
 import { listar, crear, sendJson } from './comentarios.controller.js';
 import { eliminar } from './moderacion.controller.js';
 
-const DELETE_COMMENT_RE = /^\/api\/comentarios\/(\d+)$/;
+const DELETE_COMMENT_RE = /^\/api\/comentarios\/([^/]+)$/;
 
 export async function handleApiRoute(req, res, { pathname, service, readJsonBody }) {
   if (req.method === 'GET' && pathname === '/api/comentarios') {
