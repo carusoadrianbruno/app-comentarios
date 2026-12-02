@@ -41,10 +41,14 @@ jobs:
       - name: Verificar cobertura SDD (requirements.md -> tests/)
         run: npm run check:sdd
 
+  # En repos privados del plan Free de GitHub, Code Scanning (GHAS) está deshabilitado
+  # (HTTP 403 medido). Queda condicionado a visibilidad pública para activarse sin cambios al pasar a público.
   codeql:
     name: SAST (CodeQL JS)
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       security-events: write
     steps:
@@ -89,7 +93,7 @@ jobs:
   deploy-staging:
     name: Deploy a Staging
     needs: [quality, codeql, dependencies, secrets]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.quality.result == 'success' && needs.dependencies.result == 'success' && needs.secrets.result == 'success' && (needs.codeql.result == 'success' || needs.codeql.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment: staging
     steps:
