@@ -1,0 +1,11 @@
+title = "Gitleaks — App de Comentarios"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Material didáctico histórico del curso y definición del regex en el hook pre-commit"
+paths = [
+  '''^TAREAS - RECURSOS/''',
+  '''^\.githooks/pre-commit\.mjs$''',
+]

@@ -6,7 +6,7 @@ const SECRET_RE = new RegExp(
     'ghp_[A-Za-z0-9]{20,}',
     'github_pat_[A-Za-z0-9_]{20,}',
     'AKIA[0-9A-Z]{16}',
-    '(?:password|passwd|api[_-]?key|token)\\s*[:=]',
+    '(?:password|passwd|api[_-]?key|token)\\s*[:=](?![ \\t]*(?:\\$\\{\\{\\s*secrets\\.|process\\.env\\.|<GH_SECRET>|$))',
     '-----BEGIN [A-Z ]*PRIVATE KEY',
     '(?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?):\\/\\/'
   ].join('|'),
@@ -62,7 +62,7 @@ for (const file of files) {
     if (!line.startsWith('+') || line.startsWith('+++')) {
       continue;
     }
-    const added = line.slice(1);
+    const added = line.slice(1).replace(/\$\{\{\s*secrets\.[A-Za-z0-9_]+\s*\}\}/g, '<GH_SECRET>');
     if (SECRET_RE.test(added)) {
       errors.push(`Posible secreto detectado en líneas agregadas de ${normalized}.`);
       break;

@@ -1,0 +1,6 @@
+# Protección de rutas críticas de CI, migraciones y gobernanza HITL
+/.github/workflows/ @carusoadrianbruno
+/src/db/migrations/ @carusoadrianbruno
+/AGENTS.md @carusoadrianbruno
+/opencode.json @carusoadrianbruno
+/.githooks/ @carusoadrianbruno

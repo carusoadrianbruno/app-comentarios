@@ -1,19 +1,20 @@
-name: CI — Calidad e Integridad
+name: CI y Seguridad — Calidad e Integridad
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"   # lunes 06:00 UTC (03:00 ART)
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: Suite SDD y API (Node 24)
+  quality:
+    name: Quality & SDD Gates (Node 24)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del repositorio
@@ -23,6 +24,81 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
 
-      - name: Ejecutar pruebas unitarias, de reglas y API HTTP
+      - name: Instalar estado exacto desde lockfile
+        run: npm ci
+
+      - name: Lint sintáctico y reglas estáticas de seguridad
+        run: npm run lint
+
+      - name: Ejecutar suite completa de pruebas (27 checks)
         run: npm test
+
+      - name: Verificar artefactos e integridad de servidor (build)
+        run: npm run build
+
+      - name: Verificar cobertura SDD (requirements.md -> tests/)
+        run: npm run check:sdd
+
+  codeql:
+    name: SAST (CodeQL JS)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v3
+
+  dependencies:
+    name: SCA (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm audit --audit-level=high
+
+  secrets:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Dependency Review (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  deploy-staging:
+    name: Deploy a Staging
+    needs: [quality, codeql, dependencies, secrets]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Staging listo para App de Comentarios (commit $GITHUB_SHA)"
+
+  deploy-production:
+    name: Deploy a Production (Approval Gate)
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Producción aprobada y lista (commit $GITHUB_SHA)"
