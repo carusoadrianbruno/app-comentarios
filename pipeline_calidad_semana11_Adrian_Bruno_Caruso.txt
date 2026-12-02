@@ -1,0 +1,217 @@
+﻿SILICON MISIONES · ARQUITECTOS DE ORQUESTACIÓN E INGENIERÍA IA
+SEMANA 11 · TALLER DE PIPELINE DE CALIDAD
+Fecha: 2/12/2026
+
+================================================================
+1. DATOS DEL PROYECTO
+================================================================
+
+Alumno: Adrian Bruno Caruso
+Repositorio: carusoadrianbruno/app-comentarios (https://github.com/carusoadrianbruno/app-comentarios)
+Rama principal: main (pendiente push humano por C-05; verificado en feat/semana11-calidad-integridad)
+Stack: node (Node.js v24.14.0 nativo node:http + node:sqlite, zero-dependency) | Visibilidad: privado | Base de datos: Supabase (migracion 20261202211143 aplicada; SQLite local segun D-05)
+
+================================================================
+2. MAPA DE RIESGOS
+================================================================
+
+1. Inyección SQL (CWE-89) | Dónde: POST /api/comentarios y src/services/comentarios.service.js | Control: SAST (CodeQL JS en público) + consultas parametrizadas | Severidad: Alta
+2. Control de acceso roto (IDOR / CWE-639 / RN-005) | Dónde: DELETE /api/comentarios/:id en src/api/moderacion.controller.js | Control: Test automatizado del spec (tests/test_reglas.js y tests/test_api.js) | Severidad: Alta
+3. XSS (CWE-79) | Dónde: Render de autor y contenido en public/js/app.js (textContent) y CSP en src/server.js | Control: SAST (CodeQL JS) + scripts/lint.mjs sin innerHTML | Severidad: Alta
+4. Secreto expuesto en el código o historial (CWE-798) | Dónde: .env*, *.db e historial Git | Control: Escaneo de secretos (Gitleaks + .githooks/pre-commit.mjs) | Severidad: Alta
+5. Modificación de CI o DDL sin autorización (LLM06) | Dónde: .github/workflows/ci.yml y src/db/migrations/001_s7_brechas_postgres.sql | Control: CODEOWNERS (@carusoadrianbruno) + hook MIGRACION_APROBADA=1 | Severidad: Alta
+6. Paquete inventado por el agente (slopsquatting / LLM03) o CVE | Dónde: package.json y package-lock.json (0 dependencias externas) | Control: Dependency review en PR + npm audit --audit-level=high + Dependabot | Severidad: Media
+7. Bypass de validaciones de dominio o inyección en logs (CWE-117) | Dónde: src/models/comentario.model.js (Array.from trim RN-001..004) y src/server.js | Control: Test automatizado del spec (27/27 + check:sdd 9/9) + scripts/lint.mjs | Severidad: Media
+
+================================================================
+3. GATES AUTOMÁTICOS Y WORKFLOW
+================================================================
+
+[x] Lint (npm run lint -> scripts/lint.mjs)
+[x] Tests automáticos (npm test -> 27/27 checks)
+[x] Build (npm run build -> scripts/verify_build.mjs)
+[x] Cobertura del spec SDD (npm run check:sdd -> 9/9 IDs RN-/F-)
+[x] SAST (CodeQL JS condicionado a repositorio público tras HTTP 403 en privado Free)
+[x] Auditoría de dependencias (npm ci + npm audit --audit-level=high)
+[x] Escaneo de secretos (Gitleaks con .gitleaks.toml)
+[x] Dependency review en PR (actions/dependency-review-action@v4)
+[x] Auditoría semanal programada (cron lunes 06:00 UTC)
+
+Jobs del pipeline (Run 46973178925 -> success): quality, dependencies, secrets (+ codeql en público, dependency-review en PR, deploy-staging y deploy-production en push a main)
+
+Archivo .github/workflows/ci.yml:
+
+name: CI y Seguridad — Calidad e Integridad
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/semana11-calidad-integridad]
+  schedule:
+    - cron: "0 6 * * 1"   # lunes 06:00 UTC (03:00 ART)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality & SDD Gates (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar estado exacto desde lockfile
+        run: npm ci
+
+      - name: Lint sintáctico y reglas estáticas de seguridad
+        run: npm run lint
+
+      - name: Ejecutar suite completa de pruebas (27 checks)
+        run: npm test
+
+      - name: Verificar artefactos e integridad de servidor (build)
+        run: npm run build
+
+      - name: Verificar cobertura SDD (requirements.md -> tests/)
+        run: npm run check:sdd
+
+  # En repos privados del plan Free de GitHub, Code Scanning (GHAS) está deshabilitado
+  # (HTTP 403 medido). Queda condicionado a visibilidad pública para activarse sin cambios al pasar a público.
+  codeql:
+    name: SAST (CodeQL JS)
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v3
+
+  dependencies:
+    name: SCA (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm audit --audit-level=high
+
+  secrets:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Dependency Review (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  deploy-staging:
+    name: Deploy a Staging
+    needs: [quality, codeql, dependencies, secrets]
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.quality.result == 'success' && needs.dependencies.result == 'success' && needs.secrets.result == 'success' && (needs.codeql.result == 'success' || needs.codeql.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Staging listo para App de Comentarios (commit $GITHUB_SHA)"
+
+  deploy-production:
+    name: Deploy a Production (Approval Gate)
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Producción aprobada y lista (commit $GITHUB_SHA)"
+
+================================================================
+4. APPROVAL GATES Y MATRIZ
+================================================================
+
+Environments:
+- staging | revisores: ninguno | wait timer: 0 min | ramas: main | sin auto-aprobación: no (creado id 29349641652)
+- production | revisores: Pendiente compañero par | wait timer: 5 min objetivo | ramas: main | sin auto-aprobación: sí objetivo (creado id 29349643526; reglas devolvieron HTTP 422 en repo privado plan Free)
+
+Protección de la rama principal:
+[x] CODEOWNERS definido en .github/CODEOWNERS y push denegado en opencode.json / pre-commit activo
+[ ] Branch protection remota en main (PR, checks, 1 aprobación, CODEOWNERS, rama actualizada, bloqueo force-push) — pendiente push humano de main y paso a público
+
+Matriz de aprobación:
+- Estilos CSS o textos UI (public/css/estilos.css, public/index.html) | riesgo: Bajo | aprueba: Merge tras gates verdes y revisión liviana | evidencia: lint, 27/27 tests, build, check:sdd y Gitleaks en verde
+- Lógica de dominio o endpoints REST (src/models/, src/services/, src/api/) | riesgo: Medio | aprueba: 1 revisor humano distinto del autor | evidencia: npm test (27/27), check:sdd (9/9) y revisión de git diff
+- Nueva dependencia en package.json (hoy zero-dependency) | riesgo: Medio | aprueba: Revisión manual del paquete | evidencia: Justificación C-21, lockfile, Dependency review, npm audit --audit-level=high y verificación anti-slopsquatting
+- Cambios en .github/workflows/, AGENTS.md, .githooks/ u opencode.json | riesgo: Alto | aprueba: CODEOWNERS (@carusoadrianbruno) + 1 revisor par | evidencia: Diff revisado sin relajar checks, permisos ni reglas HITL
+- Migración DDL (src/db/migrations/) o deploy a production | riesgo: Alto | aprueba: Approval gate humano en environment production | evidencia: MIGRACION_APROBADA=1, verificación de datos, staging verde y rollback
+
+================================================================
+5. AUDITORÍA DE CÓDIGO GENERADO POR UN AGENTE
+================================================================
+
+Aciertos exactos: 6 de 6 | Categoría equivocada: 0 | Omitidas: 0 | Falsos positivos: 0
+
+Mis hallazgos:
+- Línea 2: Dependencia no verificada | Mi corrección: Eliminar express-comment-sanitizer porque no se usa y presenta riesgo de slopsquatting (LLM03); mantener zero-dependency o verificar autor, descargas y CVEs antes de aprobar.
+- Línea 4: Secreto expuesto | Mi corrección: Quitar la clave escrita en código (CWE-798), leerla desde variable de entorno inyectada por secrets del environment y rotar la credencial si llegó al historial Git.
+- Línea 10: Inyección SQL | Mi corrección: Usar consulta parametrizada db.query("INSERT INTO comments (post_id, text) VALUES (?, ?)", [postId, text]) y validar en backend según D-02 / CWE-89.
+- Línea 12: Inyección en logs | Mi corrección: No loguear texto crudo ingresado por el usuario (CWE-117); emitir JSON estructurado solo con IDs y metadatos.
+- Línea 13: XSS | Mi corrección: Responder JSON estructurado en lugar de HTML y renderizar en el cliente únicamente con createElement y textContent (sin innerHTML) más CSP default-src self.
+- Línea 21: Control de acceso roto | Mi corrección: Aunque esté parametrizada (punto ciego típico de SAST), falta verificar autoría/rol (IDOR / CWE-639). Exigir autorización (X-Role: Moderador según RN-005/D-03), devolver HTTP 403 y cubrirlo con un test del spec.
+
+Hallazgos esperados:
+- Línea 2: Dependencia no verificada | Nombre plausible pero sin verificar: puede no existir o haber sido registrado por un atacante (slopsquatting). Además ni siquiera se usa. | Corrección: Verificar el paquete en el registro (autor, descargas, repositorio) o usar una librería establecida; si no se necesita, quitarlo.
+- Línea 4: Secreto expuesto | Una clave escrita en el código termina en el historial de Git, aunque después se borre. | Corrección: Leerla de una variable de entorno o de los secrets de GitHub, y rotar la clave si llegó a subirse.
+- Línea 10: Inyección SQL | La consulta se arma concatenando datos del usuario: un comentario con comillas puede alterar la consulta. | Corrección: Consulta parametrizada: db.query("INSERT ... VALUES (?, ?)", [postId, text]) y validar el tipo de postId.
+- Línea 12: Inyección en logs | Texto del usuario escrito tal cual en el log: con saltos de línea puede falsificar entradas. | Corrección: No registrar el texto crudo; registrar identificadores o neutralizar saltos de línea y usar logs estructurados.
+- Línea 13: XSS | El comentario se devuelve como HTML sin escapar: un <script> se ejecuta en el navegador de otras personas. | Corrección: Escapar la salida o responder JSON y mostrarlo con textContent en el front.
+- Línea 21: Control de acceso roto | La consulta está parametrizada, pero no verifica que el comentario pertenezca a quien lo pide: cualquiera borra comentarios ajenos (IDOR). | Corrección: Comprobar la autoría en la consulta o antes de ejecutarla y responder 403 si no coincide; cubrirlo con un test del requisito.
+
+================================================================
+6. REFLEXIÓN
+================================================================
+
+1. Gate que hubiera detenido el sprint de la Semana 1:
+La combinación de Dependency review / auditoría de dependencias más el gate de cobertura del spec (npm run check:sdd) habría frenado de raíz el módulo JWT y de usuarios inventado fuera del alcance v1: toda alta en package.json habría disparado revisión en el PR y cualquier código sin trazabilidad hacia RN-001..RN-005 o F-COM/RES/MOD-001 habría fallado automáticamente antes de llegar a revisión humana.
+
+2. Decisión que no delegaría a un gate automático y evidencia para quien decide:
+No delegaría aprobar migraciones DDL sobre datos compartidos (como 001_s7_brechas_postgres.sql en Supabase), desplegar a production ni modificar las propias reglas de control (.github/workflows/ci.yml, AGENTS.md, CODEOWNERS). Al revisor humano le daría el git diff explicado, la corrida verde real de Actions (46973178925), el conteo de filas inválidas previo (0 en Supabase), las memorias de Engram (IDs #1 a #4) y el procedimiento exacto de rollback.
+
+3. Evidencia para la defensa de la Semana 12:
+La cadena SDD completa verificada: specs (requirements.md, design.md D-01..D-05, tasks.md), scripts y 27/27 tests en verde (incluyendo test_respuestas.js 6/6 intacto y check:sdd 9/9), controles HITL locales (.githooks/pre-commit.mjs, opencode.json, docs/controles-hitl.md), memoria real Engram 3.7.2 (docs/evidencia-engram.md), migración 20261202211143 en Supabase (docs/evidencia-supabase-s11.md) y el repo carusoadrianbruno/app-comentarios con corrida verde 46973178925 listo para abrirse a público con compañero revisor y falla controlada.
+
+Evidencia de los pasos:
+1. Datos del proyecto: completa
+2. Mapa de riesgos de la App de Comentarios: completa
+3. Gates automáticos y workflow: completa
+4. Approval gates y matriz: completa (environments creados; reglas avanzadas pendientes al pasar a público)
+5. Auditoría de código generado por un agente: completa
+6. Reflexión: completa
+Archivo descargado desde la actividad: sí
+
+================================================================
+Generado el 2/12/2026, 18:25:00

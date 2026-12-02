@@ -55,8 +55,8 @@ El sistema se estructura bajo un modelo cliente-servidor tradicional. El fronten
 - Justificación: Garantiza que el estado visual coincida exactamente con la base de datos (incluyendo respuestas eliminadas en cascada por D-01 o mensajes publicados concurrentemente por otros lectores), evitando desincronizaciones sin caché en memoria.
 - Requisito relacionado: F-MOD-001 · CA-1 y F-COM-002.
 
-### D-05 — Persistencia local en SQLite y migración diferida a PostgreSQL/Supabase
-- Contexto: El backend local ejecutado en clase (Semana 6) utiliza `node:sqlite`, mientras que en Semana 7 se auditaron tres brechas en la instancia Supabase (`ycwswwbsqyhycrrhcjiz`), actualmente en estado `INACTIVE`.
-- Decisión: Mantener SQLite embebido (`node:sqlite`, archivo `data/comentarios.db`, `PRAGMA foreign_keys = ON`, esquema en `src/db/schema.sql`) como motor operativo por defecto en desarrollo y CI sin dependencias externas; conservar la corrección de las tres brechas de PostgreSQL en `src/db/migrations/001_s7_brechas_postgres.sql` protegida por hook HITL y pendiente de aprobación humana explícita.
-- Justificación: Permite reproducibilidad total y cero dependencias externas en local (`Node >= 22.5`), respetando la matriz de autonomía (S10) que prohíbe al agente ejecutar DDL sobre entornos remotos sin aprobación humana.
-- Requisito relacionado: RN-001, RN-002, RN-003, D-01 y matriz HITL (S10).
+### D-05 — Persistencia local en SQLite y alineación verificada de PostgreSQL/Supabase
+- Contexto: El backend local ejecutado en clase (Semana 6) utiliza `node:sqlite`, mientras que en Semana 7 se auditaron tres brechas en la instancia Supabase (`ycwswwbsqyhycrrhcjiz`). En Semana 11 (02/12/2026) el usuario autorizó restaurar la instancia y cerrar esas brechas en PostgreSQL.
+- Decisión: Mantener SQLite embebido (`node:sqlite`, archivo `data/comentarios.db`, `PRAGMA foreign_keys = ON`, esquema en `src/db/schema.sql`) como motor operativo en desarrollo y CI sin dependencias ni secretos externos; dejar aplicada y verificada en Supabase la migración idempotente `src/db/migrations/001_s7_brechas_postgres.sql` (`s7_brechas_comentarios`, versión `20261202211143`, ver `docs/evidencia-supabase-s11.md`), manteniendo su archivo protegido por `.githooks/pre-commit.mjs` (`MIGRACION_APROBADA=1`) y `CODEOWNERS`.
+- Justificación: Mantiene reproducibilidad local y en GitHub Actions (`Node 24`) con cero secretos en el repo, al tiempo que deja el esquema PostgreSQL remoto consistente con la especificación (RN-001..RN-003, D-01).
+- Requisito relacionado: RN-001, RN-002, RN-003, D-01, matriz HITL (S10) y S11.

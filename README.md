@@ -22,10 +22,13 @@ Activar los hooks locales de seguridad HITL (una vez por clon):
 git config core.hooksPath .githooks
 ```
 
-Ejecutar todas las suites de prueba (`test_respuestas.js` + `test_reglas.js` + `test_api.js`):
+Ejecutar linting sintáctico y estático de seguridad, pruebas (`27/27`), build y cobertura SDD:
 
 ```powershell
+npm run lint
 npm test
+npm run build
+npm run check:sdd
 ```
 
 Levantar el servidor HTTP + frontend estático en `http://localhost:3000`:
@@ -61,12 +64,13 @@ Todos los endpoints bajo `/api/` emiten `Cache-Control: no-store`, `Content-Secu
 | **S8** | Conocimiento modular (Agent Skills) | `.agent/skills/*`, `skills/*` (`gestion-comentarios`, `validar-comentario-respuesta`), `registro_semana8.md`, `semana8_skills_registry_*.md` |
 | **S9** | Sistemas multi-agente y Git Worktrees | `public/index.html`, `public/js/app.js`, `public/css/estilos.css`, `src/api/comentarios.routes.js`, `src/server.js`, `registro_semana9.md`, `semana9_orquestacion_*.md` |
 | **S10** | Memoria persistente (Engram) y HITL | `.githooks/pre-commit*`, `opencode.json`, `docs/controles-hitl.md`, `docs/evidencia-engram.md`, `AGENTS.md` (`Protocolo de memoria`), `registro_semana10.md`, `semana10_memoria_hitl_*.md` |
-| **S11** | Ticket de Calidad e Integridad (CI/CD) | `.github/workflows/ci.yml`, `specs/002-calidad-integridad/ticket.md` |
+| **S11** | Calidad e Integridad (CI/CD, SAST/SCA/Secretos, Supabase) | `.github/workflows/ci.yml`, `.github/CODEOWNERS`, `.gitleaks.toml`, `scripts/*`, `package-lock.json`, `docs/evidencia-supabase-s11.md`, `specs/002-calidad-integridad/ticket.md`, `registro_semana11.md`, `pipeline_calidad_semana11_Adrian_Bruno_Caruso.*` |
 
 ---
 
-## Controles técnicos HITL y Memoria Engram
+## Controles técnicos HITL, Memoria Engram y Remotos
 
-- **Matriz de autonomía y bloqueos reales:** Ver [`docs/controles-hitl.md`](docs/controles-hitl.md). Incluye el hook `.githooks/pre-commit.mjs` (bloquea `.env*`, `*.db`, patrones de secretos y mutaciones en `src/db/migrations/` sin `MIGRACION_APROBADA=1`) y `opencode.json` adaptado al schema actual (`permissions`).
-- **Memoria persistente (Engram `3.7.2`):** Configurada vía MCP bajo el proyecto `app-comentarios`. Evidencia medida, comandos y conciliación de IDs reales (`#1`, `#2`, `#3`) en [`docs/evidencia-engram.md`](docs/evidencia-engram.md).
-- **Estado de Supabase:** El proyecto `ycwswwbsqyhycrrhcjiz` figura `INACTIVE` (pausado). La aplicación corre autónomamente contra SQLite local (`D-05`) y la migración PostgreSQL (`001_s7_brechas_postgres.sql`) espera aprobación explícita humana para ser aplicada.
+- **Matriz de autonomía y bloqueos reales:** Ver [`docs/controles-hitl.md`](docs/controles-hitl.md). Incluye el hook `.githooks/pre-commit.mjs` (bloquea `.env*`, `*.db`, patrones de secretos y mutaciones en `src/db/migrations/` sin `MIGRACION_APROBADA=1`), `opencode.json` adaptado al schema actual (`permissions`), `.github/CODEOWNERS` y `.gitleaks.toml`.
+- **GitHub y CI/CD (`carusoadrianbruno/app-comentarios`):** Repositorio creado en modo **privado** con environments `staging` y `production`, Dependabot alerts/security updates activos y corrida verde `46973178925` (`Quality & SDD Gates`, `SCA`, `Gitleaks`) sobre la rama `feat/semana11-calidad-integridad`. `CodeQL` y reglas pagas de environment/branch protection aguardan el paso a repositorio público y asignación de compañero revisor antes de la defensa S12.
+- **Memoria persistente (Engram `3.7.2`):** Configurada vía MCP bajo el proyecto `app-comentarios`. Evidencia medida, comandos y conciliación de IDs reales (`#1`, `#2`, `#3`, `#4`) en [`docs/evidencia-engram.md`](docs/evidencia-engram.md).
+- **Estado de Supabase (`ycwswwbsqyhycrrhcjiz`):** Restaurado a `ACTIVE_HEALTHY` y migrado idempotentemente (`20261202211143`, [`docs/evidencia-supabase-s11.md`](docs/evidencia-supabase-s11.md)), cerrando las 3 brechas de la Semana 7 (`parent_id` + `ON DELETE CASCADE`, `CHECK` en `contenido`, `fecha timestamptz NOT NULL DEFAULT timezone('utc', now())`). La ejecución local y CI sigue usando SQLite embebido (`D-05`) sin requerir credenciales remotas.
