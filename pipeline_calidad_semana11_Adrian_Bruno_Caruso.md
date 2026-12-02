@@ -19,29 +19,29 @@
 
 ## 2. Mapa de riesgos
 
-| Riesgo | Dónde en la app | Control que lo detecta | Severidad |
-|---|---|---|---|
-| Inyección SQL (`CWE-89`) | `POST /api/comentarios` y `src/services/comentarios.service.js` (consultas SQLite `?` y migración PostgreSQL `001_s7_brechas_postgres.sql`) | SAST (CodeQL JS en público) + revisión de consultas parametrizadas | Alta |
-| Control de acceso roto (`CWE-639` / bypass `RN-005`) | `DELETE /api/comentarios/:id` en `src/api/moderacion.controller.js` y `ComentariosService.eliminar()` (`X-Role: Moderador`) | Test automatizado del spec (`tests/test_reglas.js` Regla 5 y `tests/test_api.js` API 8) | Alta |
-| XSS (`CWE-79`) | Renderizado de autor y contenido en `public/js/app.js` (`createElement` + `textContent`) y CSP `default-src 'self'` en `src/server.js` | SAST (CodeQL JS) + regla estática en `scripts/lint.mjs` que prohíbe `.innerHTML` | Alta |
-| Secreto expuesto en código o historial (`CWE-798`) | `.env*`, `*.db`, configuración e historial Git | Hook `.githooks/pre-commit.mjs` + `.gitignore` + `gitleaks/gitleaks-action@v2` (`.gitleaks.toml`) | Alta |
-| Modificación no autorizada de CI o migraciones (`LLM06`) | `.github/workflows/ci.yml`, `src/db/migrations/001_s7_brechas_postgres.sql`, `AGENTS.md`, `opencode.json` | `.github/CODEOWNERS` (`@carusoadrianbruno`) + bloqueo en hook sin `MIGRACION_APROBADA=1` | Alta |
-| Paquete inventado por el agente (`slopsquatting`, `LLM03`) o CVE en dependencias | `package.json` y `package-lock.json` (actualmente 0 dependencias externas) | `npm ci` + `npm audit --audit-level=high` + Dependabot alerts + `dependency-review-action@v4` en PR | Media |
-| Bypass de validaciones de dominio o inyección en logs (`CWE-117`) | `src/models/comentario.model.js` (`validarMensaje` UTF-8 con `Array.from(trim)`, `RN-001..004`), `src/server.js` (10 KB) | Tests unitarios/HTTP (`npm test` 27/27, `npm run check:sdd` 9/9) + regla de logs en `scripts/lint.mjs` | Media |
+| Riesgo | Dónde en la app | Control que lo detecta | Por qué lo detecta | Severidad |
+|---|---|---|---|---|
+| Inyección SQL (`CWE-89`) | `POST /api/comentarios` y `src/services/comentarios.service.js` (consultas SQLite `?` y migración PostgreSQL `001_s7_brechas_postgres.sql`) | SAST (CodeQL JS en público) + revisión de consultas parametrizadas | CodeQL rastrea el flujo de datos desde la entrada HTTP hacia sinks SQL sin parametrización `?` / `$n` | Alta |
+| Control de acceso roto (`CWE-639` / bypass `RN-005`) | `DELETE /api/comentarios/:id` en `src/api/moderacion.controller.js` y `ComentariosService.eliminar()` (`X-Role: Moderador`) | Test automatizado del spec (`tests/test_reglas.js` Regla 5 y `tests/test_api.js` API 8) | Ejecuta el flujo real sin header `X-Role: Moderador` y verifica HTTP `403`, fallando si el control se omite | Alta |
+| XSS (`CWE-79`) | Renderizado de autor y contenido en `public/js/app.js` (`createElement` + `textContent`) y CSP `default-src 'self'` en `src/server.js` | Regla estática en `scripts/lint.mjs` + SAST (CodeQL JS en público) + CSP | `lint.mjs` corta con salida distinta de `0` ante `.innerHTML`/sinks XSS; CodeQL detecta taint al DOM y CSP bloquea scripts inline | Alta |
+| Secreto expuesto en código o historial (`CWE-798`) | `.env*`, `*.db`, configuración e historial Git | Hook `.githooks/pre-commit.mjs` + `.gitignore` + `gitleaks/gitleaks-action@v2` (`.gitleaks.toml`) | El hook inspecciona archivos staged y patrones antes del commit; `.gitignore` evita trackear archivos sensibles y Gitleaks escanea todo el historial en CI | Alta |
+| Modificación no autorizada de CI o migraciones (`LLM06`) | `.github/workflows/ci.yml`, `src/db/migrations/001_s7_brechas_postgres.sql`, `AGENTS.md`, `opencode.json`, `.gitleaks.toml`, `scripts/`, `.github/CODEOWNERS` | `.github/CODEOWNERS` (`@carusoadrianbruno`) + bloqueo en hook sin `MIGRACION_APROBADA=1` | CODEOWNERS bloquea en PR cambios en rutas críticas sin revisión del propietario y el hook frena DDL/CI sin autorización explícita | Alta |
+| Paquete inventado por el agente (`slopsquatting`, `LLM03`) o CVE en dependencias | `package.json` y `package-lock.json` (actualmente 0 dependencias externas) | `npm ci` + `npm audit --audit-level=high` + Dependabot alerts + `dependency-review-action@v4` en PR | `npm ci` rechaza discrepancias contra el lockfile, `npm audit` valida CVEs conocidos y Dependabot/`dependency-review` vigilan dependencias nuevas o vulnerables | Media |
+| Bypass de validaciones de dominio o inyección en logs (`CWE-117`) | `src/models/comentario.model.js` (`validarMensaje` UTF-8 con `Array.from(trim)`, `RN-001..004`), `src/server.js` (10 KB) | Tests unitarios/HTTP (`npm test` 27/27, `npm run check:sdd` 9/9) + regla de logs en `scripts/lint.mjs` | La suite verifica reglas límite (`RN-001..005`), `check:sdd` falla si se pierde trazabilidad y `lint.mjs` bloquea logs con entrada cruda de usuario | Media |
 
 ## 3. Gates automáticos y workflow
 
-- [x] Lint (`npm run lint` → `scripts/lint.mjs`: `node --check` sobre 16 archivos + prohibición `.innerHTML` y logs de entrada cruda)
+- [x] Lint (`npm run lint` → `scripts/lint.mjs`: `node --check` sobre 16 archivos + prohibición de sinks XSS y logs de entrada cruda)
 - [x] Tests automáticos (`npm test` → 27 checks: `test_respuestas.js` 6/6, `test_reglas.js` 8/8, `test_api.js` 13/13)
 - [x] Build (`npm run build` → `scripts/verify_build.mjs`: artefactos requeridos e instanciación de `createApp`)
 - [x] Cobertura del spec SDD (`npm run check:sdd` → `scripts/check_sdd.mjs`: 9/9 IDs `RN-001..005` y `F-COM/RES/MOD-001` en `tests/`)
 - [x] SAST (`CodeQL JS` condicionado a `visibility == 'public'` tras medir HTTP `403` en repo privado Free)
 - [x] Auditoría de dependencias (`npm ci` + `npm audit --audit-level=high`, justificado para bloquear vulnerabilidades altas/críticas sin ruido en el estado zero-dependency)
 - [x] Escaneo de secretos (`gitleaks/gitleaks-action@v2` con `.gitleaks.toml`)
-- [x] Dependency review en PR (`actions/dependency-review-action@v4` en `pull_request`)
+- [x] Dependency review en PR (`actions/dependency-review-action@v4` condicionado a `visibility == 'public'`)
 - [x] Auditoría semanal programada (`cron: "0 6 * * 1"`)
 
-**Jobs del pipeline ejecutados en GitHub Actions (Run `46973178925` → `success`):** `quality` (`Quality & SDD Gates (Node 24)`), `dependencies` (`SCA (npm audit)`), `secrets` (`Escaneo de secretos (Gitleaks)`); en PR se suma `dependency-review`, en repositorio público se activa `codeql`, y en `push` a `main` se encadenan `deploy-staging` → `deploy-production`.
+**Jobs del pipeline ejecutados en GitHub Actions (Runs `46973178925` y `46974077618` → `success`):** `quality` (`Quality & SDD Gates (Node 24)`), `dependencies` (`SCA (npm audit)`), `secrets` (`Escaneo de secretos (Gitleaks)`); en repositorio público y PR se suman `codeql` y `dependency-review`, y en `push` a `main` se encadenan `deploy-staging` → `deploy-production`.
 
 **Archivo `.github/workflows/ci.yml` real del repositorio:**
 
@@ -130,7 +130,7 @@ jobs:
 
   dependency-review:
     name: Dependency Review (PR)
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -141,7 +141,7 @@ jobs:
   deploy-staging:
     name: Deploy a Staging
     needs: [quality, codeql, dependencies, secrets]
-    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.quality.result == 'success' && needs.dependencies.result == 'success' && needs.secrets.result == 'success' && (needs.codeql.result == 'success' || needs.codeql.result == 'skipped') }}
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.quality.result == 'success' && needs.dependencies.result == 'success' && needs.secrets.result == 'success' && (needs.codeql.result == 'success' || needs.codeql.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -167,7 +167,7 @@ jobs:
 
 **Protección de la rama principal (`main`)**
 
-- [x] Archivo `.github/CODEOWNERS` creado en repositorio (`/.github/workflows/`, `/src/db/migrations/`, `/AGENTS.md`, `/opencode.json`, `/.githooks/` asignados a `@carusoadrianbruno`)
+- [x] Archivo `.github/CODEOWNERS` creado en repositorio (`/.github/workflows/`, `/.github/CODEOWNERS`, `/.gitleaks.toml`, `/scripts/`, `/src/db/migrations/`, `/AGENTS.md`, `/opencode.json`, `/.githooks/` asignados a `@carusoadrianbruno`)
 - [x] Denegación local de `git push*` en `opencode.json` y hook `.githooks/pre-commit.mjs` activo
 - [ ] Regla remota en GitHub: Exigir Pull Request, status checks (`quality`, `codeql`, `dependencies`, `secrets`, `dependency-review`), 1 aprobación, CODEOWNERS, rama actualizada y bloqueo de force-push *(pendiente push humano de `main` y cambio de visibilidad a público antes de S12)*
 
@@ -215,11 +215,11 @@ El gate que habría frenado más rápido aquel sprint inicial —donde el agente
 
 **2. Decisión que no delegaría a un gate automático y evidencia para quien decide**
 
-Nunca delegaría a un gate automático aprobar migraciones DDL sobre entornos compartidos (como aplicar `src/db/migrations/001_s7_brechas_postgres.sql` en Supabase `ycwswwbsqyhycrrhcjiz`), habilitar despliegues a `production` ni modificar reglas de control (`.github/workflows/ci.yml`, `AGENTS.md`, `CODEOWNERS`). De hecho, durante esta misma implementación medimos el valor de combinar capas: nuestro hook local `.githooks/pre-commit.mjs` llegó a frenar el primer commit de `ci.yml` hasta ajustar determinísticamente la excepción de `${{ secrets.GITHUB_TOKEN }}`, y en GitHub privado Free verificamos HTTP `403` en CodeQL y `422` en `wait_timer`. A la persona revisora le entregaría el `git diff`, la corrida verde de CI (`46973178925`), el conteo previo de filas inválidas (`0` en Supabase antes de migrar), las memorias relevantes de Engram (`app-comentarios` IDs `#1`–`#4`) y el rollback exacto.
+Nunca delegaría a un gate automático aprobar migraciones DDL sobre entornos compartidos (como aplicar `src/db/migrations/001_s7_brechas_postgres.sql` en Supabase `ycwswwbsqyhycrrhcjiz`), habilitar despliegues a `production` ni modificar reglas de control (`.github/workflows/ci.yml`, `AGENTS.md`, `CODEOWNERS`). De hecho, durante esta misma implementación medimos el valor de combinar capas: nuestro hook local `.githooks/pre-commit.mjs` llegó a frenar el primer commit de `ci.yml` hasta ajustar determinísticamente la excepción de `${{ secrets.GITHUB_TOKEN }}`, y en GitHub privado Free verificamos HTTP `403` en CodeQL y `422` en `wait_timer`. A la persona revisora le entregaría el `git diff`, la corrida verde de CI (`46974077618`), el conteo previo de filas inválidas (`0` en Supabase antes de migrar), las memorias relevantes de Engram (`app-comentarios` IDs `#1`–`#5`) y el rollback exacto.
 
 **3. Evidencia para la defensa de la Semana 12**
 
-Presentaré la cadena completa verificable de punta a punta: (1) especificación ancla (`requirements.md`, `design.md` `D-01..D-05`, `tasks.md`); (2) controles locales en vivo (`npm run lint`, `npm test` 27/27 con `tests/test_respuestas.js` 6/6 intacto, `npm run build`, `npm run check:sdd` 9/9, hook `.githooks/pre-commit.mjs` rechazando `.env` y `opencode.json`); (3) memoria real persistente en Engram `3.7.2` (`docs/evidencia-engram.md`, IDs `#1`–`#4`); (4) cierre verificado de las 3 brechas en Supabase (`docs/evidencia-supabase-s11.md`, migración `20261202211143`); y (5) repositorio en GitHub `carusoadrianbruno/app-comentarios` con corridas reales de Actions (`46973178925`), pasando el repo a público y sumando compañero revisor en `production` + falla controlada en PR antes de la defensa final.
+Presentaré la cadena completa verificable de punta a punta: (1) especificación ancla (`requirements.md`, `design.md` `D-01..D-05`, `tasks.md`); (2) controles locales en vivo (`npm run lint`, `npm test` 27/27 con `tests/test_respuestas.js` 6/6 intacto, `npm run build`, `npm run check:sdd` 9/9, hook `.githooks/pre-commit.mjs` rechazando `.env` y `opencode.json`); (3) memoria real persistente en Engram `3.7.2` (`docs/evidencia-engram.md`, IDs `#1`–`#5`); (4) cierre verificado de las 3 brechas en Supabase (`docs/evidencia-supabase-s11.md`, migración `20261202211143`); y (5) repositorio en GitHub `carusoadrianbruno/app-comentarios` con corridas reales de Actions (`46974077618`), pasando el repo a público y sumando compañero revisor en `production` + falla controlada en PR antes de la defensa final.
 
 ### Evidencia de los pasos
 

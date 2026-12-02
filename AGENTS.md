@@ -38,7 +38,7 @@
 - Si en el futuro se propusiera una dependencia npm nueva, detenerse y verificar antes existencia real, autor, repositorio, descargas y CVEs (`LLM03` anti-slopsquatting); mantener zero-dependency por defecto.
 - No registrar en logs el texto crudo ingresado por el usuario (`CWE-117`); loguear únicamente IDs y metadatos estructurados.
 - No ejecutar comandos destructivos ni migraciones DDL (`src/db/migrations/`) sin aprobación explícita humana (`MIGRACION_APROBADA=1`).
-- Prohibido modificar `.github/workflows/`, `.github/CODEOWNERS` u `opencode.json` sin pedido explícito del usuario (`LLM06`).
+- Prohibido modificar `.github/workflows/`, `.github/CODEOWNERS`, `.gitleaks.toml`, `scripts/` u `opencode.json` sin pedido explícito del usuario (`LLM06`).
 - Cada requisito (`RN-xx` o `F-xxx`) de `specs/001-publicar-comentarios/requirements.md` debe estar citado y verificado en `tests/` (`npm run check:sdd`).
 
 

@@ -5,7 +5,7 @@
 **Rama de trabajo:** `feat/semana11-calidad-integridad`  
 **Repositorio GitHub:** `https://github.com/carusoadrianbruno/app-comentarios` (visibilidad actual: `private`)  
 **Base de datos remota (Supabase):** `ycwswwbsqyhycrrhcjiz` (`ACTIVE_HEALTHY`, región `sa-east-1`, PostgreSQL `17.11.0.011`)  
-**Memoria Engram:** `engram 3.7.2`, proyecto `app-comentarios` (IDs `#1`–`#4`)
+**Memoria Engram:** `engram 3.7.2`, proyecto `app-comentarios` (IDs `#1`–`#5`)
 
 ---
 
@@ -21,7 +21,7 @@ Al auditar el borrador inicial contra el estado efectivo del repositorio y las r
 2. **Revisor par en `production`:** al seguir en privado sin colaborador externo asignado, se declara honestamente como **pendiente** asignar compañero/a par al pasar el repo a público pre-S12 (no se inventó usuario).
 3. **Node 24 y arquitectura zero-dependency:** se mantuvo `node-version: '24'`, se generó `package-lock.json` sin dependencias para habilitar `npm ci`, cache npm y `npm audit --audit-level=high`, y se crearon scripts propios sin dependencias en `scripts/lint.mjs`, `scripts/verify_build.mjs` y `scripts/check_sdd.mjs`.
 4. **Cobertura SDD 9/9:** se agregó la cita faltante `F-COM-001` en `tests/test_api.js` (sin tocar `tests/test_respuestas.js`, que permanece 6/6 intacto) logrando **9/9** requisitos de `specs/001-publicar-comentarios/requirements.md` citados y verificados en `tests/`.
-5. **Regla C-05 (Git):** se pusheó únicamente la rama `feat/semana11-calidad-integridad`. La rama `main` quedó integrada localmente y lista para que el titular ejecute `git push -u origin main`.
+5. **Regla C-05 (Git):** se pusheó únicamente la rama `feat/semana11-calidad-integridad`. La rama `main` se integra en local con `--no-ff` tras finalizar auditorías y queda lista para que el titular ejecute `git push -u origin main`.
 
 ---
 

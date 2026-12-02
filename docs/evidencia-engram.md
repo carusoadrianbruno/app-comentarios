@@ -31,15 +31,17 @@ engram 3.7.2
 
 ---
 
-## 2. Memorias registradas vía CLI (Proyecto `app-comentarios`)
+## 2. Memorias registradas en Engram (Proyecto `app-comentarios`)
 
-Las tres memorias canónicas de la Semana 10 se guardaron con rutas relativas al repositorio y sin credenciales ni datos personales:
+Las memorias canónicas del proyecto se guardaron con rutas relativas al repositorio y sin credenciales ni datos personales:
 
-| ID real | Tipo | Título | `sync_id` / Estado |
+| ID real | Tipo | Título / Alcance | `sync_id` / Estado |
 |---|---|---|---|
 | `#1` | `decision` | `RN-003 / D-01: Restriccion de anidamiento a 1 nivel con parent_id reflexivo` | `obs-8b9c18252b20767e` · `active` |
 | `#2` | `bugfix` | `RN-001: Discrepancia en conteo de caracteres con emojis multi-byte (UTF-16 vs Code Points)` | `obs-1eb4b89f9e0d3006` · `active` |
 | `#3` | `dead-end` | `D-02: Delegar la validacion de obligatoriedad (trim) exclusivamente en el cliente frontend` | `active` |
+| `#4` | `session_summary` | `Session summary: app-comentarios` (cierre S5–S10 e integración local en `localhost:3000`) | `obs-0a9763017159c133` · `active` |
+| `#5` | `decision` | `S11: Pipeline CI/CD Node 24, CODEOWNERS y migracion 20261202211143 en Supabase` | `obs-cbf99e92b5cade30` · `active` |
 
 Salidas literales de `engram save`:
 
@@ -78,7 +80,7 @@ Found 1 memories:
     2026-12-02 17:29:07 | project: app-comentarios | scope: project
 ```
 
-### Estadísticas reales del store
+### Estadísticas del store tras las 3 memorias iniciales (`engram stats`)
 
 ```powershell
 engram stats --project app-comentarios
@@ -93,6 +95,8 @@ Engram Memory Stats
   Database:     C:\Users\Adrian\.engram/engram.db
 ```
 
+Tras el cierre de sesión (`#4`) y la decisión técnica de Semana 11 (`#5`), el total verificado en `app-comentarios` asciende a **5 observaciones activas** (`#1`–`#5`).
+
 ### Recuperación vía herramienta MCP (`mem_search`)
 
 Llamada a `call_mcp_tool(ServerName: "engram", ToolName: "mem_search", Arguments: { project: "app-comentarios", query: "respuestas anidamiento parent_id" })`:
@@ -105,4 +109,4 @@ Llamada a `call_mcp_tool(ServerName: "engram", ToolName: "mem_search", Arguments
 
 Los archivos ya entregados de la Semana 10 ([`../registro_semana10.md`](../registro_semana10.md) y [`../semana10_memoria_hitl_Adrian_Bruno_Caruso_20261128.md`](../semana10_memoria_hitl_Adrian_Bruno_Caruso_20261128.md)) permanecen sin modificaciones para respetar el historial enviado el 28/11/2026.
 
-Se deja constancia explícita y auditable de que en aquella entrega figuraba un ID ilustrativo `#1042` y una ruta de configuración anterior, mientras que tras la instalación y ejecución real de Engram `3.7.2` en esta máquina (`2026-12-02`), los identificadores reales asignados en `C:\Users\Adrian\.engram\engram.db` son **`#1`**, **`#2`** y **`#3`**, recuperables de forma efectiva tanto por CLI como mediante el servidor MCP conectado.
+Se deja constancia explícita y auditable de que en aquella entrega figuraba un ID ilustrativo `#1042` y una ruta de configuración anterior, mientras que tras la instalación y ejecución real de Engram `3.7.2` en esta máquina (`2026-12-02`), los identificadores reales asignados en `C:\Users\Adrian\.engram\engram.db` son **`#1`**, **`#2`**, **`#3`** (memorias iniciales), **`#4`** (resumen S5–S10) y **`#5`** (decisión S11), recuperables tanto por CLI como mediante el servidor MCP conectado.

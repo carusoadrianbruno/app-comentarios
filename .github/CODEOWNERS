@@ -1,5 +1,8 @@
-# Protección de rutas críticas de CI, migraciones y gobernanza HITL
+# Protección de rutas críticas de CI, scripts de calidad, migraciones y gobernanza HITL
 /.github/workflows/ @carusoadrianbruno
+/.github/CODEOWNERS @carusoadrianbruno
+/.gitleaks.toml @carusoadrianbruno
+/scripts/ @carusoadrianbruno
 /src/db/migrations/ @carusoadrianbruno
 /AGENTS.md @carusoadrianbruno
 /opencode.json @carusoadrianbruno

@@ -23,8 +23,10 @@ function walk(dir) {
 const files = TARGET_DIRS.flatMap((dir) => walk(dir)).sort();
 const errors = [];
 
-const INNER_HTML_RE = /\.\s*innerHTML\b/;
-const RAW_LOG_RE = /\bconsole\.(?:log|info|warn|error)\([^)]*(?:contenido|req\.body|body\.)/;
+const INNER_HTML_RE =
+  /\.\s*(?:innerHTML|outerHTML)\b|insertAdjacentHTML\s*\(|document\.write\s*\(|setHTMLUnsafe\s*\(|\[\s*['"]innerHTML['"]\s*\]/;
+const RAW_LOG_RE =
+  /\b(?:console\.(?:log|info|warn|error|debug|trace)|process\.stdout\.write)\s*\(.*\b(?:contenido|req\.body|body\.)/;
 
 for (const rel of files) {
   const fullPath = join(ROOT, rel);
