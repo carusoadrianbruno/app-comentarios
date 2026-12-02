@@ -45,7 +45,7 @@ Tras cualquier cambio en modelo, servicio, base de datos, rutas o controladores,
 npm test
 node --disable-warning=ExperimentalWarning tests/test_respuestas.js
 ```
-**Criterio de éxito:** `npm test` (`tests/run_all.js`) debe finalizar con `EXIT 0` ejecutando las tres suites (`test_respuestas.js` 6/6, `test_reglas.js` 8/8 y `test_api.js` 12/12) sin dejar datos residuales.
+**Criterio de éxito:** `npm test` (`tests/run_all.js`) debe finalizar con `EXIT 0` ejecutando las tres suites (`test_respuestas.js` 6/6, `test_reglas.js` 8/8 y `test_api.js` 13/13) sin dejar datos residuales.
 
 ### Paso 4: Registro y Trazabilidad
 Documentar cualquier brecha o decisión citando los identificadores canónicos (`RN-001..RN-005`, `F-COM-001/002`, `F-RES-001`, `F-MOD-001`, `D-01..D-05`) y respetar el protocolo Engram de `AGENTS.md`.

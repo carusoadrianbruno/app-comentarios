@@ -8,7 +8,7 @@
 
 ## 1. Lo que ya queda preparado en el repositorio
 
-- **Pipeline base de CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):** se dispara en `push` y `pull_request` hacia `main` sobre Node 24 ejecutando `npm test` (26 verificaciones: `tests/test_respuestas.js` 6/6, `tests/test_reglas.js` 8/8 y `tests/test_api.js` 12/12). *(Nota: inactivo hasta configurar remoto en GitHub).*
+- **Pipeline base de CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):** se dispara en `push` y `pull_request` hacia `main` sobre Node 24 ejecutando `npm test` (27 verificaciones: `tests/test_respuestas.js` 6/6, `tests/test_reglas.js` 8/8 y `tests/test_api.js` 13/13). *(Nota: inactivo hasta configurar remoto en GitHub).*
 - **Hook local HITL ([`.githooks/pre-commit.mjs`](../../.githooks/pre-commit.mjs)):** bloquea `.env*`, `*.db`, patrones de secretos y cambios en `src/db/migrations/` sin `MIGRACION_APROBADA=1`.
 - **Controles de agente y matriz ([`opencode.json`](../../opencode.json), [`docs/controles-hitl.md`](../../docs/controles-hitl.md)):** `edit` y `shell` en modo `ask`, `git push*` en `deny`, y brechas clasificadas con responsable y fecha.
 - **Migración SQL pendiente ([`001_s7_brechas_postgres.sql`](../../src/db/migrations/001_s7_brechas_postgres.sql)):** lista e idempotente para cerrar las 3 brechas detectadas en Supabase en la Semana 7.
