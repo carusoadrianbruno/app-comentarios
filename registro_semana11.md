@@ -3,9 +3,9 @@
 **Proyecto:** App de Comentarios (`carusoadrianbruno/app-comentarios`)  
 **Fecha:** 2026-12-02  
 **Rama de trabajo:** `feat/semana11-calidad-integridad`  
-**Repositorio GitHub:** `https://github.com/carusoadrianbruno/app-comentarios` (visibilidad actual: `private`)  
+**Repositorio GitHub:** `https://github.com/carusoadrianbruno/app-comentarios` (visibilidad actual: `public`, tras transición controlada desde `private` el 2026-12-02)  
 **Base de datos remota (Supabase):** `ycwswwbsqyhycrrhcjiz` (`ACTIVE_HEALTHY`, región `sa-east-1`, PostgreSQL `17.11.0.011`)  
-**Memoria Engram:** `engram 3.7.2`, proyecto `app-comentarios` (IDs `#1`–`#5`)
+**Memoria Engram:** `engram 3.7.2`, proyecto `app-comentarios` (IDs `#1`–`#6`)
 
 ---
 
@@ -13,12 +13,11 @@
 
 Al auditar el borrador inicial contra el estado efectivo del repositorio y las restricciones constitucionales (C-04, C-05, C-13, C-21), se alinearon estos puntos clave para mantener 100 % de fidelidad sin inventar datos:
 
-1. **Visibilidad real del repositorio:** por decisión explícita del titular (*«dejalo en privado por ahora»*), el repo se creó en modo **`private`**. Eso activó mediciones reales sobre GitHub Free:
+1. **Transición de visibilidad (`private` → `public`) y mediciones reales:** en una primera etapa se creó en `private` (dejando medidos HTTP `403` en CodeQL y HTTP `422` de plan en `production`); luego, por autorización expresa del titular, se pasó a **`PUBLIC`** con `gh repo edit`:
    - `Dependabot alerts` (`vulnerability-alerts`) y `Automated security fixes`: habilitados vía API (`EXIT 0`).
-   - `staging` (`29349641652`) y `production` (`29349643526`): environments creados vía API (`EXIT 0`).
-   - `wait_timer=5` y `prevent_self_review=true` en `production`: devolvió **HTTP `422`** (*"Please ensure the billing plan supports the wait timer protection rule"*).
-   - `code-scanning/default-setup` y job `codeql`: devolvió **HTTP `403`** (*"Code scanning is not enabled for this repository"*). Se condicionó `codeql` en `.github/workflows/ci.yml` con `if: github.event.repository.visibility == 'public'` y se ajustó `deploy-staging` para exigir éxito de `quality`, `dependencies` y `secrets` permitiendo `codeql` en `success` o `skipped`.
-2. **Revisor par en `production`:** al seguir en privado sin colaborador externo asignado, se declara honestamente como **pendiente** asignar compañero/a par al pasar el repo a público pre-S12 (no se inventó usuario).
+   - `staging` (`29349641652`) y `production` (`29349643526`): environments creados vía API (`EXIT 0`). Tras pasar a público se activó **`wait_timer: 5`** en `production` (`rule id: 74983649`); al enviar `prevent_self_review: true` sin revisores asignados, la API devolvió **HTTP `422`** (*"Required reviewers must have at least one reviewer to set prevent_self_review"*), por lo que ese flag queda listo para habilitarse en cuanto se asigne el usuario del compañero/a par.
+   - `codeql` (`SAST (CodeQL JS)`): antes condicionado a `visibility == 'public'`, tras cambiar a público se ejecutó completo y pasó en verde (**Run `46997928446`**).
+2. **Revisor par en `production`:** al no haber colaborador asignado todavía, se declara honestamente como **pendiente** asignar compañero/a par para completar `prevent_self_review` (no se inventó usuario).
 3. **Node 24 y arquitectura zero-dependency:** se mantuvo `node-version: '24'`, se generó `package-lock.json` sin dependencias para habilitar `npm ci`, cache npm y `npm audit --audit-level=high`, y se crearon scripts propios sin dependencias en `scripts/lint.mjs`, `scripts/verify_build.mjs` y `scripts/check_sdd.mjs`.
 4. **Cobertura SDD 9/9:** se agregó la cita faltante `F-COM-001` en `tests/test_api.js` (sin tocar `tests/test_respuestas.js`, que permanece 6/6 intacto) logrando **9/9** requisitos de `specs/001-publicar-comentarios/requirements.md` citados y verificados en `tests/`.
 5. **Regla C-05 (Git):** se pusheó únicamente la rama `feat/semana11-calidad-integridad`. La rama `main` se integra en local con `--no-ff` tras finalizar auditorías y queda lista para que el titular ejecute `git push -u origin main`.
@@ -38,11 +37,18 @@ Al auditar el borrador inicial contra el estado efectivo del repositorio y las r
 
 ### 2.2. GitHub Actions (`carusoadrianbruno/app-comentarios`)
 - **Corrida inicial `46972218901`:** `Quality & SDD Gates (Node 24)`, `SCA (npm audit)` y `Escaneo de secretos (Gitleaks)` en `success`; `SAST (CodeQL JS)` falló con `Resource not accessible by integration` al no estar Code Scanning habilitado en privado Free.
-- **Corrida de verificación `46973178925` (tras ajuste `499b01c`):** conclusión **`success`**. Jobs en verde:
-  - `Escaneo de secretos (Gitleaks)` (`143793303197`)
-  - `Quality & SDD Gates (Node 24)` (`143793303532`)
-  - `SCA (npm audit)` (`143793303729`)
-  - `SAST (CodeQL JS)`, `Dependency Review (PR)`, `Deploy a Staging` y `Deploy a Production`: `skipped` según condiciones esperadas de rama/visibilidad.
+- **Corridas en privado tras ajuste (`46973178925` y `46976717759`, commit `0fa008a`):** conclusión **`success`**. Jobs en verde:
+  - `Escaneo de secretos (Gitleaks)` (`143806160199`)
+  - `Quality & SDD Gates (Node 24)` (`143806160734`)
+  - `SCA (npm audit)` (`143806160983`)
+  - `SAST (CodeQL JS)`, `Dependency Review (PR)`, `Deploy a Staging` y `Deploy a Production`: `skipped` según condiciones esperadas de rama/visibilidad privada.
+- **Corrida en repositorio `PUBLIC` (`46997928446`, `workflow_dispatch` sobre `0fa008a`):** conclusión **`success`**, con los **4 jobs automáticos en verde**:
+  - `SCA (npm audit)` (`143882313779`) → **`success`**
+  - `Quality & SDD Gates (Node 24)` (`143882314192`) → **`success`**
+  - `SAST (CodeQL JS)` (`143882314285`) → **`success`**
+  - `Escaneo de secretos (Gitleaks)` (`143882314474`) → **`success`**
+  - `Dependency Review (PR)` (`143882316226`), `Deploy a Staging` (`143882935349`) y `Deploy a Production (Approval Gate)` (`143882936297`) → `skipped` (no es PR ni `push` a `main`).
+- **Estado medido de `environments/production` (`id: 29349643526`):** `wait_timer: 5` activo (`rule id: 74983649`); `prevent_self_review: true` devolvió HTTP `422` por requerir al menos un revisor asignado.
 
 ### 2.3. Supabase PostgreSQL (`ycwswwbsqyhycrrhcjiz`)
 - Restaurado de `INACTIVE` a `ACTIVE_HEALTHY` vía MCP (`supabase:restore_project`).
