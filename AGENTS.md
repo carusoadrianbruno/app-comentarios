@@ -30,4 +30,16 @@
 - `npm start` — Levanta el servidor HTTP y frontend estático en `http://localhost:3000` usando SQLite local (`data/comentarios.db`).
 - `git config core.hooksPath .githooks` — Activa en Git los hooks locales HITL (`.githooks/pre-commit.mjs`).
 
+## Reglas de Seguridad (Semana 11 · Anexo A)
+- Toda consulta SQL debe ser parametrizada (`?` en SQLite o `$1, $2` en PostgreSQL); prohibido concatenar entrada de usuario (`CWE-89`).
+- Toda salida HTTP de datos de usuario se serializa como JSON y en `public/js/` se renderiza únicamente con `textContent` y `createElement`, nunca con `innerHTML` (`CWE-79`).
+- Todo endpoint de eliminación (`DELETE /api/comentarios/:id`) debe verificar autorización (`X-Role: Moderador`) antes de tocar la base y devolver HTTP `403` (`RN-005`) si falta o no coincide (`CWE-639`).
+- Prohibido escribir credenciales, tokens, contraseñas o cadenas de conexión en el código o historial (`CWE-798`); las variables sensibles viven fuera de Git (`.env` bloqueado por `.githooks/pre-commit.mjs`).
+- Si en el futuro se propusiera una dependencia npm nueva, detenerse y verificar antes existencia real, autor, repositorio, descargas y CVEs (`LLM03` anti-slopsquatting); mantener zero-dependency por defecto.
+- No registrar en logs el texto crudo ingresado por el usuario (`CWE-117`); loguear únicamente IDs y metadatos estructurados.
+- No ejecutar comandos destructivos ni migraciones DDL (`src/db/migrations/`) sin aprobación explícita humana (`MIGRACION_APROBADA=1`).
+- Prohibido modificar `.github/workflows/`, `.github/CODEOWNERS`, `.gitleaks.toml`, `scripts/` u `opencode.json` sin pedido explícito del usuario (`LLM06`).
+- Cada requisito (`RN-xx` o `F-xxx`) de `specs/001-publicar-comentarios/requirements.md` debe estar citado y verificado en `tests/` (`npm run check:sdd`).
+
+
 

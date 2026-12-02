@@ -6,7 +6,7 @@ const SECRET_RE = new RegExp(
     'ghp_[A-Za-z0-9]{20,}',
     'github_pat_[A-Za-z0-9_]{20,}',
     'AKIA[0-9A-Z]{16}',
-    '(?:password|passwd|api[_-]?key|token)\\s*[:=]',
+    '[\'"]?(?:password|passwd|secret|db_pass|api[_-]?key|token)[\'"]?\\s*[:=](?!=)(?![ \\t]*(?:\\$\\{\\{\\s*secrets\\.[A-Za-z0-9_]+\\s*\\}\\}|process\\.env\\.[A-Za-z0-9_]+|null|undefined|$)[ \\t;,"\'\\r\\n]*$)',
     '-----BEGIN [A-Z ]*PRIVATE KEY',
     '(?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?):\\/\\/'
   ].join('|'),

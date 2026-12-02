@@ -32,7 +32,7 @@ async function runApiTests() {
       console.log('✔ API 1 PASÓ: GET /api/comentarios vacío -> 200 y headers');
     }
 
-    // 2. POST /api/comentarios válido -> 201 con sobre exacto e ISO UTC
+    // 2. POST /api/comentarios válido (F-COM-001 CA-1) -> 201 con sobre exacto e ISO UTC
     let comentarioPrincipal;
     {
       const res = await fetch(`${baseUrl}/api/comentarios`, {
@@ -52,7 +52,7 @@ async function runApiTests() {
       console.log('✔ API 2 PASÓ: POST /api/comentarios -> 201 con sobre e ISO UTC');
     }
 
-    // 3. POST /api/comentarios > 500 caracteres -> 400 RN-001
+    // 3. POST /api/comentarios > 500 caracteres (F-COM-001 CA-2 / RN-001) -> 400 RN-001
     {
       const res = await fetch(`${baseUrl}/api/comentarios`, {
         method: 'POST',
@@ -66,7 +66,7 @@ async function runApiTests() {
       console.log('✔ API 3 PASÓ: POST 501 chars -> 400 RN-001');
     }
 
-    // 4. POST /api/comentarios solo espacios -> 400 RN-002 y autor faltante/>80 -> 400 RN-004
+    // 4. POST /api/comentarios solo espacios (F-COM-001 CA-3 / RN-002) y autor faltante/>80 -> 400 RN-004
     {
       const res = await fetch(`${baseUrl}/api/comentarios`, {
         method: 'POST',

@@ -4,7 +4,10 @@
   "type": "module",
   "description": "App de Comentarios - Trayecto Arquitectos de Orquestación e Ingeniería IA",
   "scripts": {
+    "lint": "node scripts/lint.mjs",
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
-    "test": "node --disable-warning=ExperimentalWarning tests/run_all.js"
+    "test": "node --disable-warning=ExperimentalWarning tests/run_all.js",
+    "build": "node scripts/verify_build.mjs",
+    "check:sdd": "node scripts/check_sdd.mjs"
   }
 }
