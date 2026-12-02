@@ -9,15 +9,15 @@ Fecha: 2/12/2026
 Alumno: Adrian Bruno Caruso
 Repositorio: carusoadrianbruno/app-comentarios
 Rama principal: main
-Stack: node | Visibilidad: privado | Base de datos: Supabase
+Stack: node | Visibilidad: público | Base de datos: Supabase
 
 ================================================================
 2. MAPA DE RIESGOS
 ================================================================
 
-1. Inyección SQL (CWE-89) | Dónde: POST /api/comentarios y src/services/comentarios.service.js | Control: SAST (CodeQL JS en público) + consultas parametrizadas (detecta concatenaciones antes del merge) | Severidad: Alta
+1. Inyección SQL (CWE-89) | Dónde: POST /api/comentarios y src/services/comentarios.service.js | Control: SAST (CodeQL JS activo en público) + consultas parametrizadas (detecta concatenaciones antes del merge) | Severidad: Alta
 2. Control de acceso roto (IDOR / CWE-639 / RN-005) | Dónde: DELETE /api/comentarios/:id en src/api/moderacion.controller.js | Control: Test automatizado del spec (tests/test_reglas.js y tests/test_api.js: exige HTTP 403 donde SAST suele pasar de largo) | Severidad: Alta
-3. XSS (CWE-79) | Dónde: Render de autor y contenido en public/js/app.js (textContent) y CSP en src/server.js | Control: SAST (CodeQL JS) + scripts/lint.mjs (bloquea sinks DOM peligrosos como innerHTML/outerHTML) | Severidad: Alta
+3. XSS (CWE-79) | Dónde: Render de autor y contenido en public/js/app.js (textContent) y CSP en src/server.js | Control: SAST (CodeQL JS activo en público) + scripts/lint.mjs (bloquea sinks DOM peligrosos como innerHTML/outerHTML) | Severidad: Alta
 4. Secreto expuesto en el código o historial (CWE-798) | Dónde: .env*, *.db e historial Git | Control: Escaneo de secretos (hook .githooks/pre-commit.mjs frena el commit local y Gitleaks revisa todo el historial) | Severidad: Alta
 5. Modificación de CI o DDL sin autorización (LLM06) | Dónde: .github/workflows/ci.yml, src/db/migrations/, AGENTS.md, .gitleaks.toml, scripts/, opencode.json | Control: CODEOWNERS (@carusoadrianbruno) + hook MIGRACION_APROBADA=1 (impide al agente alterar sus propios controles) | Severidad: Alta
 6. Paquete inventado por el agente (slopsquatting / LLM03) o CVE | Dónde: package.json y package-lock.json (0 dependencias externas) | Control: Dependency review en PR + npm audit --audit-level=high + Dependabot (alerta sobre cambios al lockfile o CVEs) | Severidad: Media
@@ -156,15 +156,15 @@ jobs:
 
 Environments:
 - staging | revisores: ninguno | wait timer: 0 min | ramas: main | sin auto-aprobación: no
-- production | revisores: Pendiente compañero par (HTTP 422 en repo privado Free) | wait timer: 5 min | ramas: main | sin auto-aprobación: sí
+- production | revisores: Pendiente compañero par (HTTP 422 si se activa prevent_self_review sin revisor) | wait timer: 5 min (activo en repo público, rule id 74983649) | ramas: main | sin auto-aprobación: sí (pendiente asignar par)
 
 Protección de la rama principal:
-[x] Exigir revisión de CODEOWNERS (.github/CODEOWNERS creado en repositorio; aplicación remota pendiente al abrir a público)
-[ ] Exigir Pull Request antes del merge (pendiente push humano de main y paso a público)
-[ ] Exigir status checks en verde (quality, codeql, dependencies, secrets, dependency-review — pendiente push humano de main y paso a público)
-[ ] Exigir al menos una aprobación distinta del autor (pendiente paso a público)
-[ ] Bloquear force-push y borrado de la rama (pendiente push humano de main y paso a público)
-[ ] Exigir que la rama esté actualizada antes del merge (pendiente paso a público)
+[x] Exigir revisión de CODEOWNERS (.github/CODEOWNERS creado en repositorio; repo ya público, pendiente push de main)
+[ ] Exigir Pull Request antes del merge (pendiente push humano de main por regla C-05)
+[ ] Exigir status checks en verde (quality, codeql, dependencies, secrets, dependency-review — pendiente push humano de main)
+[ ] Exigir al menos una aprobación distinta del autor (pendiente asignar par y proteger main)
+[ ] Bloquear force-push y borrado de la rama (pendiente push humano de main)
+[ ] Exigir que la rama esté actualizada antes del merge (pendiente push humano de main)
 
 Matriz de aprobación:
 - Estilos CSS o textos de la interfaz (public/css/estilos.css, public/index.html) | riesgo: Bajo | aprueba: Merge tras gates verdes y revisión liviana | evidencia: lint, 27/27 tests, build, check:sdd y Gitleaks en verde
@@ -203,10 +203,10 @@ Hallazgos esperados:
 La combinación de Dependency review / auditoría de dependencias más el gate de cobertura del spec (npm run check:sdd) habría frenado de raíz el módulo JWT y de usuarios inventado fuera del alcance v1: toda alta en package.json habría disparado revisión en el PR y cualquier código sin trazabilidad hacia RN-001..RN-005 o F-COM/RES/MOD-001 habría fallado automáticamente antes de llegar a revisión humana.
 
 2. Decisión que no delegaría a un gate automático y evidencia para quien decide:
-No delegaría aprobar migraciones DDL sobre datos compartidos (como 001_s7_brechas_postgres.sql en Supabase), desplegar a production ni modificar las propias reglas de control (.github/workflows/ci.yml, AGENTS.md, CODEOWNERS, .gitleaks.toml, scripts/). Al revisor humano le daría el git diff explicado, las corridas verdes reales de Actions (46973178925 y 46974077618), el conteo de filas inválidas previo (0 en Supabase), las memorias de Engram (IDs #1 a #5) y el procedimiento exacto de rollback.
+No delegaría aprobar migraciones DDL sobre datos compartidos (como 001_s7_brechas_postgres.sql en Supabase), desplegar a production ni modificar las propias reglas de control (.github/workflows/ci.yml, AGENTS.md, CODEOWNERS, .gitleaks.toml, scripts/). Al pasar el repo a público se activaron CodeQL (46997928446 en verde) y wait_timer: 5 en production, mientras GitHub exige al menos un revisor asignado para habilitar prevent_self_review. Al revisor humano le daría el git diff explicado, las corridas verdes reales de Actions (46976717759 y 46997928446), el conteo de filas inválidas previo (0 en Supabase), las memorias de Engram (IDs #1 a #6) y el procedimiento exacto de rollback.
 
 3. Evidencia para la defensa de la Semana 12:
-La cadena SDD completa verificada: specs (requirements.md, design.md D-01..D-05, tasks.md), scripts y 27/27 tests en verde (incluyendo test_respuestas.js 6/6 intacto y check:sdd 9/9), controles HITL locales (.githooks/pre-commit.mjs, opencode.json, docs/controles-hitl.md), memoria real Engram 3.7.2 (docs/evidencia-engram.md), migración 20261202211143 en Supabase (docs/evidencia-supabase-s11.md) y el repo carusoadrianbruno/app-comentarios con corridas verdes listo para abrirse a público con compañero revisor y falla controlada.
+La cadena SDD completa verificada: specs (requirements.md, design.md D-01..D-05, tasks.md), scripts y 27/27 tests en verde (incluyendo test_respuestas.js 6/6 intacto y check:sdd 9/9), controles HITL locales (.githooks/pre-commit.mjs, opencode.json, docs/controles-hitl.md), memoria real Engram 3.7.2 (docs/evidencia-engram.md), migración 20261202211143 en Supabase (docs/evidencia-supabase-s11.md) y el repo público carusoadrianbruno/app-comentarios con los 4 jobs automáticos de Actions en verde (incluyendo SAST CodeQL JS en 46997928446) y wait_timer: 5 en production, listo para completar el push de main, el compañero revisor y la falla controlada en PR.
 
 Evidencia de los pasos:
 1. Datos del proyecto: completa
