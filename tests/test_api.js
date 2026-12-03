@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { createApp } from '../src/server.js';
 
 const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const EXPECTED_CSP =
+  "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 async function runApiTests() {
   console.log('--- Iniciando suite de integración HTTP (test_api.js) ---');
@@ -24,7 +26,7 @@ async function runApiTests() {
     {
       const res = await fetch(`${baseUrl}/api/comentarios`);
       assert.equal(res.status, 200);
-      assert.equal(res.headers.get('content-security-policy'), "default-src 'self'");
+      assert.equal(res.headers.get('content-security-policy'), EXPECTED_CSP);
       assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
       assert.equal(res.headers.get('cache-control'), 'no-store');
       const body = await res.json();
@@ -301,14 +303,14 @@ async function runApiTests() {
       const res = await fetch(`${baseUrl}/`);
       assert.equal(res.status, 200);
       assert.match(res.headers.get('content-type') ?? '', /^text\/html/);
-      assert.equal(res.headers.get('content-security-policy'), "default-src 'self'");
+      assert.equal(res.headers.get('content-security-policy'), EXPECTED_CSP);
       assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
       const html = await res.text();
       assert.match(html, /OK/);
       console.log('✔ API 11 PASÓ: GET / -> 200 text/html');
     }
 
-    // 12. GET /../package.json -> != 200 (vía fetch y sockets raw con /../ y /%2e%2e/)
+    // 12. GET /../package.json -> != 200 (vía fetch y sockets raw con /../, /%2e%2e/, // y rutas fuera de allowlist)
     {
       const resFetch = await fetch(`${baseUrl}/../package.json`);
       assert.notEqual(resFetch.status, 200);
@@ -326,6 +328,11 @@ async function runApiTests() {
           req.end();
         });
         assert.equal(rawStatus, 403);
+      }
+
+      for (const hiddenPath of ['//', '/package.json', '/src/server.js']) {
+        const resHidden = await fetch(`${baseUrl}${hiddenPath}`);
+        assert.equal(resHidden.status, 404);
       }
       console.log('✔ API 12 PASÓ: Path traversal /../package.json bloqueado (!= 200 / 403)');
     }

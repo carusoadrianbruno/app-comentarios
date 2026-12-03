@@ -23,12 +23,12 @@
         <form id="form-comentario" class="formulario" novalidate>
           <div class="campo">
             <label for="autor">Autor</label>
-            <input id="autor" name="autor" type="text" maxlength="80" autocomplete="name" required>
+            <input id="autor" name="autor" type="text" autocomplete="name" required>
           </div>
 
           <div class="campo">
             <label for="contenido">Comentario</label>
-            <textarea id="contenido" name="contenido" rows="3" required></textarea>
+            <textarea id="contenido" name="contenido" rows="3" aria-describedby="contador" required></textarea>
             <div class="campo__pie">
               <span id="contador" class="contador" aria-live="polite">0/500</span>
             </div>
@@ -37,14 +37,14 @@
           <div id="alerta-principal" class="alerta" role="alert" hidden></div>
 
           <div class="formulario__acciones">
-            <button id="btn-publicar" class="btn-primario" type="submit" disabled>Publicar</button>
+            <button id="btn-publicar" class="btn-primario" type="submit">Publicar</button>
           </div>
         </form>
       </section>
 
       <section aria-labelledby="titulo-comentarios">
         <h2 id="titulo-comentarios" class="seccion-titulo">Comentarios</h2>
-        <section id="lista" class="lista-comentarios" aria-live="polite"></section>
+        <section id="lista" class="lista-comentarios" aria-live="polite" aria-busy="false"></section>
       </section>
     </main>
   </div>

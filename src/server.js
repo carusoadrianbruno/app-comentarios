@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { initDb } from './db/db.js';
@@ -10,13 +10,15 @@ import { handleApiRoute } from './api/comentarios.routes.js';
 import { sendJson } from './api/comentarios.controller.js';
 
 const MAX_BODY_BYTES = 10 * 1024;
+const CSP_POLICY =
+  "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml'
-};
+const STATIC_ROUTES = new Map([
+  ['/', { file: 'index.html', contentType: 'text/html; charset=utf-8' }],
+  ['/index.html', { file: 'index.html', contentType: 'text/html; charset=utf-8' }],
+  ['/js/app.js', { file: 'js/app.js', contentType: 'application/javascript; charset=utf-8' }],
+  ['/css/estilos.css', { file: 'css/estilos.css', contentType: 'text/css; charset=utf-8' }]
+]);
 
 function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolvePromise, rejectPromise) => {
@@ -102,17 +104,14 @@ async function serveStaticFile(req, res, rawPath, decodedPath, resolvedPublicDir
     return;
   }
 
-  const relativePath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
-  const targetPath = resolve(resolvedPublicDir, relativePath);
-  const publicPrefix = resolvedPublicDir.endsWith(sep)
-    ? resolvedPublicDir
-    : resolvedPublicDir + sep;
-
-  if (targetPath !== resolvedPublicDir && !targetPath.startsWith(publicPrefix)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Forbidden');
+  const routeEntry = STATIC_ROUTES.get(decodedPath);
+  if (!routeEntry) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
     return;
   }
+
+  const targetPath = join(resolvedPublicDir, routeEntry.file);
 
   try {
     const fileStat = await stat(targetPath);
@@ -122,17 +121,14 @@ async function serveStaticFile(req, res, rawPath, decodedPath, resolvedPublicDir
       return;
     }
 
-    const ext = extname(targetPath).toLowerCase();
-    const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';
-
     if (req.method === 'HEAD') {
-      res.writeHead(200, { 'Content-Type': contentType });
+      res.writeHead(200, { 'Content-Type': routeEntry.contentType });
       res.end();
       return;
     }
 
     const content = await readFile(targetPath);
-    res.writeHead(200, { 'Content-Type': contentType });
+    res.writeHead(200, { 'Content-Type': routeEntry.contentType });
     res.end(content);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -149,7 +145,7 @@ export function createApp({ dbPath = 'data/comentarios.db', publicDir } = {}) {
 
   const server = createServer(async (req, res) => {
     try {
-      res.setHeader('Content-Security-Policy', "default-src 'self'");
+      res.setHeader('Content-Security-Policy', CSP_POLICY);
       res.setHeader('X-Content-Type-Options', 'nosniff');
 
       const rawUrl = req.url || '/';

@@ -4,8 +4,12 @@ title = "Gitleaks — App de Comentarios"
 useDefault = true
 
 [[allowlists]]
-description = "Material didáctico histórico del curso y definición del regex en el hook pre-commit"
+description = "Definición de patrones regex dentro del hook pre-commit"
+condition = "AND"
+regexTarget = "line"
 paths = [
-  '''^TAREAS - RECURSOS/''',
   '''^\.githooks/pre-commit\.mjs$''',
+]
+regexes = [
+  '''^\s*'(?:sk-|ghp_|github_pat_|sbp_|sb_secret_|AKIA|eyJ|Bearer|-----BEGIN|\[\x27|\(\?:postgres)[^'\r\n]*(?:\[|\\\/|\(\?:)[^'\r\n]*',?\s*$''',
 ]

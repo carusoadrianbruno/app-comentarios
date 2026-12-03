@@ -175,6 +175,7 @@ body.modo-moderador-activo .moderador-toggle {
 .formulario__acciones {
   display: flex;
   justify-content: flex-end;
+  gap: 0.6rem;
 }
 
 button {
@@ -257,6 +258,12 @@ button:disabled {
   gap: 1rem;
 }
 
+.campo input[type="text"][aria-invalid="true"],
+.campo textarea[aria-invalid="true"] {
+  border-color: var(--peligro);
+}
+
+.estado-cargando,
 .estado-vacio {
   margin: 0;
   padding: 1.75rem 1.25rem;
