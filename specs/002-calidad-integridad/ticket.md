@@ -1,36 +1,43 @@
-# Ticket S11 — Calidad e Integridad (Implementado en privado · Listo para cierre público S12)
+# Ticket S11–S12 — Calidad, Integridad y Auditoría Final
 
-**Estado:** Implementado en rama `feat/semana11-calidad-integridad` (pendiente push humano de `main` y apertura a público para defensa S12)  
-**Responsable:** Adrian Bruno Caruso  
-**Repositorio GitHub creado:** `https://github.com/carusoadrianbruno/app-comentarios` (visibilidad actual: **`private`**)
-
----
-
-## 1. Implementación verificada en Semana 11 `[MEDIDO]`
-
-- **Reglas de Seguridad Anexo A en [`AGENTS.md`](../../AGENTS.md):** incorporadas las 9 reglas (`CWE-89`, `CWE-79`, `CWE-639`, `CWE-798`, `LLM03`, `CWE-117`, DDL con `MIGRACION_APROBADA=1`, `LLM06`, trazabilidad SDD).
-- **Scripts de calidad sin dependencias:**
-  - `npm run lint` ([`scripts/lint.mjs`](../../scripts/lint.mjs)): `node --check` sobre 16 archivos `.js`/`.mjs` + bloqueo estático de `.innerHTML` en cliente y logs de entrada cruda en backend.
-  - `npm run build` ([`scripts/verify_build.mjs`](../../scripts/verify_build.mjs)): verificación de artefactos clave e instanciación de `createApp()`.
-  - `npm run check:sdd` ([`scripts/check_sdd.mjs`](../../scripts/check_sdd.mjs)): cobertura **9/9** de requisitos (`RN-001..RN-005`, `F-COM-001`, `F-COM-002`, `F-RES-001`, `F-MOD-001`) en `tests/`.
-  - `package-lock.json` generado para habilitar `npm ci`, cache de npm y `npm audit --audit-level=high` (`0 vulnerabilities`).
-- **Gobernanza y secretos en GitHub:**
-  - [`.github/CODEOWNERS`](../../.github/CODEOWNERS) protegiendo `.github/workflows/`, `src/db/migrations/`, `AGENTS.md`, `opencode.json` y `.githooks/` (`@carusoadrianbruno`).
-  - [`.gitleaks.toml`](../../.gitleaks.toml) configurando Gitleaks v8 sobre todo el código activo.
-  - Dependabot alerts y Automated security fixes habilitados vía API (`VULN_EXIT=0`, `SECFIX_EXIT=0`).
-  - Environments `staging` (`29349641652`) y `production` (`29349643526`) creados en el repositorio.
-- **Corrida real de CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):**
-  - Run `46973178925` (`conclusion: "success"`): `Quality & SDD Gates (Node 24)` (`143793303532`), `SCA (npm audit)` (`143793303729`) y `Escaneo de secretos (Gitleaks)` (`143793303197`) finalizaron en verde.
-- **Supabase (`ycwswwbsqyhycrrhcjiz`):** restaurado a `ACTIVE_HEALTHY`; migración `s7_brechas_comentarios` (`20261202211143`) aplicada y verificada en [`docs/evidencia-supabase-s11.md`](../../docs/evidencia-supabase-s11.md).
-- **Entregables de actividad S11:** `pipeline_calidad_semana11_Adrian_Bruno_Caruso.md`, `pipeline_calidad_semana11_Adrian_Bruno_Caruso.txt` y `registro_semana11.md`.
+**Estado:** Auditoría integral ejecutada en rama `fix/auditoria-integral-s12` · PR `#2` en verde (`CLEAN`, `CodeQL results_count: 0`), listo para merge humano en `main` (`C-05`)  
+**Responsable:** Adrian Bruno Caruso (`@carusoadrianbruno`, autor y mantenedor individual)  
+**Repositorio GitHub (`PUBLIC`):** `https://github.com/carusoadrianbruno/app-comentarios` (`default_branch: main`)
 
 ---
 
-## 2. Pendientes explícitos condicionados a visibilidad pública / humano (pre-S12)
+## 1. Implementación y auditoría verificadas `[MEDIDO]`
 
-- [ ] **Publicar rama `main` en GitHub (`git push -u origin main`)** por cuenta del titular (C-05 prohíbe al agente pushear directo a `main`).
-- [ ] **Cambiar visibilidad a pública** (o habilitar GHAS/Team) para activar sin restricciones gratuitas del plan Free:
-  - **CodeQL (`codeql`)**: en privado devolvió HTTP `403` (*Code scanning is not enabled*); quedó condicionado a `github.event.repository.visibility == 'public'`.
-  - **Environment `production` (`wait_timer=5`, `prevent_self_review=true`, `Required reviewers`)**: en privado devolvió HTTP `422` (*billing plan supports the wait timer protection rule*); agregar handle real del compañero/a par al abrir el repo.
-  - **Branch protection en `main`**: exigir `quality`, `codeql`, `dependencies`, `secrets`, `dependency-review`, revisión de `CODEOWNERS`, `Require branch to be up to date` y bloqueo de force-push.
-- [ ] **Falla controlada en PR real:** abrir PR desde rama de prueba rompiendo un check (o intentando agregar dependencia/sin test SDD), capturar rechazo del gate, corregir y documentar evidencia para defensa de Semana 12.
+- **Exclusión y ordenamiento de material del curso (`TAREAS - RECURSOS/`):**
+  - Reorganizado localmente por semana (`00_Programa_y_Diagnostico`, `S03`–`S12`) con [`TAREAS - RECURSOS/INDICE.md`](../../TAREAS%20-%20RECURSOS/INDICE.md) y copias exactas de entregas junto a cada clase.
+  - Desindexado de Git (`git rm -r --cached "TAREAS - RECURSOS/"`), agregado a [`.gitignore`](../../.gitignore) y bloqueado contra reingreso accidental en [`.githooks/pre-commit.mjs`](../../.githooks/pre-commit.mjs).
+  - Archivos personales o vacíos ajenos movidos a `D:\DESCARGAS INTERNET\Archivos_Personales_Fuera_App_Comentarios`.
+- **Cierre de seguridad SAST/CSP/Static Files (`src/server.js`):**
+  - Reemplazada resolución dinámica `resolve(resolvedPublicDir, relativePath)` por mapa estático constante `STATIC_ROUTES` (`/`, `/index.html`, `/js/app.js`, `/css/estilos.css`), eliminando las alertas CodeQL `js/path-injection` `#1` y `#2` (junto con `#3`–`#6` al remover los HTML de recursos de Git).
+  - Cabecera `Content-Security-Policy` endurecida a `default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`.
+- **Scripts de calidad y hooks sin dependencias:**
+  - `npm run lint` ([`scripts/lint.mjs`](../../scripts/lint.mjs)): `node --check` sobre `17` archivos JS/MJS, tokenizador que ignora comentarios conservando strings/regexes, detección multilínea de logs crudos (`CWE-117`), SQL dinámico (`CWE-89`), sinks XSS (`CWE-79`), validación JSON (`opencode.json` V1 sin `permissions` V2), CSP en `public/index.html` / `src/server.js` y control de finales LF en `.githooks/pre-commit` (`.gitattributes`).
+  - `npm test` ([`tests/run_all.js`](../../tests/run_all.js)): **32/32** (`test_respuestas.js` 6/6 intacto + `test_reglas.js` 8/8 + `test_api.js` 13/13 + `test_ui_dom.js` 5/5).
+  - `npm run build` ([`scripts/verify_build.mjs`](../../scripts/verify_build.mjs)): verificación de `16` artefactos críticos y prueba de humo HTTP real (`GET /` y `GET /api/comentarios` sobre puerto efímero).
+  - `npm run check:sdd` ([`scripts/check_sdd.mjs`](../../scripts/check_sdd.mjs)): cobertura **9/9** con límite de palabra `\b` verificando que ningún `test_*.js` quede huérfano fuera de `tests/run_all.js`.
+  - [`.gitleaks.toml`](../../.gitleaks.toml): removida exclusión amplia de `TAREAS - RECURSOS/` y acotada regla en `.githooks/pre-commit.mjs` mediante `condition = "AND"` + `regexTarget = "line"`.
+  - [`.githooks/pre-commit.mjs`](../../.githooks/pre-commit.mjs): quitada autoexclusión, añadidos patrones JWT/Supabase/Bearer/`.pem`/`.key`, bloqueo de `CONTROL_HITL_APROBADO=1` (`LLM06`) y `MIGRACION_APROBADA=1`, validado con `6/6` pruebas aisladas.
+- **OpenCode V1, Skills y Memoria Engram:**
+  - [`opencode.json`](../../opencode.json) corregido al esquema V1 válido de `opencode 1.19.0` (`permission`, `skills.paths: [".agent/skills"]`, `instructions: ["AGENTS.md"]`); carpeta duplicada `skills/` eliminada del repo.
+  - Prueba empírica `Spec > Memoria` documentada en [`docs/evidencia-engram.md`](../../docs/evidencia-engram.md).
+- **Base de datos SQLite y Supabase (`ycwswwbsqyhycrrhcjiz`):**
+  - `src/db/schema.sql`: añadido `CHECK(length(trim(autor)) BETWEEN 1 AND 80)` e índice `idx_comentarios_fecha_id`.
+  - Migración [`002_s12_alineacion_autor_y_fecha.sql`](../../src/db/migrations/002_s12_alineacion_autor_y_fecha.sql) (`20261203192942`) aplicada en Supabase agregando `comentarios_autor_chk` y permisos mínimos `SELECT`-only para `anon` y `authenticated` (ver [`docs/evidencia-supabase-s11.md`](../../docs/evidencia-supabase-s11.md)).
+- **Gobernanza y pipeline real en GitHub (`carusoadrianbruno/app-comentarios`):**
+  - `secret_scanning` y `secret_scanning_push_protection` habilitados vía API.
+  - Environments `staging` (`29349641652`) y `production` (`29349643526`) restringidos a rama `main`; `production` con `wait_timer: 5` y `required_reviewers: [@carusoadrianbruno]` (`prevent_self_review: false` por ser repositorio unipersonal).
+  - Ruleset `appcomentarios` (`28617446`) sobre `~DEFAULT_BRANCH` exigiendo `deletion`, `non_fast_forward`, `pull_request` y los 5 status checks (`Quality & SDD Gates`, `SAST (CodeQL JS)`, `SCA (npm audit)`, `Escaneo de secretos (Gitleaks)`, `Dependency Review (PR)`).
+  - **PR de falla controlada `#1` (`test/s12-falla-controlada-pr`):** Run `47189936109` rechazó `Quality & SDD Gates`, dejó `mergeStateStatus: "BLOCKED"` y fue cerrado sin mergear.
+  - **PR limpio `#2` (`fix/auditoria-integral-s12`):** Run `47190352515` aprobó los 5 checks (`Quality & SDD Gates`, `CodeQL`, `SCA`, `Gitleaks`, `Dependency Review`), bajó CodeQL a **`results_count: 0`** alertas abiertas (`mergeStateStatus: "CLEAN"`).
+
+---
+
+## 2. Acción exclusiva del titular humano (`C-05`)
+
+- [ ] Revisar y mergear el PR **`#2`** (`fix/auditoria-integral-s12` → `main`) en GitHub (`gh pr merge 2 --merge`) y actualizar el `main` local (`git pull origin main`). *(C-05 prohíbe al agente ejecutar push/merge directo sobre `main`.)*
+- [ ] *(Opcional, destructivo)* Si deseás borrar los dos PDFs catastrales (`m`/`p Busqueda avanzada.pdf`) del historial antiguo anterior al PR `#2`, ejecutar manualmente `git filter-repo` + `git push --force` desde tu terminal local.

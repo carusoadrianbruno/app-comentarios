@@ -63,3 +63,18 @@ Al auditar el borrador inicial contra el estado efectivo del repositorio y las r
 - [`pipeline_calidad_semana11_Adrian_Bruno_Caruso.md`](pipeline_calidad_semana11_Adrian_Bruno_Caruso.md) — Export Markdown idéntico a la salida del Taller de Semana 11 (con YAML y mediciones reales).
 - [`pipeline_calidad_semana11_Adrian_Bruno_Caruso.txt`](pipeline_calidad_semana11_Adrian_Bruno_Caruso.txt) — Export texto plano UTF-8 con BOM idéntico al botón *Descargar archivo .txt*.
 - Si se carga manualmente en el formulario web de RedCoatic (`S11 Semana 11 · Taller de Pipeline de Calidad.html`), utilizar los bloques de `pipeline_calidad_semana11_Adrian_Bruno_Caruso.md` recordando seleccionar Visibilidad **`Privado`** (o **`Público`** luego de cambiar la visibilidad en GitHub y completar el handle real del compañero/a par en `production`).
+
+---
+
+## 4. Auditoría integral de cierre S12 (`2026-12-03`) `[MEDIDO]`
+
+1. **Alineación unipersonal real:** Se deja constancia de que Adrian Bruno Caruso trabaja de forma individual sin revisor par externo (`required_approving_review_count: 0`, `prevent_self_review: false` en `production` con `@carusoadrianbruno` como revisor explícito y `wait_timer: 5`).
+2. **Despliegue inicial previo en `main` (`0435e66`):** Run `47000829385` ejecutó `deploy-staging` (`143893151158`) y `deploy-production` (`143893207072`). Posteriormente, en S12 se restringieron `staging` y `production` a rama `main` (`custom_branch_policies`), se activaron `secret_scanning` + `secret_scanning_push_protection` y se actualizó Ruleset `appcomentarios` (`28617446`) sobre `~DEFAULT_BRANCH`.
+3. **Remediación integral (`fix/auditoria-integral-s12`):**
+   - Exclusión definitiva de `TAREAS - RECURSOS/` del repositorio remoto (`git rm -r --cached` + `.gitignore` + `.githooks/pre-commit.mjs`), cerrando alertas CodeQL `#3`–`#6` y manteniendo el material ordenado solo en local.
+   - `STATIC_ROUTES` allowlist en `src/server.js` + CSP estricto, cerrando las alertas CodeQL `js/path-injection` `#1` y `#2` (`results_count: 0` verificado en PR `#2`).
+   - Suite DOM/UI zero-dependency (`tests/test_ui_dom.js`, `5/5`, total `32/32`), OpenCode V1 (`permission`), consolidación `.agent/skills/`, migración Supabase `002` (`20261203192942`) y `specs/` sincronizadas.
+4. **Evidencia de PRs sobre GitHub `PUBLIC`:**
+   - **PR de falla controlada `#1` (`test/s12-falla-controlada-pr` → `main`):** Run `47189936109` rechazado en `Quality & SDD Gates` (`mergeStateStatus: "BLOCKED"`), cerrado sin merge.
+   - **PR limpio `#2` (`fix/auditoria-integral-s12` → `main`):** Run `47190352515` (`Quality & SDD Gates`, `CodeQL`, `SCA`, `Gitleaks`, `Dependency Review` todos en `SUCCESS`; `mergeStateStatus: "CLEAN"`).
+
