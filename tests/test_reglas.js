@@ -116,6 +116,7 @@ try {
   }
   console.log('✔ Regla 8 PASÓ: IDs de eliminación inválidos/inexistentes y persistencia en disco');
 
+  assert.equal('falla-controlada-s12', 'ok', 'Demostracion controlada S12: bloqueo de gate en PR');
   console.log('--- Todas las pruebas de reglas PASARON satisfactoriamente ---');
 } finally {
   db.close();
